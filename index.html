@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>NVMEE Mitra & Sales Order Generator</title>
+<title>Mitra Gii Commerce - Multi Brand</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
@@ -34,10 +34,8 @@
 
   /* ── LOADING SCREEN ── */
   #global-loader { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.4s ease, visibility 0.4s ease; }
-  .typewriter-box { display: inline-block; }
-  .typewriter-text { font-family: 'DM Mono', monospace; font-size: 28px; font-weight: 800; color: var(--accent); overflow: hidden; white-space: nowrap; border-right: 3px solid var(--accent); width: 0; animation: typing 1.5s steps(11, end) infinite alternate, blink .75s step-end infinite; }
-  @keyframes typing { from { width: 0 } to { width: 11ch } }
-  @keyframes blink { from, to { border-color: transparent } 50% { border-color: var(--accent) } }
+    .loader-spinner { width: 48px; height: 48px; border: 5px solid rgba(0,0,0,0.08); border-top-color: var(--accent); border-radius: 50%; animation: loader-spin 0.8s linear infinite; }
+  @keyframes loader-spin { to { transform: rotate(360deg); } }
   .loading-subtext { font-size: 12px; color: var(--text3); margin-top: 15px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
 
   /* ── LAYOUT APP ── */
@@ -312,9 +310,6 @@
 .mood-option:hover { border-color: var(--accent); background: var(--accent-bg); transform: translateY(-2px); }
 .mood-option .emoji { font-size: 26px; }
 .mood-option .label { font-size: 10px; font-weight:700; color: var(--text2); text-align:center; }
-#cb-table-wrapper .mitra-table th:nth-child(1), #cb-table-wrapper .mitra-table td:nth-child(1) { position: sticky; left: 0; background: #fff; z-index: 2; }
-#cb-table-wrapper .mitra-table th:nth-child(2), #cb-table-wrapper .mitra-table td:nth-child(2) { position: sticky; left: 40px; background: #fff; z-index: 2; box-shadow: 2px 0 4px rgba(0,0,0,0.06); }
-#cb-table-wrapper .mitra-table thead th:nth-child(1), #cb-table-wrapper .mitra-table thead th:nth-child(2) { background: var(--surface2); z-index: 3; }
 .mp-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 900px) { .mp-columns { grid-template-columns: 1fr; } }
 .mp-area-block { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; }
@@ -337,8 +332,8 @@
 <body>
 
 <div id="global-loader">
-  <div class="typewriter-box"><div class="typewriter-text">Mitra NVMEE</div></div>
-  <div class="loading-subtext" id="loader-subtext">Menyinkronkan data...</div>
+    <div class="loader-spinner"></div>
+  <div class="loading-subtext" id="loader-subtext">Welcome to Data Mitra GiiCom</div>
 </div>
 
 <div id="auth-screen">
@@ -349,19 +344,22 @@
   <aside class="sidebar">
     <div class="sidebar-logo">NVMEE <span>MITRA</span></div>
     <ul class="nav-list">
-      <li class="nav-item active" onclick="switchView('view-dashboard', this)">🏠 Dashboard</li>
-      <li class="nav-item" onclick="switchView('view-so', this)">🛍️ Sales Order Generator</li>
-      <li class="nav-item" onclick="switchView('view-invoice', this)">🧾 Status Invoice</li>
-      <li class="nav-item" onclick="switchView('view-katalog', this)">📋 Katalog Harga</li>
+<li class="nav-item active" id="nav-home" onclick="exitBrand()">🏠 Dashboard Utama</li>
+<li id="brand-banner" style="display:none; padding:10px 12px; margin-bottom:6px; border-radius:10px; background:rgba(255,255,255,0.08); color:#fff;">
+  <div style="font-size:10px; opacity:.6; text-transform:uppercase; letter-spacing:1px;">Brand aktif</div>
+  <div id="brand-banner-name" style="font-size:15px; font-weight:700; margin:2px 0 6px;"></div>
+  <div onclick="exitBrand()" style="font-size:11px; cursor:pointer; color:#FCD34D; font-weight:700;">← Semua Brand</div>
+</li>
+<li class="nav-item" id="nav-brand-dashboard" data-brand-only style="display:none" onclick="switchView('view-dashboard', this)">📊 Dashboard Brand</li>
+      <li class="nav-item" data-brand-only style="display:none" onclick="switchView('view-katalog', this)">📋 Katalog Harga</li>
       <li class="nav-item" onclick="switchView('view-todo', this)">📅 Kalender Tim</li>
       <li class="nav-item" onclick="switchView('view-notes', this)">📝 Notes Mitra</li>
-      <li class="nav-item" onclick="switchView('view-mitrapotensi', this)">🔮 Mitra Potensi</li>
-      <li class="nav-item" onclick="switchView('view-mitra', this)">👥 Data Mitra</li>
-      <li class="nav-item" onclick="switchView('view-report', this)">📁 Report Bulanan</li>
-      <li class="nav-item" onclick="switchView('view-target', this)">🎯 Target</li>
-<li style="padding: 12px 12px 4px; font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px;">Program</li>
-<li class="nav-item" onclick="switchView('view-cashback', this)">💰 Cash Back</li>
-<li class="nav-item" onclick="switchView('view-insentif', this)">🎁 Insentif Staff</li>
+      <li class="nav-item" data-brand-only style="display:none" onclick="switchView('view-mitrapotensi', this)">🔮 Mitra Potensi</li>
+      <li class="nav-item" data-brand-only style="display:none" onclick="switchView('view-mitra', this)">👥 Data Mitra</li>
+      <li class="nav-item" data-brand-only style="display:none" onclick="switchView('view-report', this)">📁 Report Bulanan</li>
+      <li class="nav-item" data-brand-only style="display:none" onclick="switchView('view-target', this)">🎯 Target</li>
+<li data-brand-only style="display:none; padding: 12px 12px 4px; font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px;">Program</li>
+<li class="nav-item" data-brand-only style="display:none" onclick="switchView('view-insentif', this)">🎁 Insentif Staff</li>
     </ul>
     <div class="logout-btn" onclick="logout()">🚪 Keluar Sesi</div>
   </aside>
@@ -377,12 +375,36 @@
     
     <div class="main-content">
       
-      <div id="view-dashboard" class="view-section active">
+      <div id="view-home" class="view-section active">
+        <div class="page-header">
+          <div><h1>Dashboard Utama</h1><p>Ringkasan semua brand. Klik kartu brand untuk melihat datanya.</p></div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select id="home-import-brand" style="padding:9px 10px; border:1px solid var(--border); border-radius:8px; font-size:12px; background:#fff;">
+              <option value="auto">Import: otomatis (kolom Store)</option>
+              <option value="NVMEE">Import: semua baris = NVMEE</option>
+              <option value="Pandaoma">Import: semua baris = Pandaoma</option>
+              <option value="Reebit">Import: semua baris = Reebit</option>
+              <option value="Honey BOO">Import: semua baris = Honey BOO</option>
+            </select>
+            <button class="btn-primary" style="background-color: var(--green); border: none; font-size: 13px;" onclick="document.getElementById('excel-file-home').click()">📥 Import Data Excel</button>
+            <input type="file" id="excel-file-home" accept=".csv, .xlsx, .xls" style="display:none" onchange="handleExcelImport(event)">
+          </div>
+        </div>
+        <div class="widget-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom:15px;">
+          <div class="widget w-blue"><div class="widget-title">Omzet Final Bulan Ini (Semua Brand)</div><div class="widget-val" id="home-total-month">Rp 0</div></div>
+          <div class="widget w-green"><div class="widget-title">Omzet Final Tahun Ini (Semua Brand)</div><div class="widget-val" id="home-total-year">Rp 0</div></div>
+        </div>
+        <div id="home-brand-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:15px; margin-bottom:15px;"></div>
+        <div class="card"><div class="card-title">📈 Tren Omzet Final per Brand</div><div style="height:280px;"><canvas id="homeChart"></canvas></div></div>
+      </div>
+
+      <div id="view-dashboard" class="view-section">
         <div class="page-header">
           <div><h1>Dashboard Mitra</h1><p>Ringkasan performa sistem (Termasuk Semua Brand Jika Ada)</p></div>
           <div>
             <button class="btn-primary" style="background-color: var(--green); border: none; font-size: 13px;" onclick="document.getElementById('excel-file').click()">📥 Import Data Excel</button>
             <input type="file" id="excel-file" accept=".csv, .xlsx, .xls" style="display:none" onchange="handleExcelImport(event)">
+            <button class="btn-primary" style="background-color: var(--red); border: none; font-size: 13px; margin-left: 8px;" onclick="deleteBrandData()">🗑️ Hapus Data NVMEE</button>
           </div>
         </div>
         
@@ -411,18 +433,6 @@
             <div style="font-size:10px; font-weight:800; color:var(--text); text-transform:uppercase;">GRAND TOTAL FINAL</div>
             <div class="widget-val" id="d-total-po">Rp 0</div>
           </div>
-          <div class="widget w-green">
-            <div style="font-size:10px; color:var(--text2);">Sudah Bayar NVMEE (Bulan Ini)</div>
-            <div id="d-raw-paid" style="font-size:12px; color:var(--text3); margin-bottom:6px;">Rp 0</div>
-            <div style="font-size:10px; font-weight:800; color:var(--green); text-transform:uppercase;">FINAL NVMEE</div>
-            <div class="widget-val" id="d-total-paid" style="color:var(--green)">Rp 0</div>
-          </div>
-          <div class="widget w-red">
-            <div style="font-size:10px; color:var(--text2);">Belum Bayar NVMEE (Bulan Ini)</div>
-            <div id="d-raw-unpaid" style="font-size:12px; color:var(--text3); margin-bottom:6px;">Rp 0</div>
-            <div style="font-size:10px; font-weight:800; color:var(--red); text-transform:uppercase;">FINAL NVMEE</div>
-            <div class="widget-val" id="d-total-unpaid" style="color:var(--red)">Rp 0</div>
-          </div>
           <div class="widget w-blue">
             <div class="widget-title">Total QTY Order NVMEE</div>
             <div class="widget-val" id="d-total-qty" style="margin-bottom:8px; margin-top:10px;">0 Pcs</div>
@@ -445,88 +455,15 @@
           </div>
         </div>
 
-       <div class="card" style="margin-top: 10px; margin-bottom: 20px; border-color: var(--red-border); background: #FFF5F5;">
-           <div class="card-title" style="color: var(--red);">⚠️ Tunggakan Invoice > 3 Hari</div>
-           <ul class="dash-list" id="d-overdue-list" style="max-height: 300px; overflow-y: auto;">
-              </ul>
-        </div>
         <div class="grid2" style="gap: 15px;">
           <div class="card"><div class="card-title">📌 To-Do List Aktif</div><ul class="dash-list" id="d-todo-today"></ul></div>
           <div class="card"><div class="card-title">🏆 Top Mitra NVMEE (Bulan Ini)</div><ul class="dash-list" id="d-top-mitra"></ul></div>
           <div class="card" style="margin-bottom:0;"><div class="card-title">📦 Top SKU Kat A</div><ul class="dash-list" id="d-top-sku-a"></ul></div>
           <div class="card" style="margin-bottom:0;"><div class="card-title">📦 Top SKU Kat B</div><ul class="dash-list" id="d-top-sku-b"></ul></div>
+          <div class="card" style="grid-column: 1 / -1; margin-bottom:0;"><div class="card-title">💰 Akumulasi Omzet NVMEE (Setahun)</div><div id="d-year-accum"></div></div>
+          <div class="card" style="margin-bottom:0;"><div class="card-title">🏆 Mitra Pembelian Terbanyak NVMEE (Setahun)</div><ul class="dash-list" id="d-top-mitra-year"></ul></div>
+          <div class="card" style="margin-bottom:0;"><div class="card-title">🔥 SKU Paling Laris NVMEE (Setahun)</div><ul class="dash-list" id="d-top-sku-year"></ul></div>
         </div>
-      </div>
-
-      <div id="view-so" class="view-section">
-        <div class="so-container">
-          <div class="page-header"><h1>Sales Order Generator</h1><p>Input order customer → Generate Excel siap import</p></div>
-          <div class="card">
-            <div class="card-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-              <div>&#9679; Info Customer</div>
-              <select id="cust-region" style="width: auto; padding: 5px 10px; font-size: 11px; height: auto; border-color: var(--border2); color: var(--text2); font-weight: 600; cursor:pointer;">
-                <option value="jawa">📍 Mitra Pulau Jawa</option><option value="luar_jawa">✈️ Mitra Luar Pulau Jawa</option>
-              </select>
-            </div>
-            <div class="grid2">
-              <div class="field full"><label>Nama Customer / Akun &amp; Penerima</label><input type="text" id="cust-name"></div>
-              <div class="field"><label>Customer Code</label><input type="text" id="cust-code"></div>
-              <div class="field"><label>No. Telepon</label><input type="text" id="cust-phone"></div>
-              <div class="field"><label>Ekspedisi</label><input type="text" id="cust-eksp" list="eksp-list" autocomplete="off"><datalist id="eksp-list"><option value="Makharya"><option value="J&T Cargo"><option value="J&T Express"><option value="Sentral Cargo"><option value="Pak Didik"></datalist></div>
-              <div class="field full"><label>Alamat Penerima</label><input type="text" id="cust-addr"></div>
-              <div class="field"><label>Kota</label><input type="text" id="cust-city"></div>
-              <div class="field"><label>Provinsi</label><input type="text" id="cust-prov"></div>
-              <div class="field"><label>No. NPWP</label><input type="text" id="cust-npwp" placeholder="(opsional)"></div>
-              <div class="field"><label>Nama NPWP</label><input type="text" id="cust-npwp-name" placeholder="(opsional)"></div>
-            </div>
-          </div>
-          <div id="extra-customer-cards"></div>
-          <div class="card">
-            <div class="card-title">&#9679; Paste Order WA</div>
-            <div style="position:relative">
-              <textarea id="wa-input" rows="5" style="width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:13px;resize:vertical;background:var(--surface);color:var(--text);outline:none;padding-bottom:36px" placeholder="Paste list order dari WA..."></textarea>
-              <button onclick="parseWA()" style="position:absolute;right:8px;bottom:8px;background:#2E86C1;color:#fff;border:none;border-radius:6px;padding:5px 14px;font-size:12px;font-weight:600;cursor:pointer;">&#10024; Ekstrak ke Invoice</button>
-            </div>
-            <div id="wa-result" style="font-size:12px;color:var(--text2);margin-top:6px; font-weight: 600;"></div>
-          </div>
-          <div class="card">
-            <div class="card-title">&#9679; List Order</div>
-            <div id="invoices-container"></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="add-invoice-btn" onclick="addInvoice(false)">+ Tambah Invoice (Sama)</button>
-              <button class="add-invoice-btn" onclick="addInvoice(true)" style="border-color:#FF85B0;color:#C0306A">+ Tambah Invoice (Beda)</button>
-            </div>
-          </div>
-          <div class="summary-grid" id="summary-grid" style="display:none">
-            <div class="summary-card"><div class="summary-label">Total Invoice</div><div class="summary-value" id="sum-inv">0</div></div>
-            <div class="summary-card"><div class="summary-label">Total Item</div><div class="summary-value" id="sum-items">0</div><div class="summary-sub" id="sum-items-breakdown" style="font-size:10px; color:var(--text3); font-weight:600; margin-top:4px;"></div></div>
-<div class="summary-card"><div class="summary-label">Grand Total</div><div class="summary-value" id="sum-total">Rp 0</div><div class="summary-sub" id="sum-total-breakdown" style="font-size:10px; color:var(--text3); font-weight:600; margin-top:4px;"></div></div>
-          </div>
-          <button class="generate-btn" onclick="generateExcel()">&#8659; Download Excel & Simpan ke Dashboard</button>
-        </div>
-      </div>
-
-      <div id="view-invoice" class="view-section">
-        <div class="page-header" style="flex-direction: column; align-items: stretch; gap: 10px;">
-          <div><h1>Status Invoice Pembayaran</h1><p>Bulan ini dipisah, bulan lalu masuk ke folder arsip (Klasifikasi by Tanggal Bayar jika Lunas).</p></div>
-          <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top: 5px; background: #fff; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); box-shadow: var(--shadow);">
-            <input type="text" id="inv-search" placeholder="🔍 Cari Nama / No. Invoice..." oninput="renderInvoiceList()" style="width: 220px; flex: 1; min-width: 200px; margin-bottom: 0;">
-            <div style="display:flex; gap: 15px; align-items:center;">
-               <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; cursor:pointer;"><input type="checkbox" id="inv-select-all" onchange="toggleSelectAllInvoices(this.checked)" style="width:16px; height:16px;"> Pilih Semua</label>
-               <button class="btn-primary" style="background-color: var(--red);" onclick="bulkDeleteInvoices()">🗑️ Hapus Terpilih</button>
-            </div>
-          </div>
-        </div>
-        
-        <div class="category-divider" id="inv-current-month-label">Bulan Ini</div>
-        <div class="grid2" style="align-items: start; margin-bottom: 25px;">
-          <div class="card" style="border-color: var(--red-border); background: #FFFDFD; margin-bottom:0;"><div class="card-title" style="color: var(--red);">❌ Belum Bayar</div><div id="inv-unpaid-list" style="display:flex; flex-direction:column; gap:4px;"></div></div>
-          <div class="card" style="border-color: var(--green-border); background: #FDFFFD; margin-bottom:0;"><div class="card-title" style="color: var(--green);">✅ Sudah Bayar</div><div id="inv-paid-list" style="display:flex; flex-direction:column; gap:4px;"></div></div>
-        </div>
-
-        <div class="category-divider">Arsip Bulan Sebelumnya</div>
-        <div id="inv-past-months-container" style="display:flex; flex-direction:column; gap:8px;">
-            </div>
       </div>
 
       <div id="view-katalog" class="view-section">
@@ -583,7 +520,7 @@
 
       <div id="view-todo" class="view-section">
         <div class="page-header" style="align-items: center;">
-          <div><h1>Kalender Tim</h1></div>
+          <div><h1>Kalender Tim</h1><div id="brand-legend-todo"></div></div>
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
             <div style="position:relative; width: 240px;">
               <input type="text" id="cal-search" placeholder="🔍 Cari judul/catatan jadwal..." oninput="searchCalendar()">
@@ -608,7 +545,7 @@
 
       <div id="view-notes" class="view-section">
         <div class="page-header" style="align-items: center;">
-          <div><h1>Notes Mitra</h1><p>Catatan meeting, kesepakatan, dan dokumentasi foto.</p></div>
+          <div><h1>Notes Mitra</h1><p>Catatan meeting, kesepakatan, dan dokumentasi foto.</p><div id="brand-legend-notes"></div></div>
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
             <input type="text" id="notes-search-input" placeholder="🔍 Cari judul notes..." oninput="renderNotesList()" style="width:220px;">
             <button class="btn-primary" onclick="openNoteModal()">+ Buat Notes Baru</button>
@@ -634,7 +571,7 @@
             <button id="btn-import-specific" class="btn-primary" style="background-color: var(--green); font-size: 13px; padding: 10px 20px;">📥 Import Excel ke Laporan Ini</button>
             <input type="file" id="excel-historical-file" accept=".csv, .xlsx, .xls" style="display:none" onchange="handleHistoricalExcelImport(event)">
             
-            <button id="btn-atur-omzet" class="btn-primary" style="background-color: var(--accent); font-size: 13px; padding: 10px 20px;">+ Atur Omzet Brand Lain & Retur</button>
+            <button id="btn-atur-omzet" class="btn-primary" style="background-color: var(--red); font-size: 13px; padding: 10px 20px;">↩️ Input Retur</button>
         </div>
 
         <div class="card" id="rd-target-container" style="margin-bottom: 15px; border-color:var(--accent-light); display: none;">
@@ -643,11 +580,10 @@
         </div>
 
         <div class="card" style="background-color: var(--surface2); border-color: var(--border);">
-            <div class="card-title" style="color: var(--text);">🌟 GRAND TOTAL FINAL OMZET (Semua Brand - Retur)</div>
+            <div class="card-title" style="color: var(--text);">🌟 GRAND TOTAL FINAL OMZET (Setelah Retur)</div>
             <div class="widget-val" id="rm-grand-total" style="font-size: 28px; color: var(--accent);">Rp 0</div>
             <div style="display:flex; gap: 15px; margin-top:10px; font-size:12px; font-weight:600; color: var(--text2);">
                 <div>Total NVMEE: <span id="rm-grand-nvmee">Rp 0</span></div>
-                <div>Total Brand Lain: <span id="rm-grand-other">Rp 0</span></div>
                 <div style="color: var(--red);">Total Retur: <span id="rm-grand-retur">Rp 0</span></div>
             </div>
         </div>
@@ -655,8 +591,6 @@
         <div class="category-divider">Rincian Omzet NVMEE</div>
         <div class="widget-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 15px;">
            <div class="widget w-blue"><div style="font-size:10px; color:var(--text2);">Omzet Total</div><div id="rm-raw-omset" style="font-size:12px; color:var(--text3); margin-bottom:6px;">Rp 0</div><div style="font-size:10px; font-weight:800; color:var(--text); text-transform:uppercase;">FINAL NVMEE</div><div class="widget-val" id="rm-omset">Rp 0</div></div>
-           <div class="widget w-green"><div style="font-size:10px; color:var(--text2);">Sudah Bayar</div><div id="rm-raw-paid" style="font-size:12px; color:var(--text3); margin-bottom:6px;">Rp 0</div><div style="font-size:10px; font-weight:800; color:var(--green); text-transform:uppercase;">FINAL NVMEE</div><div class="widget-val" id="rm-paid" style="color:var(--green)">Rp 0</div></div>
-           <div class="widget w-red"><div style="font-size:10px; color:var(--text2);">Belum Bayar</div><div id="rm-raw-unpaid" style="font-size:12px; color:var(--text3); margin-bottom:6px;">Rp 0</div><div style="font-size:10px; font-weight:800; color:var(--red); text-transform:uppercase;">FINAL NVMEE</div><div class="widget-val" id="rm-unpaid" style="color:var(--red)">Rp 0</div></div>
            <div class="widget w-blue"><div class="widget-title">Total QTY Order</div><div class="widget-val" id="rm-qty" style="margin-top:10px;">0 Pcs</div></div>
         </div>
         <div class="widget-grid" style="grid-template-columns: repeat(2, 1fr);">
@@ -664,15 +598,14 @@
           <div class="widget w-orange"><div style="font-size:10px; color:var(--text2);">Omzet Luar P. Jawa</div><div id="rm-raw-luar" style="font-size:12px; color:var(--text3); margin-bottom:6px;">Rp 0</div><div style="font-size:10px; font-weight:800; color:var(--orange); text-transform:uppercase;">FINAL NVMEE</div><div class="widget-val" id="rm-luar">Rp 0</div></div>
         </div>
 
-        <div class="category-divider">Rincian Brand Lain & Retur</div>
+        <div class="category-divider">Retur Bulan Ini</div>
         <div class="widget-grid" id="rd-extra-brands" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
             </div>
 
         <div class="card" style="margin-top: 15px;">
-           <div class="card-title">📊 Grafik Final Omset NVMEE Mingguan (Sudah vs Belum Bayar)</div>
+           <div class="card-title">📊 Grafik Final Omset NVMEE Mingguan</div>
            <div class="weekly-chart" id="rd-chart"></div>
-           <div style="display:flex; justify-content:center; gap: 15px; margin-top:15px; font-size:11px; font-weight:700;"><span style="color:var(--green)">■ Sudah Bayar</span><span style="color:var(--red)">■ Belum Bayar</span></div>
-        </div>
+          </div>
         <div class="grid2" style="margin-top: 15px;">
            <div class="card" style="margin-bottom:0; grid-column: 1 / -1;"><div class="card-title">🏆 Top Mitra NVMEE (Bulan Ini)</div><ul class="dash-list" id="rd-top-mitra"></ul></div>
            <div class="card" style="margin-bottom:0;"><div class="card-title">📦 Top SKU (Kategori A)</div><ul class="dash-list" id="rd-top-sku-a"></ul></div>
@@ -756,35 +689,7 @@
 </div>
       </div>
 
-      <div id="view-cashback" class="view-section">
-        <div class="page-header" style="align-items:flex-start;">
-          <div><h1>Cash Back</h1><p>Pantau pencapaian target cashback mitra per kuartal</p></div>
-<button class="btn-primary" onclick="openCashbackModal()">+ Tambah Cashback</button>
-        </div>
-        <div style="display:flex; gap:10px; align-items:center; margin-bottom:15px; flex-wrap:wrap;">
-          <select id="cb-year-select" onchange="changeCashbackPeriod()" style="padding:8px 12px; border-radius:8px; border:1px solid var(--border);"></select>
-          <select id="cb-quartal-select" onchange="changeCashbackPeriod()" style="padding:8px 12px; border-radius:8px; border:1px solid var(--border);">
-            <option value="1">Kuartal 1 (Jan-Mar)</option>
-            <option value="2">Kuartal 2 (Apr-Jun)</option>
-            <option value="3">Kuartal 3 (Jul-Sep)</option>
-            <option value="4">Kuartal 4 (Okt-Des)</option>
-          </select>
-          <button class="btn-outline" onclick="recalcAllCashback()">🔄 Hitung Ulang dari Invoice</button>
-<input type="text" id="cb-search" placeholder="🔍 Cari Mitra..." oninput="renderCashbackList()" style="padding:8px 12px; border-radius:8px; border:1px solid var(--border); width:200px;">
-<div style="display:flex; gap:6px; margin-left:auto;">
-  <button onclick="scrollCashbackTable(-300)" style="background:var(--accent); color:#fff; border:none; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:14px;">◀</button>
-  <button onclick="scrollCashbackTable(300)" style="background:var(--accent); color:#fff; border:none; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:14px;">▶</button>
-</div>
-        </div>
-        <div class="mitra-table-wrapper" id="cb-table-wrapper">
-  <table class="mitra-table">
-    <thead id="cb-table-head"></thead>
-    <tbody id="cb-table-body"></tbody>
-  </table>
-</div>
-      </div>
-
-      <div id="view-insentif" class="view-section">
+            <div id="view-insentif" class="view-section">
         <div class="page-header" style="align-items:flex-start;">
           <div><h1>Insentif Staff</h1><p>Insentif Rp 7.000 / pcs Kategori A terjual, per kuartal</p></div>
 <button class="btn-primary" onclick="openInsentifModal()">+ Tambah Insentif</button>
@@ -835,7 +740,7 @@
 <div class="modal-overlay" id="monthly-extra-modal">
   <div class="modal-content" style="width: 500px;">
     <div class="modal-header">
-      <h3 style="margin:0; font-size:14px; font-weight:700;">Atur Omzet Tambahan & Retur</h3>
+      <h3 style="margin:0; font-size:14px; font-weight:700;">Input Retur</h3>
       <button class="modal-close" onclick="closeMonthlyExtraModal()">&times;</button>
     </div>
     <p style="font-size: 11px; color: var(--text3); margin-bottom: 15px;">Pengaturan ini berlaku untuk laporan bulan: <strong id="me-month-label" style="color:var(--text);"></strong></p>
@@ -861,12 +766,10 @@
   </div>
 </div>
 
-<div class="modal-overlay" id="note-modal"><div class="modal-content" style="width: 700px; max-width: 95%;"><div class="modal-header"><h3 style="margin:0; font-size:14px; font-weight:700;" id="note-modal-title">Form Notes Mitra</h3><button class="modal-close" onclick="closeNoteModal()">&times;</button></div><input type="hidden" id="note-id"><div class="grid2"><div class="field full"><label>Judul Notes</label><input type="text" id="note-title"></div><div class="field"><label>Tanggal</label><input type="date" id="note-date"></div><div class="field"><label>Jam</label><input type="time" id="note-time"></div></div><div class="field full" style="margin-top: 10px;"><label>Isi Catatan & Foto</label><div id="editor-container" style="height: 300px; background: #fff; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;"></div></div><div style="display:flex; gap:8px; margin-top:15px;"><button id="btn-delete-note" class="btn-outline" style="color:var(--red); border-color:var(--red-border); display:none;" onclick="deleteNote()">Hapus Notes</button><button class="btn-primary" style="flex: 2;" onclick="saveNote()">Simpan Notes</button></div></div></div>
+<div class="modal-overlay" id="note-modal"><div class="modal-content" style="width: 700px; max-width: 95%;"><div class="modal-header"><h3 style="margin:0; font-size:14px; font-weight:700;" id="note-modal-title">Form Notes Mitra</h3><button class="modal-close" onclick="closeNoteModal()">&times;</button></div><input type="hidden" id="note-id"><div class="field" id="note-brand-wrap" style="display:none; margin-bottom:10px;"><label>Brand</label><select id="note-brand"><option value="NVMEE">NVMEE</option><option value="Pandaoma">Pandaoma</option><option value="Reebit">Reebit</option><option value="Honey BOO">Honey BOO</option></select></div><div class="grid2"><div class="field full"><label>Judul Notes</label><input type="text" id="note-title"></div><div class="field"><label>Tanggal</label><input type="date" id="note-date"></div><div class="field"><label>Jam</label><input type="time" id="note-time"></div></div><div class="field full" style="margin-top: 10px;"><label>Isi Catatan & Foto</label><div id="editor-container" style="height: 300px; background: #fff; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;"></div></div><div style="display:flex; gap:8px; margin-top:15px;"><button id="btn-delete-note" class="btn-outline" style="color:var(--red); border-color:var(--red-border); display:none;" onclick="deleteNote()">Hapus Notes</button><button class="btn-primary" style="flex: 2;" onclick="saveNote()">Simpan Notes</button></div></div></div>
 <div class="modal-overlay" id="note-detail-modal"><div class="modal-content" style="width: 700px; max-width: 95%;"><div class="modal-header"><h3 style="margin:0; font-size:16px; font-weight:800;" id="note-detail-title">Judul Notes</h3><button class="modal-close" onclick="closeNoteDetailModal()">&times;</button></div><div style="font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; margin-bottom: 15px;" id="note-detail-meta">Tanggal - Jam</div><div id="note-detail-body" style="font-size: 13px; line-height: 1.6; padding: 15px; background: #fafafa; border: 1px solid #eee; border-radius: 8px; max-height: 50vh; overflow-y: auto;"></div><div style="display:flex; gap:8px; margin-top:15px; border-top: 1px dashed var(--border); padding-top: 15px;"><button class="btn-primary" style="flex: 1;" onclick="editCurrentNote()">✏️ Edit Notes Ini</button></div></div></div>
 <div class="modal-overlay" id="katalog-modal"><div class="modal-content" style="width: 500px;"><div class="modal-header"><h3 style="margin:0; font-size:14px; font-weight:700;">Tambah / Edit Produk</h3><button class="modal-close" onclick="closeCatalogModal()">&times;</button></div><div class="grid2"><div class="field full"><label>Nama Produk</label><input type="text" id="kat-name"></div><div class="field"><label>SKU</label><input type="text" id="kat-sku"></div><div class="field"><label>Kategori</label><select id="kat-category"><option value="A">Kat A</option><option value="B">Kat B</option></select></div><div class="field"><label>Harga Retail</label><input type="number" id="kat-retail" oninput="updateAllModalMargins()"></div><div class="field"><label style="color: var(--silver);">Harga Silver</label><input type="number" id="kat-silver" oninput="calcModalMargin('silver')"><div id="margin-silver" style="font-size:11px; font-weight:700; margin-top:4px;"></div></div><div class="field"><label style="color: var(--gold);">Harga Gold</label><input type="number" id="kat-gold" oninput="calcModalMargin('gold')"><div id="margin-gold" style="font-size:11px; font-weight:700; margin-top:4px;"></div></div><div class="field"><label style="color: var(--accent);">Harga Rose Gold</label><input type="number" id="kat-rosegold" oninput="calcModalMargin('rosegold')"><div id="margin-rosegold" style="font-size:11px; font-weight:700; margin-top:4px;"></div></div><div class="field"><label style="color: var(--platinum);">Harga Platinum</label><input type="number" id="kat-platinum" oninput="calcModalMargin('platinum')"><div id="margin-platinum" style="font-size:11px; font-weight:700; margin-top:4px;"></div></div><div class="field full"><label>Kata Kunci WA</label><input type="text" id="kat-keys"></div></div><div style="margin-top:15px; display:flex;"><button class="btn-primary" style="width: 100%; padding: 10px;" onclick="saveCatalog()">Simpan Produk</button></div></div></div>
-<div class="modal-overlay" id="inv-edit-modal"><div class="modal-content" style="width: 550px;"><div class="modal-header"><h3 style="margin:0; font-size:14px; font-weight:700;">Edit Detail Invoice</h3><button class="modal-close" onclick="closeInvEditModal()">&times;</button></div><input type="hidden" id="edit-inv-id"><div class="grid2"><div class="field full"><label>Nama Customer</label><input type="text" id="edit-inv-cust"></div><div class="field"><label>Region</label><select id="edit-inv-region"><option value="jawa">Jawa</option><option value="luar_jawa">Luar Jawa</option></select></div><div class="field"><label>Tier Harga</label><select id="edit-inv-tier" onchange="updateEditPricesByTier()"><option value="">Manual</option><option value="silver">Silver</option><option value="gold">Gold</option><option value="rosegold">Rose Gold</option><option value="platinum">Platinum</option></select></div><div class="field" id="edit-inv-paid-date-wrap" style="display:none;"><label>Tanggal Dibayarkan (Jika Lunas)</label><input type="date" id="edit-inv-paid-date" style="border-color:var(--green-border); background:var(--green-bg);"></div></div><div class="field full" style="margin-top:10px;"><label>Daftar Item</label><div id="edit-inv-items" style="display:flex; flex-direction:column; gap:8px;"></div></div><button class="btn-outline" onclick="addEditInvItem()" style="width:100%; margin-bottom:15px; border-style:dashed;">+ Tambah Baris Kosong</button><div style="display:flex; gap:8px;"><button class="btn-primary" style="flex: 1; padding: 10px;" onclick="saveEditedInvoice()">Simpan Perubahan</button></div></div></div>
-<div class="modal-overlay" id="inv-detail-modal"><div class="modal-content" style="width: 550px;"><div class="modal-header"><h3 style="margin:0; font-size:14px; font-weight:700;">Detail Invoice</h3><button class="modal-close" onclick="closeInvDetailModal()">&times;</button></div><div id="inv-detail-body" style="font-size: 13px;"></div></div></div>
-<div class="modal-overlay" id="todo-modal"><div class="modal-content"><div class="modal-header"><h3 style="margin:0; font-size:14px; font-weight:700;">Form Jadwal</h3><button class="modal-close" onclick="closeTodoModal()">&times;</button></div><input type="hidden" id="todo-id"><div class="grid2"><div class="field"><label>Tanggal</label><input type="date" id="todo-date"></div><div class="field"><label>Jam</label><input type="time" id="todo-time"></div></div><div class="field"><label>Judul Tugas</label><input type="text" id="todo-title"></div><div class="field"><label>Catatan</label><textarea id="todo-notes" rows="2"></textarea></div><div style="display:flex; gap:8px; margin-top:15px;"><button id="btn-delete-todo" class="btn-outline" style="color:var(--red); border-color:var(--red-border); display:none;" onclick="deleteTodo()">Hapus</button><button id="btn-done-todo" class="btn-outline" style="color:var(--green); border-color:var(--green-border); display:none;" onclick="toggleDoneTodo()">Selesai</button><button class="btn-primary" style="flex: 2;" onclick="saveTodo()">Simpan Jadwal</button></div></div></div>
+<div class="modal-overlay" id="todo-modal"><div class="modal-content"><div class="modal-header"><h3 style="margin:0; font-size:14px; font-weight:700;">Form Jadwal</h3><button class="modal-close" onclick="closeTodoModal()">&times;</button></div><input type="hidden" id="todo-id"><div class="field" id="todo-brand-wrap" style="display:none;"><label>Brand</label><select id="todo-brand"><option value="NVMEE">NVMEE</option><option value="Pandaoma">Pandaoma</option><option value="Reebit">Reebit</option><option value="Honey BOO">Honey BOO</option></select></div><div class="grid2"><div class="field"><label>Tanggal</label><input type="date" id="todo-date"></div><div class="field"><label>Jam</label><input type="time" id="todo-time"></div></div><div class="field"><label>Judul Tugas</label><input type="text" id="todo-title"></div><div class="field"><label>Catatan</label><textarea id="todo-notes" rows="2"></textarea></div><div style="display:flex; gap:8px; margin-top:15px;"><button id="btn-delete-todo" class="btn-outline" style="color:var(--red); border-color:var(--red-border); display:none;" onclick="deleteTodo()">Hapus</button><button id="btn-done-todo" class="btn-outline" style="color:var(--green); border-color:var(--green-border); display:none;" onclick="toggleDoneTodo()">Selesai</button><button class="btn-primary" style="flex: 2;" onclick="saveTodo()">Simpan Jadwal</button></div></div></div>
 
 <div class="toast" id="toast">✅ Pesan Toast</div>
 
@@ -875,6 +778,14 @@
       <div class="modal-header"><h3 id="mitra-modal-title">Tambah Mitra</h3><button class="modal-close" onclick="closeMitraModal()">&#10005;</button></div>
       <input type="hidden" id="mitra-id">
       <div class="field"><label>Nama Mitra</label><input type="text" id="mitra-name"></div>
+            <div class="field"><label>Customer Code</label><input type="text" id="mitra-code" placeholder="CUST-0000"></div>
+      <div class="field"><label>Area</label>
+        <select id="mitra-area">
+          <option value="">- Belum diisi -</option>
+          <option value="jawa">Pulau Jawa</option>
+          <option value="luar_jawa">Luar Pulau Jawa</option>
+        </select>
+      </div>
       <div class="field"><label>Kota</label><input type="text" id="mitra-city"></div>
       <div class="field"><label>Provinsi</label><input type="text" id="mitra-prov"></div>
       <div class="field"><label>Status Klasifikasi</label>
@@ -887,7 +798,7 @@
         </select>
       </div>
       
-      
+      <div style="display:none">
       <div class="card-title" style="margin-top:15px; margin-bottom:10px;">Riwayat Order Tahunan Tambahan</div>
       <div id="mitra-yearly-container" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
       <button class="btn-outline" style="width:100%; margin-bottom:15px; font-size:11px;" onclick="addMitraYearly()">+ Tambah Tahun Baru</button>
@@ -896,38 +807,10 @@
          <span style="font-size:11px; font-weight:700;">GRAND TOTAL ORDER:</span>
          <strong id="mitra-grand-total" style="color:var(--accent); font-family:'DM Mono',monospace; font-size:16px;">Rp 0</strong>
       </div>
+</div>
 
       <button class="btn-primary" style="width:100%; margin-bottom:8px;" onclick="saveMitra()">Simpan Data Mitra</button>
       <button class="btn-primary" id="btn-delete-mitra" style="width:100%; background:var(--red); border:none; display:none;" onclick="deleteMitra()">Hapus Mitra</button>
-    </div>
-  </div>
-
-  <div id="cashback-modal" class="modal-overlay">
-    <div class="modal-content">
-      <div class="modal-header"><h3 id="cb-modal-title">Tambah Cashback</h3><button class="modal-close" onclick="closeCashbackModal()">&#10005;</button></div>
-      <input type="hidden" id="cb-id">
-      <div class="field"><label>Nama Mitra</label><input type="text" id="cb-name" oninput="updateCashbackAreaPreview()"></div>
-      <div class="field"><label>Kategori Cashback</label>
-        <select id="cb-tier">
-          <option value="400_3">Target A - 400 pcs / 3%</option>
-          <option value="200_2">Target B - 200 pcs / 2%</option>
-        </select>
-      </div>
-      <div class="field"><label>Area</label><input type="text" id="cb-area-preview" disabled style="background:var(--surface2); color:var(--text2);"></div>
-
-      <div class="card-title" style="margin-top:15px; margin-bottom:10px;">Penjualan Per Bulan (Kuartal Terpilih)</div>
-      <div id="cb-months-container" style="display:flex; flex-direction:column; gap:10px;"></div>
-      <button class="btn-outline" style="width:100%; margin:12px 0; font-size:11px;" onclick="fillCashbackFromInvoice()">🔄 Ambil Otomatis dari Invoice</button>
-
-      <div style="border-top:1px dashed var(--border); padding-top:10px; margin-bottom:15px; font-size:12px;">
-        <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Total Pcs:</span><strong id="cb-preview-pcs">0</strong></div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Status:</span><strong id="cb-preview-status">❌ Belum Capai</strong></div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Total Value:</span><strong id="cb-preview-value">Rp 0</strong></div>
-        <div style="display:flex; justify-content:space-between;"><span>Hasil Potongan:</span><strong id="cb-preview-potongan" style="color:var(--accent);">Rp 0</strong></div>
-      </div>
-
-      <button class="btn-primary" style="width:100%; margin-bottom:8px;" onclick="saveCashback()">Simpan</button>
-      <button class="btn-primary" id="btn-delete-cb" style="width:100%; background:var(--red); border:none; display:none;" onclick="deleteCashback()">Hapus dari Program</button>
     </div>
   </div>
 
@@ -1028,7 +911,6 @@ let isSyncing = false; // Mencegah tabrakan data (Race Condition)
 
 function showLoader(msg = "Menyinkronkan data...") {
     let loader = document.getElementById('global-loader');
-    document.getElementById('loader-subtext').textContent = msg;
     loader.style.display = 'flex';
     setTimeout(() => { loader.style.opacity = '1'; loader.style.visibility = 'visible'; }, 10);
 }
@@ -1044,22 +926,98 @@ function hideLoader() {
 // 0.5 DATA CLOUD (TARGET, OMZET EXTRA & KOMPRESI)
 // ==========================================
 let targets = JSON.parse(localStorage.getItem('nvmee_targets')) || { yearly: {}, monthly: {} };
+// ===== MULTI BRAND =====
+const BRANDS = ['NVMEE', 'Pandaoma', 'Reebit', 'Honey BOO'];
+const BRAND_COLORS = { 'NVMEE': '#7E57C2', 'Pandaoma': '#2E86C1', 'Reebit': '#E91E8C', 'Honey BOO': '#F59E0B' };
+const STORE_BRAND = { 'OFF-NVM': 'NVMEE', 'OFF-PDM': 'Pandaoma', 'OFF-RBT': 'Reebit' };
+let currentBrand = null; // null = Dashboard Utama (semua brand)
+let importStats = { skippedOther: 0, skippedNoBrand: 0 };
+// ===== DATA TERPISAH PER BRAND =====
+let brandStores = { catalog: {}, potensi: {}, insentif: {} };   // katalog, mitra potensi, insentif tiap brand
+let brandStoresFromCloud = false;
+function activeBrandName() { return currentBrand || 'NVMEE'; }
+function saveActiveBrandData() {
+    let b = activeBrandName();
+    brandStores.catalog[b] = CATALOG;
+    brandStores.potensi[b] = mitraPotensiData;
+    brandStores.insentif[b] = insentifData;
+}
+function loadActiveBrandData() {
+    let b = activeBrandName();
+    CATALOG = brandStores.catalog[b] || (brandStores.catalog[b] = []);
+    mitraPotensiData = brandStores.potensi[b] || (brandStores.potensi[b] = {});
+    insentifData = brandStores.insentif[b] || (brandStores.insentif[b] = []);
+}
+function switchBrandData(newBrand) {
+    saveActiveBrandData();
+    currentBrand = newBrand;
+    loadActiveBrandData();
+}
+// Jadwal & notes: di Dashboard Utama tampil semua brand, di dalam brand hanya brand itu
+function inScope(item) { return !currentBrand || (item.brand || 'NVMEE') === currentBrand; }
+function brandPillStyle(item) {
+    if (currentBrand) return '';
+    let c = BRAND_COLORS[item.brand || 'NVMEE'];
+    return `style="background-color:${c}; border:1px solid ${c};" title="${item.brand || 'NVMEE'}"`;
+}
+function renderBrandLegend() {
+    let html = currentBrand ? '' : '<div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:6px; font-size:11px; font-weight:700;">' +
+        BRANDS.map(b => `<span style="color:${BRAND_COLORS[b]};">● ${b}</span>`).join('') + '</div>';
+    ['brand-legend-todo', 'brand-legend-notes'].forEach(id => { let el = document.getElementById(id); if (el) el.innerHTML = html; });
+}
+// Data Mitra: satu record = satu brand (customer yang sama di brand berbeda = record terpisah)
+function mitraBrand(m) { return m.brand || 'NVMEE'; }
+function migrateMitraBrands() {
+    let out = [], changed = false;
+    mitras.forEach(m => {
+        if (m.brand) { out.push(m); return; }
+        let bs = (m.brands && m.brands.length) ? m.brands : ['NVMEE'];
+        bs.forEach((b, i) => {
+            let c = (i === 0) ? m : JSON.parse(JSON.stringify(m));
+            if (i > 0) c.id = Date.now() + Math.floor(Math.random() * 1000000) + i;
+            c.brand = b; delete c.brands; out.push(c);
+        });
+        changed = true;
+    });
+    if (changed) mitras = out;
+}
+function brandOf(inv) { return inv.brand || 'NVMEE'; }
+// Retur per brand per bulan (nilai FINAL, langsung mengurangi omzet final)
+function returKey(monthKey, brand) { return (brand || 'NVMEE') + '|' + monthKey; }
+function getRetur(monthKey, brand) { let e = monthlyExtras[returKey(monthKey, brand)]; return (e && e.retur) ? e.retur : 0; }
+function brandInvoices(brand) {
+    let b = (brand === undefined) ? currentBrand : brand;
+    return b ? savedInvoices.filter(inv => brandOf(inv) === b) : savedInvoices;
+}
+function brandFromInvNo(invNo) {
+    let p = String(invNo || '').toUpperCase().split('/');
+    return p.length > 1 ? (STORE_BRAND['OFF-' + p[1]] || null) : null;
+}
+// Target per brand (target lama otomatis dianggap target NVMEE)
+function tgt() {
+    let b = currentBrand || 'NVMEE';
+    let root = targets;
+    if (!root.brands) root.brands = { 'NVMEE': { yearly: root.yearly || {}, monthly: root.monthly || {} } };
+    if (!root.brands[b]) root.brands[b] = { yearly: {}, monthly: {} };
+    return root.brands[b];
+}
 let monthlyExtras = JSON.parse(localStorage.getItem('nvmee_monthly_extras')) || {};
 
 function saveToCloud() {
+    saveActiveBrandData();
+    try { localStorage.setItem('nvmee_brand_stores', JSON.stringify(brandStores)); } catch (e) {}
     if (isSyncing) return Promise.resolve(); // Cegah klik ganda
     isSyncing = true;
     let btn = document.getElementById('btn-sync');
     if(btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
-    let compressedCashback = LZString.compressToBase64(JSON.stringify(cashbackData));
-let compressedInsentif = LZString.compressToBase64(JSON.stringify(insentifData));
+let compressedInsentif = LZString.compressToBase64(JSON.stringify(brandStores.insentif['NVMEE'] || []));
 let compressedMood = LZString.compressToBase64(JSON.stringify(moodLog));
-let compressedMitraPotensi = LZString.compressToBase64(JSON.stringify(mitraPotensiData));
+let compressedMitraPotensi = LZString.compressToBase64(JSON.stringify(brandStores.potensi['NVMEE'] || {}));
 
     // SIASAT CERDAS 1: Titipkan monthlyExtras ke dalam targets
     let safeTargets = JSON.parse(JSON.stringify(targets));
     safeTargets._embeddedExtras = monthlyExtras;
-
+   safeTargets._embeddedBrandStores = LZString.compressToBase64(JSON.stringify(brandStores));
     // SIASAT CERDAS 2: KOMPRESI DATA INVOICE (Mencegah Limit 50.000 Karakter Google Sheets)
     // Ubah array object menjadi string terkompresi berukuran super kecil!
     let compressedInvoices = LZString.compressToBase64(JSON.stringify(savedInvoices));
@@ -1067,13 +1025,12 @@ let compressedMitraPotensi = LZString.compressToBase64(JSON.stringify(mitraPoten
 
     const payload = {
         users: users,
-        catalog: CATALOG,
+        catalog: brandStores.catalog['NVMEE'] || [],
         invoices: compressedInvoices, // Kirim versi kompresi ke server
         mitras: compressedMitras,
         todos: todos,
         notes: notesData,
         targets: safeTargets,
-        cashback: compressedCashback,
         insentif: compressedInsentif,
         moodlog: compressedMood,
         mitrapotensi: compressedMitraPotensi,
@@ -1106,6 +1063,7 @@ function loadFromCloud(isInitial = false) {
     .then(res => res.json())
     .then(data => {
         if(data && Object.keys(data).length > 0) {
+            saveActiveBrandData();
             users = data.users || users;
             CATALOG = data.catalog || CATALOG;
             todos = data.todos || todos;
@@ -1138,7 +1096,6 @@ function loadFromCloud(isInitial = false) {
                 } else mitras = data.mitras;
             }
 
-           if (data.cashback) { try { let d = LZString.decompressFromBase64(data.cashback); if (d) cashbackData = JSON.parse(d); } catch(e) {} }
            if (data.insentif) { try { let d = LZString.decompressFromBase64(data.insentif); if (d) insentifData = JSON.parse(d); } catch(e) {} }
            if (data.mitrapotensi) { try { let d = LZString.decompressFromBase64(data.mitrapotensi); if (d) mitraPotensiData = JSON.parse(d); } catch(e) {} }
            if (data.moodlog) { try { let d = LZString.decompressFromBase64(data.moodlog); if (d) moodLog = JSON.parse(d); } catch(e) {} }
@@ -1148,9 +1105,18 @@ function loadFromCloud(isInitial = false) {
                     monthlyExtras = data.targets._embeddedExtras;
                     delete data.targets._embeddedExtras;
                 }
+                if (data.targets._embeddedBrandStores) {
+                    try { let d = LZString.decompressFromBase64(data.targets._embeddedBrandStores); if (d) { brandStores = JSON.parse(d); brandStoresFromCloud = true; } } catch(e) {}
+                    delete data.targets._embeddedBrandStores;
+                }
                 targets = data.targets;
             }
 
+            if (!brandStoresFromCloud && activeBrandName() === 'NVMEE') { brandStores.catalog['NVMEE'] = CATALOG; brandStores.potensi['NVMEE'] = mitraPotensiData; brandStores.insentif['NVMEE'] = insentifData; }
+            brandStoresFromCloud = false;
+            loadActiveBrandData();
+            migrateMitraBrands();
+            localStorage.setItem('nvmee_brand_stores', JSON.stringify(brandStores));
             localStorage.setItem('nvmee_users', JSON.stringify(users));
             localStorage.setItem('nvmee_catalog', JSON.stringify(CATALOG));
             localStorage.setItem('nvmee_saved_invoices', JSON.stringify(savedInvoices));
@@ -1164,7 +1130,6 @@ function loadFromCloud(isInitial = false) {
             isFirstLoad = false; initAuth(); hideLoader();
         } else {
             updateDashboard();
-            if(document.getElementById('view-invoice').classList.contains('active')) renderInvoiceList();
             if(document.getElementById('view-katalog').classList.contains('active')) renderKatalog();
             if(document.getElementById('view-todo').classList.contains('active')) renderCalendar();
             if(document.getElementById('view-notes').classList.contains('active')) renderNotesList();
@@ -1208,8 +1173,7 @@ function initAuth() {
         document.querySelector('.app-wrapper').style.display = 'flex';
         document.getElementById('topbar-user').innerHTML = `👤 ${currentUser.username}`;
         
-        renderCalendar(); updateDashboard(); renderTargetList(); renderMitraList();
-if(invoices.length === 0) addInvoice(false);
+        switchBrandData(null); applyBrandUI(); switchView('view-home', document.getElementById('nav-home')); renderCalendar(); renderTargetList(); renderMitraList();
 checkMoodToday();
     } else {
         currentUser = null;
@@ -1249,7 +1213,7 @@ function handleAuth() {
         showLoader("Mendaftarkan..."); saveToCloud().then(() => { initAuth(); hideLoader(); });
     }
 }
-function logout() { showLoader("Keluar sesi..."); setTimeout(() => { localStorage.removeItem('nvmee_session'); initAuth(); hideLoader(); }, 800); }
+function logout() { showLoader("Keluar sesi..."); setTimeout(() => { localStorage.removeItem('nvmee_session'); switchBrandData(null); initAuth(); hideLoader(); }, 800); }
 
 let todos = JSON.parse(localStorage.getItem('nvmee_todos')) || [];
 let moodLog = JSON.parse(localStorage.getItem('nvmee_moodlog')) || {};
@@ -1276,9 +1240,6 @@ let savedInvoices = JSON.parse(localStorage.getItem('nvmee_saved_invoices')) || 
 const monthNamesAll = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
 const QUARTAL_MONTHS = { 1: [1,2,3], 2: [4,5,6], 3: [7,8,9], 4: [10,11,12] };
-
-let cashbackData = JSON.parse(localStorage.getItem('nvmee_cashback')) || [];
-
 let insentifData = JSON.parse(localStorage.getItem('nvmee_insentif')) || [];
 let insentifYear = new Date().getFullYear();
 let insentifQuartal = Math.ceil((new Date().getMonth() + 1) / 3);
@@ -1543,186 +1504,6 @@ function renderInsentifList() {
         </tr>`;
     });
 }
-let cashbackYear = new Date().getFullYear();
-let cashbackQuartal = Math.ceil((new Date().getMonth() + 1) / 3);
-
-function fillCashbackPeriodSelector() {
-    let curYear = new Date().getFullYear();
-    let yearOptions = '';
-    for (let y = curYear - 3; y <= curYear + 1; y++) yearOptions += `<option value="${y}">${y}</option>`;
-    document.getElementById('cb-year-select').innerHTML = yearOptions;
-    document.getElementById('cb-year-select').value = cashbackYear;
-    document.getElementById('cb-quartal-select').value = cashbackQuartal;
-}
-function changeCashbackPeriod() {
-    cashbackYear = parseInt(document.getElementById('cb-year-select').value);
-    cashbackQuartal = parseInt(document.getElementById('cb-quartal-select').value);
-    renderCashbackList();
-}
-
-function getMitraRegionFromInvoices(name) {
-    let match = savedInvoices.find(inv => inv.customer && inv.customer.trim().toLowerCase() === name.trim().toLowerCase() && inv.region);
-    if (!match) return '-';
-    return match.region === 'jawa' ? 'Jawa' : 'Luar Jawa';
-}
-function calcCashbackFromInvoice(name, monthKey) {
-    let pcs = 0, value = 0;
-    savedInvoices.forEach(inv => {
-        if (!inv.paid) return;
-        if (!inv.customer || inv.customer.trim().toLowerCase() !== name.trim().toLowerCase()) return;
-        if (getMonthKey(getEffectiveDate(inv)) !== monthKey) return;
-        value += (inv.total || 0);
-        if (inv.items) inv.items.forEach(it => {
-            if (it.sku) {
-                let prod = CATALOG.find(p => p.sku === it.sku);
-                let cat = prod ? (prod.category || 'A').toUpperCase().trim() : 'A';
-                if (cat === 'A') pcs += (it.qty || 0);
-            }
-        });
-    });
-    return { pcs, value };
-}
-function recalcAllCashback() {
-    let months = QUARTAL_MONTHS[cashbackQuartal].map(m => `${cashbackYear}-${String(m).padStart(2,'0')}`);
-    cashbackData.forEach(p => {
-        if (!p.months) p.months = {};
-        months.forEach(mk => { p.months[mk] = calcCashbackFromInvoice(p.name, mk); });
-    });
-    localStorage.setItem('nvmee_cashback', JSON.stringify(cashbackData));
-    saveToCloud();
-    renderCashbackList();
-    toast('Data cashback dihitung ulang dari invoice ✅');
-}
-function updateCashbackAreaPreview() {
-    let name = document.getElementById('cb-name').value.trim();
-    document.getElementById('cb-area-preview').value = name ? getMitraRegionFromInvoices(name) : '';
-}
-
-function updateCashbackPreview() {
-    let tier = document.getElementById('cb-tier').value;
-    let [target, pct] = tier.split('_').map(Number);
-    let totalPcs = 0, totalValue = 0;
-    document.querySelectorAll('.cb-m-pcs').forEach(el => totalPcs += (parseFloat(el.value) || 0));
-    document.querySelectorAll('.cb-m-value').forEach(el => totalValue += (parseFloat(el.value) || 0));
-    let achieved = totalPcs >= target;
-    let hasilPotongan = totalValue * (pct / 100);
-    document.getElementById('cb-preview-pcs').textContent = totalPcs.toLocaleString('id-ID');
-    document.getElementById('cb-preview-status').innerHTML = achieved ? '✅ Sudah Capai' : '❌ Belum Capai';
-    document.getElementById('cb-preview-value').textContent = 'Rp ' + totalValue.toLocaleString('id-ID');
-    document.getElementById('cb-preview-potongan').textContent = 'Rp ' + Math.round(hasilPotongan).toLocaleString('id-ID');
-}
-
-function openCashbackModal(id = null) {
-    document.getElementById('cashback-modal').classList.add('active');
-    let btnDel = document.getElementById('btn-delete-cb');
-    let months = QUARTAL_MONTHS[cashbackQuartal].map(m => `${cashbackYear}-${String(m).padStart(2,'0')}`);
-    let monthLabels = QUARTAL_MONTHS[cashbackQuartal].map(m => monthNamesAll[m-1]);
-    let p = id ? cashbackData.find(x => x.id === id) : null;
-
-    document.getElementById('cb-id').value = p ? p.id : '';
-    document.getElementById('cb-name').value = p ? p.name : '';
-    document.getElementById('cb-tier').value = p ? p.tier : '400_3';
-    document.getElementById('cb-modal-title').textContent = p ? 'Edit Cashback' : 'Tambah Cashback';
-    btnDel.style.display = p ? 'block' : 'none';
-    updateCashbackAreaPreview();
-
-    let cont = document.getElementById('cb-months-container');
-    cont.innerHTML = months.map((mk, idx) => {
-        let d = (p && p.months && p.months[mk]) || { pcs: 0, value: 0 };
-        return `<div>
-          <div style="font-size:11px; font-weight:700; margin-bottom:4px;">${monthLabels[idx]}</div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <input type="number" class="cb-m-pcs" data-month="${mk}" value="${d.pcs}" placeholder="Pcs" oninput="updateCashbackPreview()">
-            <input type="number" class="cb-m-value" data-month="${mk}" value="${d.value}" placeholder="Value (Rp)" oninput="updateCashbackPreview()">
-          </div>
-        </div>`;
-    }).join('');
-    updateCashbackPreview();
-}
-
-function fillCashbackFromInvoice() {
-    let name = document.getElementById('cb-name').value.trim();
-    if (!name) return toast('Isi nama mitra dulu.', true);
-    document.querySelectorAll('.cb-m-pcs').forEach(el => {
-        let mk = el.dataset.month;
-        let calc = calcCashbackFromInvoice(name, mk);
-        el.value = calc.pcs;
-        document.querySelector(`.cb-m-value[data-month="${mk}"]`).value = calc.value;
-    });
-    updateCashbackAreaPreview();
-    updateCashbackPreview();
-    toast('Data diambil dari invoice ✅');
-}
-
-function closeCashbackModal() { document.getElementById('cashback-modal').classList.remove('active'); }
-
-function saveCashback() {
-    let id = document.getElementById('cb-id').value;
-    let name = document.getElementById('cb-name').value.trim();
-    if (!name) return toast('Nama Mitra wajib diisi!', true);
-    let months = {};
-    document.querySelectorAll('.cb-m-pcs').forEach(el => {
-        let mk = el.dataset.month;
-        let pcs = parseFloat(el.value) || 0;
-        let value = parseFloat(document.querySelector(`.cb-m-value[data-month="${mk}"]`).value) || 0;
-        months[mk] = { pcs, value };
-    });
-    let existing = id ? cashbackData.find(x => x.id === id) : null;
-    let newData = { id: id || Date.now().toString(), name, tier: document.getElementById('cb-tier').value, months: Object.assign({}, existing ? existing.months : {}, months) };
-    if (id) { let idx = cashbackData.findIndex(x => x.id === id); cashbackData[idx] = newData; } else cashbackData.push(newData);
-    localStorage.setItem('nvmee_cashback', JSON.stringify(cashbackData));
-    saveToCloud(); toast('Data Cash Back disimpan!'); closeCashbackModal(); renderCashbackList();
-}
-
-function deleteCashback() {
-    let id = document.getElementById('cb-id').value;
-    if (confirm('Yakin hapus mitra ini dari program Cash Back?')) {
-        cashbackData = cashbackData.filter(x => x.id !== id);
-        localStorage.setItem('nvmee_cashback', JSON.stringify(cashbackData));
-        saveToCloud(); toast('Mitra dihapus.'); closeCashbackModal(); renderCashbackList();
-    }
-}
-function scrollCashbackTable(amount) {
-    document.getElementById('cb-table-wrapper').scrollBy({ left: amount, behavior: 'smooth' });
-}
-function renderCashbackList() {
-    let months = QUARTAL_MONTHS[cashbackQuartal].map(m => `${cashbackYear}-${String(m).padStart(2,'0')}`);
-    let monthLabels = QUARTAL_MONTHS[cashbackQuartal].map(m => monthNamesAll[m-1]);
-    let head = document.getElementById('cb-table-head');
-    let thMonths = monthLabels.map(l => `<th style="text-align:right;">${l} Pcs</th><th style="text-align:right;">${l} Value</th>`).join('');
-    head.innerHTML = `<tr><th style="width:40px;">No</th><th>Mitra</th><th>Kategori</th><th>Area</th>${thMonths}<th style="text-align:right;">Total Pcs</th><th style="text-align:center;">Status</th><th style="text-align:right;">Total Value</th><th style="text-align:right;">Hasil Potongan</th></tr>`;
-
-    let q = (document.getElementById('cb-search')?.value || '').toLowerCase();
-    let body = document.getElementById('cb-table-body');
-    body.innerHTML = '';
-    let filtered = cashbackData.filter(p => p.name.toLowerCase().includes(q));
-
-    if (filtered.length === 0) { body.innerHTML = `<tr><td colspan="${8 + months.length*2}" style="text-align:center; color:var(--text3); padding:20px;">Belum ada peserta Cash Back.</td></tr>`; return; }
-
-    filtered.forEach((p, i) => {
-        let [target, pct] = p.tier.split('_').map(Number);
-        let totalPcs = 0, totalValue = 0;
-        let cells = months.map(mk => {
-            let d = (p.months && p.months[mk]) || { pcs: 0, value: 0 };
-            totalPcs += d.pcs; totalValue += d.value;
-            return `<td style="text-align:right;">${d.pcs.toLocaleString('id-ID')}</td><td style="text-align:right; font-family:'DM Mono',monospace;">Rp ${d.value.toLocaleString('id-ID')}</td>`;
-        }).join('');
-        let achieved = totalPcs >= target;
-        let hasilPotongan = totalValue * (pct / 100);
-        let area = getMitraRegionFromInvoices(p.name);
-        body.innerHTML += `<tr onclick="openCashbackModal('${p.id}')" style="cursor:pointer;">
-            <td style="text-align:center;">${i+1}</td>
-            <td style="font-weight:700;">${p.name}</td>
-            <td>${target} pcs / ${pct}%</td>
-            <td>${area}</td>
-            ${cells}
-            <td style="text-align:right; font-weight:700;">${totalPcs.toLocaleString('id-ID')}</td>
-            <td style="text-align:center; font-size:16px;">${achieved ? '✅' : '❌'}</td>
-            <td style="text-align:right; font-family:'DM Mono',monospace; font-weight:700;">Rp ${totalValue.toLocaleString('id-ID')}</td>
-            <td style="text-align:right; font-family:'DM Mono',monospace; font-weight:700; color:var(--accent);">Rp ${Math.round(hasilPotongan).toLocaleString('id-ID')}</td>
-        </tr>`;
-    });
-}
 
 const DEFAULT_CATALOG = [
   {sku:"NV-HR-TAURUSV2-MM", name:"TAURUS HAIRSTYLER PINK", category:"A", retail:375000, platinum:270000, gold:291000, rosegold:278000, silver:337000, keys:["taurus pink","merah muda","taurus"]},
@@ -1735,24 +1516,37 @@ const DEFAULT_CATALOG = [
 
 let CATALOG = JSON.parse(localStorage.getItem('nvmee_catalog')) || DEFAULT_CATALOG;
 
-const DEFAULT_MITRAS = [
-  { id: 1, name: "Blibli", city: "Jakarta Timur", prov: "DKI Jakarta", status: "prioritas", yearlyOrders: { "2026": 120000000, "2025": 95000000, "2024": 56722000 } },
-  { id: 2, name: "Farina Femme", city: "Surabaya", prov: "Jawa Timur", status: "reguler", yearlyOrders: { "2026": 8000000, "2025": 6390000, "2024": 4000000 } },
-  { id: 3, name: "Palu Makeup", city: "Palu", prov: "Sulawesi Tengah", status: "prioritas", yearlyOrders: { "2026": 180000000, "2025": 150000000, "2024": 64578000 } },
-  { id: 4, name: "Toko Istana Indah Samarinda", city: "Samarinda", prov: "Kalimantan Timur", status: "prioritas", yearlyOrders: { "2026": 250000000, "2025": 210000000, "2024": 180000000, "2023": 97706000 } }
-];
-
+const DEFAULT_MITRAS = [];
 let mitras = JSON.parse(localStorage.getItem('nvmee_mitras')) || DEFAULT_MITRAS;
-
+migrateMitraBrands();
+(function initBrandStores() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('nvmee_brand_stores')); } catch (e) {}
+    if (saved && saved.catalog) brandStores = saved;
+    else { brandStores.catalog['NVMEE'] = CATALOG; brandStores.potensi['NVMEE'] = mitraPotensiData; brandStores.insentif['NVMEE'] = insentifData; }
+    loadActiveBrandData();
+})();
+let _mitraYearMap = {};
+function buildMitraYearMap() {
+    let map = {};
+    brandInvoices().forEach(inv => {
+        if (!inv.custCode) return;
+        let k = inv.custCode.toUpperCase(), y = String(getEffectiveDate(inv).getFullYear());
+        if (!map[k]) map[k] = {};
+        map[k][y] = (map[k][y] || 0) + (inv.total || 0);
+    });
+    return map;
+}
+function mitraYearly(m) { return _mitraYearMap[(m.code || '').toUpperCase()] || {}; }
+function mitraVisible(m) { return !currentBrand || mitraBrand(m) === currentBrand; }
 function getMitraGrandTotal(m) {
     let t = 0;
-    if (m.yearlyOrders) Object.values(m.yearlyOrders).forEach(v => t += (parseFloat(v) || 0));
+    Object.values(mitraYearly(m)).forEach(v => t += v);
     return t;
 }
-
 function getAllYears() {
     let set = new Set();
-    mitras.forEach(m => { if (m.yearlyOrders) Object.keys(m.yearlyOrders).forEach(y => set.add(y)); });
+    Object.values(_mitraYearMap).forEach(o => Object.keys(o).forEach(y => set.add(y)));
     return Array.from(set).sort((a, b) => b - a);
 }
 
@@ -1795,9 +1589,11 @@ function renderMitraTableHead() {
       <tr>
         <th style="width: 50px; text-align: center;">No</th>
         <th onclick="sortMitra('name')">Mitra <span>${arrow('name')}</span></th>
+        <th onclick="sortMitra('code')">Kode <span>${arrow('code')}</span></th>
         <th onclick="sortMitra('status')">Status <span>${arrow('status')}</span></th>
         <th onclick="sortMitra('city')">Kota <span>${arrow('city')}</span></th>
         <th onclick="sortMitra('prov')">Provinsi <span>${arrow('prov')}</span></th>
+        <th onclick="sortMitra('area')">Area <span>${arrow('area')}</span></th>
         <th style="text-align:right;" onclick="sortMitra('total')">Total Order <span>${arrow('total')}</span></th>
         ${yearThs}
       </tr>`;
@@ -1806,15 +1602,18 @@ function renderMitraTableHead() {
 function renderMitraList() {
     let container = document.getElementById('mitra-list-container');
     let q = (document.getElementById('mitra-search')?.value || '').toLowerCase();
+    _mitraYearMap = buildMitraYearMap();
     let allYears = getAllYears();
     let years = mitraYearsExpanded ? allYears : allYears.slice(0, 1);
     renderMitraTableHead();
     container.innerHTML = '';
 
-    let filtered = mitras.filter(m =>
+    let visible = mitras.filter(mitraVisible);
+    let filtered = visible.filter(m =>
         m.name.toLowerCase().includes(q) ||
         (m.city || '').toLowerCase().includes(q) ||
-        (m.prov || '').toLowerCase().includes(q)
+        (m.prov || '').toLowerCase().includes(q) ||
+        (m.code || '').toLowerCase().includes(q)
     );
 
     filtered.sort((a, b) => {
@@ -1822,17 +1621,19 @@ function renderMitraList() {
         if (mitraSortCol === 'name') { valA = a.name.toLowerCase(); valB = b.name.toLowerCase(); }
         else if (mitraSortCol === 'city') { valA = (a.city || '').toLowerCase(); valB = (b.city || '').toLowerCase(); }
         else if (mitraSortCol === 'prov') { valA = (a.prov || '').toLowerCase(); valB = (b.prov || '').toLowerCase(); }
+        else if (mitraSortCol === 'code') { valA = (a.code || '').toLowerCase(); valB = (b.code || '').toLowerCase(); }
+        else if (mitraSortCol === 'area') { valA = (a.area || 'zz'); valB = (b.area || 'zz'); }
         else if (mitraSortCol === 'total') { valA = getMitraGrandTotal(a); valB = getMitraGrandTotal(b); }
         else if (mitraSortCol === 'status') { valA = statusWeights[a.status] || 99; valB = statusWeights[b.status] || 99; }
-        else if (mitraSortCol.startsWith('y_')) { let yr = mitraSortCol.slice(2); valA = (a.yearlyOrders && a.yearlyOrders[yr]) || 0; valB = (b.yearlyOrders && b.yearlyOrders[yr]) || 0; }
+        else if (mitraSortCol.startsWith('y_')) { let yr = mitraSortCol.slice(2); valA = mitraYearly(a)[yr] || 0; valB = mitraYearly(b)[yr] || 0; }
 
         if (valA < valB) return mitraSortDir === 'asc' ? -1 : 1;
         if (valA > valB) return mitraSortDir === 'asc' ? 1 : -1;
         return 0;
     });
 
-    let counts = { total: mitras.length, prioritas: 0, potensi: 0, reguler: 0, sleep: 0, vendor: 0 };
-    mitras.forEach(m => { if (counts[m.status] !== undefined) counts[m.status]++; });
+    let counts = { total: visible.length, prioritas: 0, potensi: 0, reguler: 0, sleep: 0, vendor: 0 };
+    visible.forEach(m => { if (counts[m.status] !== undefined) counts[m.status]++; });
 
     document.getElementById('sm-total').textContent = counts.total;
     document.getElementById('sm-prioritas').textContent = counts.prioritas;
@@ -1842,7 +1643,7 @@ function renderMitraList() {
     document.getElementById('sm-vendor').textContent = counts.vendor;
 
     if (filtered.length === 0) {
-        container.innerHTML = `<tr><td colspan="${6 + years.length}" style="text-align:center; color:var(--text3); padding: 20px;">Mitra tidak ditemukan.</td></tr>`;
+        container.innerHTML = `<tr><td colspan="${8 + years.length}" style="text-align:center; color:var(--text3); padding: 20px;">Mitra tidak ditemukan.</td></tr>`;
         return;
     }
 
@@ -1852,7 +1653,7 @@ function renderMitraList() {
         let rowClass = 'row-' + m.status;
 
         let yearCells = years.map(y => {
-            let v = (m.yearlyOrders && m.yearlyOrders[y]) || 0;
+            let v = mitraYearly(m)[y] || 0;
             return `<td style="text-align:right; font-family:'DM Mono',monospace; font-weight:600;">Rp ${v.toLocaleString('id-ID')}</td>`;
         }).join('');
 
@@ -1860,9 +1661,11 @@ function renderMitraList() {
             <tr class="${rowClass}" onclick="openMitraModal(${m.id})">
                 <td style="text-align: center;">${index + 1}</td>
                 <td style="font-weight: 700; color: var(--text);">${m.name}</td>
+                <td style="font-family:'DM Mono',monospace; font-size:12px;">${m.code || '<span style="color:var(--text3)">-</span>'}</td>
                 <td><span class="mitra-badge ${badgeClass}">${m.status}</span></td>
                 <td>${m.city}</td>
                 <td>${m.prov}</td>
+                <td>${m.area === 'jawa' ? 'Pulau Jawa' : m.area === 'luar_jawa' ? 'Luar Jawa' : '<span style="color:var(--red); font-size:11px;">⚠ isi area</span>'}</td>
                 <td style="text-align: right; font-family: 'DM Mono', monospace; font-weight: 700; color: var(--accent);">Rp ${grandTotal.toLocaleString('id-ID')}</td>
                 ${yearCells}
             </tr>
@@ -1891,8 +1694,16 @@ function handleExcelMitraImport(event) {
                 if (!rawName) return;
                 let name = String(rawName).trim();
 
-                let exists = mitras.find(m => m.name.toLowerCase() === name.toLowerCase());
-                if (exists) { skippedCount++; return; }
+                let xCode = String(row['Customer Code'] || row['Kode'] || '').trim().toUpperCase();
+                let exists = (xCode && mitras.find(m => mitraBrand(m) === (currentBrand || 'NVMEE') && (m.code || '').toUpperCase() === xCode)) || mitras.find(m => mitraBrand(m) === (currentBrand || 'NVMEE') && m.name.toLowerCase() === name.toLowerCase());
+                let xAreaRaw = String(row['Area'] || '').toLowerCase();
+                let xArea = xAreaRaw.includes('luar') ? 'luar_jawa' : (xAreaRaw.includes('jawa') ? 'jawa' : '');
+                if (exists) {
+                    // mitra sudah ada: lengkapi kode & area saja, data lain tidak diubah
+                    if (xCode && !exists.code) exists.code = xCode;
+                    if (xArea && !exists.area) exists.area = xArea;
+                    skippedCount++; return;
+                }
 
                 let city = row['Kota'] || row['City'] || '-';
                 let prov = row['Provinsi'] || row['Province'] || '-';
@@ -1914,15 +1725,18 @@ function handleExcelMitraImport(event) {
 
                 mitras.push({
                     id: Date.now() + Math.floor(Math.random() * 10000) + addedCount,
-                    name: name,
+                    name: name, 
+                    code: xCode,
+                    area: xArea,
                     city: String(city).trim(),
                     prov: String(prov).trim(),
                     status: status,
-                    yearlyOrders: yearly
+                    yearlyOrders: yearly,
+                    brand: currentBrand || 'NVMEE'
                 });
                 addedCount++;
             });
-
+            syncInvoiceRegionFromMitra();
             localStorage.setItem('nvmee_mitras', JSON.stringify(mitras));
             saveToCloud().then(() => {
                 hideLoader();
@@ -1951,6 +1765,8 @@ function openMitraModal(id = null) {
         document.getElementById('mitra-name').value = m.name;
         document.getElementById('mitra-city').value = m.city;
         document.getElementById('mitra-prov').value = m.prov;
+        document.getElementById('mitra-code').value = m.code || '';
+        document.getElementById('mitra-area').value = m.area || '';
         document.getElementById('mitra-status').value = m.status;
         tempYearlyOrders = JSON.parse(JSON.stringify(m.yearlyOrders || {}));
         btnDel.style.display = 'block';
@@ -1960,6 +1776,8 @@ function openMitraModal(id = null) {
         document.getElementById('mitra-name').value = '';
         document.getElementById('mitra-city').value = '';
         document.getElementById('mitra-prov').value = '';
+        document.getElementById('mitra-code').value = '';
+        document.getElementById('mitra-area').value = '';
         document.getElementById('mitra-status').value = 'reguler';
         tempYearlyOrders = {};
         btnDel.style.display = 'none';
@@ -1984,14 +1802,18 @@ function calcMitraTotal() { let total = 0; Object.values(tempYearlyOrders).forEa
 function saveMitra() {
     let id = document.getElementById('mitra-id').value; let name = document.getElementById('mitra-name').value.trim();
     if(!name) return toast('Nama Mitra wajib diisi!', true);
-    let newData = { id: id ? parseInt(id) : Date.now(), name: name, city: document.getElementById('mitra-city').value.trim(), prov: document.getElementById('mitra-prov').value.trim(), status: document.getElementById('mitra-status').value, yearlyOrders: tempYearlyOrders };
+    let code = document.getElementById('mitra-code').value.trim().toUpperCase();
+    if (code && mitras.some(x => x.id != id && mitraBrand(x) === (currentBrand || 'NVMEE') && (x.code || '').toUpperCase() === code)) return toast('Customer Code ini sudah dipakai mitra lain!', true);
+    let newData = { id: id ? parseInt(id) : Date.now(), name: name, code: code, area: document.getElementById('mitra-area').value, city: document.getElementById('mitra-city').value.trim(), prov: document.getElementById('mitra-prov').value.trim(), status: document.getElementById('mitra-status').value, yearlyOrders: tempYearlyOrders, brand: currentBrand || 'NVMEE' };
     if(id) { let idx = mitras.findIndex(x => x.id == id); if(idx !== -1) mitras[idx] = newData; } else mitras.push(newData);
-    localStorage.setItem('nvmee_mitras', JSON.stringify(mitras)); saveToCloud(); toast('Data mitra disimpan!'); closeMitraModal(); renderMitraList();
+    localStorage.setItem('nvmee_mitras', JSON.stringify(mitras));
+    syncInvoiceRegionFromMitra();
+    saveToCloud(); toast('Data mitra disimpan!'); closeMitraModal(); renderMitraList();
 }
 function deleteMitra() { let id = document.getElementById('mitra-id').value; if(confirm('Yakin ingin menghapus mitra ini?')) { mitras = mitras.filter(x => x.id != id); localStorage.setItem('nvmee_mitras', JSON.stringify(mitras)); saveToCloud(); toast('Data mitra dihapus!'); closeMitraModal(); renderMitraList(); } }
 
 // FUNGSI WAKTU & KLASIFIKASI BULAN
-function getEffectiveDate(inv) { return inv.paid ? (inv.paidDate ? new Date(inv.paidDate) : new Date(inv.timestamp)) : new Date(inv.timestamp); }
+function getEffectiveDate(inv) { return new Date(inv.paidDate || inv.timestamp); }
 function getMonthKey(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
 
 function switchView(id, el) {
@@ -2002,15 +1824,11 @@ function switchView(id, el) {
   document.getElementById(id).classList.add('active'); el.classList.add('active');
   
   if (id === 'view-todo') goToToday();
-  if (id === 'view-so' && invoices.length === 0) addInvoice(false);
   if (id === 'view-katalog') renderKatalog();
-  if (id === 'view-invoice') renderInvoiceList();
   if (id === 'view-report') renderReportList();
   if (id === 'view-notes') renderNotesList();
   if (id === 'view-target') renderTargetList();
   if (id === 'view-mitra') renderMitraList();
-  if (id === 'view-cashback') { fillCashbackPeriodSelector(); renderCashbackList(); }
-  if (id === 'view-cashback') { fillCashbackPeriodSelector(); renderCashbackList(); }
 if (id === 'view-insentif') { fillInsentifPeriodSelector(); renderInsentifList(); }
 if (id === 'view-mitrapotensi') { fillMitraPotensiPeriodSelector(); renderMitraPotensiList(); }
   updateDashboard();
@@ -2029,12 +1847,12 @@ function saveTarget(type) {
         let y = document.getElementById('target-year-input').value;
         let v = parseFloat(document.getElementById('target-year-val').value);
         if(!y || isNaN(v)) return toast('Tahun & Nominal wajib diisi!', true);
-        targets.yearly[y] = v;
+        tgt().yearly[y] = v;
     } else {
         let m = document.getElementById('target-month-input').value; 
         let v = parseFloat(document.getElementById('target-month-val').value);
         if(!m || isNaN(v)) return toast('Bulan & Nominal wajib diisi!', true);
-        targets.monthly[m] = v;
+        tgt().monthly[m] = v;
     }
     
     localStorage.setItem('nvmee_targets', JSON.stringify(targets));
@@ -2044,7 +1862,7 @@ function saveTarget(type) {
 
 function deleteTarget(type, key) {
     if(!confirm(`Hapus target ${type} ini?`)) return;
-    if(type === 'yearly') delete targets.yearly[key]; else delete targets.monthly[key];
+    if(type === 'yearly') delete tgt().yearly[key]; else delete tgt().monthly[key];
     localStorage.setItem('nvmee_targets', JSON.stringify(targets));
     saveToCloud(); toast('Target dihapus!');
     renderTargetList(); updateDashboard();
@@ -2055,13 +1873,13 @@ function renderTargetList() {
     let mList = document.getElementById('list-target-monthly');
     yList.innerHTML = ''; mList.innerHTML = '';
     
-    Object.keys(targets.yearly).sort().reverse().forEach(y => {
-        yList.innerHTML += `<li><div>Tahun <strong>${y}</strong></div><div style="display:flex; gap:10px; align-items:center;"><span>Rp ${targets.yearly[y].toLocaleString('id-ID')}</span> <button class="del-btn" style="color:var(--red);" onclick="deleteTarget('yearly','${y}')">✖</button></div></li>`;
+    Object.keys(tgt().yearly).sort().reverse().forEach(y => {
+        yList.innerHTML += `<li><div>Tahun <strong>${y}</strong></div><div style="display:flex; gap:10px; align-items:center;"><span>Rp ${tgt().yearly[y].toLocaleString('id-ID')}</span> <button class="del-btn" style="color:var(--red);" onclick="deleteTarget('yearly','${y}')">✖</button></div></li>`;
     });
     
-    Object.keys(targets.monthly).sort().reverse().forEach(m => {
+    Object.keys(tgt().monthly).sort().reverse().forEach(m => {
         let [yy, mm] = m.split('-'); let lbl = `${monthNamesAll[parseInt(mm)-1]} ${yy}`;
-        mList.innerHTML += `<li><div><strong>${lbl}</strong></div><div style="display:flex; gap:10px; align-items:center;"><span>Rp ${targets.monthly[m].toLocaleString('id-ID')}</span> <button class="del-btn" style="color:var(--red);" onclick="deleteTarget('monthly','${m}')">✖</button></div></li>`;
+        mList.innerHTML += `<li><div><strong>${lbl}</strong></div><div style="display:flex; gap:10px; align-items:center;"><span>Rp ${tgt().monthly[m].toLocaleString('id-ID')}</span> <button class="del-btn" style="color:var(--red);" onclick="deleteTarget('monthly','${m}')">✖</button></div></li>`;
     });
 }
 
@@ -2071,18 +1889,12 @@ function renderTargetList() {
 let tempBrands = [];
 
 function openMonthlyExtraModal(monthKey = null) {
-    if(!monthKey) {
-        let now = new Date(); monthKey = getMonthKey(now);
-    }
+    if(!monthKey) { monthKey = getMonthKey(new Date()); }
     document.getElementById('me-month-key').value = monthKey;
     let [yy, mm] = monthKey.split('-');
-    document.getElementById('me-month-label').textContent = `${monthNamesAll[parseInt(mm)-1]} ${yy}`;
-    
-    let extraData = monthlyExtras[monthKey] || { brands: [], retur: 0 };
-    document.getElementById('me-retur-val').value = extraData.retur || '';
-    
-    tempBrands = [...extraData.brands];
-    renderMeBrands();
+    document.getElementById('me-month-label').textContent = `${monthNamesAll[parseInt(mm)-1]} ${yy} (${currentBrand || 'NVMEE'})`;
+    document.getElementById('me-retur-val').value = getRetur(monthKey, currentBrand || 'NVMEE') || '';
+    document.getElementById('me-brands-container').parentElement.style.display = 'none';
     document.getElementById('monthly-extra-modal').classList.add('active');
 }
 
@@ -2106,44 +1918,172 @@ function addMeBrandRow() { tempBrands.push({name: '', raw: ''}); renderMeBrands(
 
 function saveMonthlyExtras() {
     let key = document.getElementById('me-month-key').value;
-    let retur = parseFloat(document.getElementById('me-retur-val').value) || 0;
-    
-    let validBrands = tempBrands.filter(b => b.name.trim() !== '' && b.raw > 0);
-    
-    monthlyExtras[key] = { brands: validBrands, retur: retur };
+    let retur = Math.max(0, parseFloat(document.getElementById('me-retur-val').value) || 0);
+    let k = returKey(key, currentBrand || 'NVMEE');
+    if (retur > 0) monthlyExtras[k] = { retur: retur }; else delete monthlyExtras[k];
     localStorage.setItem('nvmee_monthly_extras', JSON.stringify(monthlyExtras));
-    saveToCloud(); toast('Data Omzet & Retur disimpan!');
-    
+    saveToCloud(); toast('Retur ' + (currentBrand || 'NVMEE') + ' disimpan!');
     closeMonthlyExtraModal();
-    updateDashboard();
-    if(document.getElementById('view-report-detail').classList.contains('active')) {
-        showReportDetail(key); 
-    }
+    updateDashboard(); renderReportList();
+    if(document.getElementById('view-report-detail').classList.contains('active')) { showReportDetail(key); }
 }
 
-function calculateGrandTotal(monthKey) {
+function calculateGrandTotal(monthKey, brandOverride) {
     let [year, month] = monthKey.split('-');
     month = parseInt(month) - 1; 
     
-    let totalNVMEE = 0;
-    savedInvoices.forEach(inv => {
+    let totalBrand = 0;
+    brandInvoices(brandOverride).forEach(inv => {
         let d = getEffectiveDate(inv);
         if(d.getFullYear() == year && d.getMonth() == month) {
-            totalNVMEE += (inv.total || 0);
+            totalBrand += (inv.total || 0);
         }
     });
     
-    let finalNVMEE = Math.round(totalNVMEE / 1.11);
-    
-    let extra = monthlyExtras[monthKey] || { brands: [], retur: 0 };
-    let finalOther = 0;
-    extra.brands.forEach(b => { finalOther += Math.round((b.raw || 0) / 1.11); });
-    
-    let grandTotalFinal = finalNVMEE + finalOther - (extra.retur || 0);
-    return { finalNVMEE, finalOther, retur: extra.retur, grandTotalFinal, totalRawNVMEE: totalNVMEE };
+    let finalBrand = Math.round(totalBrand / 1.11);
+    let bSel = (brandOverride === undefined) ? currentBrand : brandOverride;
+    let retur = bSel ? getRetur(monthKey, bSel) : BRANDS.reduce((a, b) => a + getRetur(monthKey, b), 0);
+    return { finalNVMEE: finalBrand, finalOther: 0, retur: retur, grandTotalFinal: finalBrand - retur, totalRawNVMEE: totalBrand };
+}
+
+// ===== DASHBOARD UTAMA & MODE BRAND =====
+function enterBrand(b) {
+    switchBrandData(b);
+    applyBrandUI();
+    switchView('view-dashboard', document.getElementById('nav-brand-dashboard'));
+}
+function exitBrand() {
+    switchBrandData(null);
+    applyBrandUI();
+    switchView('view-home', document.getElementById('nav-home'));
+}
+function applyBrandUI() {
+    document.querySelectorAll('[data-brand-only]').forEach(el => { el.style.display = currentBrand ? '' : 'none'; });
+    let banner = document.getElementById('brand-banner');
+    if (banner) { banner.style.display = currentBrand ? 'block' : 'none'; document.getElementById('brand-banner-name').textContent = currentBrand || ''; }
+    let navDash = document.getElementById('nav-brand-dashboard');
+    if (navDash) navDash.textContent = '📊 Dashboard ' + (currentBrand || '');
+    let label = currentBrand || 'NVMEE';
+    ['view-dashboard', 'view-report-detail'].forEach(id => {
+        let root = document.getElementById(id); if (!root) return;
+        let w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+        while ((n = w.nextNode())) {
+            if (/NVMEE|Pandaoma|Reebit|Honey BOO/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/NVMEE|Pandaoma|Reebit|Honey BOO/g, label);
+        }
+    });
+    let h1 = document.querySelector('#view-dashboard .page-header h1');
+    if (h1) h1.textContent = currentBrand ? 'Dashboard ' + currentBrand : 'Dashboard Mitra';
+    renderBrandLegend();
+}
+// ===== HAPUS DATA PER BRAND =====
+function deleteBrandData() {
+    if (!currentBrand) return;
+    if (isSyncing) return toast('Sistem sedang sibuk. Coba sebentar lagi.', true);
+    let b = currentBrand;
+    let invCount = savedInvoices.filter(i => brandOf(i) === b).length;
+    let mitraCount = mitras.filter(m => mitraBrand(m) === b).length;
+    let typed = prompt('HAPUS DATA ' + b + '\n\nYang akan dihapus PERMANEN:\n- ' + invCount + ' invoice penjualan ' + b + '\n- (opsional, ditanya berikutnya) ' + mitraCount + ' data mitra ' + b + '\n\nYang TIDAK dihapus: katalog, insentif, mitra potensi, kalender, notes, target.\n\nKetik nama brand (' + b + ') untuk melanjutkan:');
+    if (typed === null) return;
+    if (typed.trim().toLowerCase() !== b.toLowerCase()) return toast('Nama brand tidak cocok. Penghapusan dibatalkan.', true);
+    let hapusMitra = confirm('Hapus JUGA ' + mitraCount + ' data mitra ' + b + '?\n\nOK = hapus mitra juga (kode, area, status ikut hilang)\nCancel = hapus data penjualan saja (mitra, area, dan status tetap ada)');
+    showLoader('Menghapus data ' + b + '...');
+    savedInvoices = savedInvoices.filter(i => brandOf(i) !== b);
+    if (hapusMitra) mitras = mitras.filter(m => mitraBrand(m) !== b);
+    localStorage.setItem('nvmee_saved_invoices', JSON.stringify(savedInvoices));
+    localStorage.setItem('nvmee_mitras', JSON.stringify(mitras));
+    saveToCloud().then(() => {
+        updateDashboard(); renderMitraList(); renderReportList();
+        hideLoader();
+        toast('Data ' + b + ' dihapus: ' + invCount + ' invoice' + (hapusMitra ? ' + ' + mitraCount + ' mitra' : '') + '. Silakan import data baru.');
+    });
+}
+let homeChartInstance = null;
+function renderHome() {
+    let grid = document.getElementById('home-brand-grid');
+    if (!grid) return;
+    let now = new Date(), yr = now.getFullYear(), mKey = getMonthKey(now);
+    let rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+    let totMonth = 0, totYear = 0, html = '', series = {};
+    BRANDS.forEach(b => {
+        let months = [];
+        for (let i = 1; i <= 12; i++) months.push(calculateGrandTotal(`${yr}-${String(i).padStart(2, '0')}`, b).grandTotalFinal);
+        series[b] = months;
+        let month = calculateGrandTotal(mKey, b).grandTotalFinal;
+        let year = months.reduce((a, c) => a + c, 0);
+        totMonth += month; totYear += year;
+        let invMonth = brandInvoices(b).filter(inv => { let d = getEffectiveDate(inv); return d.getFullYear() === yr && d.getMonth() === now.getMonth(); });
+        let custSet = new Set(invMonth.map(inv => (inv.custCode || inv.customer || '').toUpperCase()));
+        let empty = brandInvoices(b).length === 0;
+        html += `<div class="card" style="cursor:pointer; border-left:5px solid ${BRAND_COLORS[b]}; margin-bottom:0;" onclick="enterBrand('${b}')">
+            <div class="card-title" style="color:${BRAND_COLORS[b]}; font-size:15px;">${b}</div>
+            <div style="font-size:10px; color:var(--text2);">Omzet Final Bulan Ini</div>
+            <div class="widget-val" style="font-size:20px;">${rp(month)}</div>
+            <div style="font-size:10px; color:var(--text2); margin-top:8px;">Omzet Final Tahun Ini</div>
+            <div style="font-size:14px; font-weight:700; font-family:'DM Mono',monospace;">${rp(year)}</div>
+            <div style="display:flex; gap:12px; margin-top:10px; font-size:11px; color:var(--text2); flex-wrap:wrap;"><span>👥 ${custSet.size} customer order bulan ini</span><span>🧾 ${invMonth.length} invoice</span></div>
+            ${empty ? '<div style="margin-top:8px; font-size:11px; color:var(--text3);">Belum ada data. Klik untuk masuk atau import.</div>' : ''}
+        </div>`;
+    });
+    grid.innerHTML = html;
+    document.getElementById('home-total-month').textContent = rp(totMonth);
+    document.getElementById('home-total-year').textContent = rp(totYear);
+    renderHomeChart(series);
+}
+function renderHomeChart(series) {
+    if (typeof Chart === 'undefined') return;
+    let canvas = document.getElementById('homeChart'); if (!canvas) return;
+    if (homeChartInstance) homeChartInstance.destroy();
+    homeChartInstance = new Chart(canvas, {
+        type: 'line',
+        data: {
+            labels: monthNamesAll.map(m => m.slice(0, 3)),
+            datasets: BRANDS.map(b => ({ label: b, data: series[b].map(v => Math.round(v / 1000000)), borderColor: BRAND_COLORS[b], backgroundColor: BRAND_COLORS[b], tension: 0.3, pointRadius: 3 }))
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: true, position: 'bottom' } },
+            scales: { y: { ticks: { callback: (v) => 'Rp ' + v + 'jt', font: { size: 10 } }, beginAtZero: true }, x: { ticks: { font: { size: 10 } } } }
+        }
+    });
 }
 
 let trendChartInstance = null;
+function renderYearlyHighlights() {
+    let elAcc = document.getElementById('d-year-accum');
+    if (!elAcc) return;
+    let yr = new Date().getFullYear();
+    let rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+    let mitraYear = {}, skuYear = {}, invCount = 0;
+    brandInvoices().forEach(inv => {
+        let d = getEffectiveDate(inv);
+        if (d.getFullYear() !== yr) return;
+        invCount++;
+        let k = (inv.custCode || inv.customer || '').trim().toUpperCase();
+        if (k) {
+            if (!mitraYear[k]) {
+                let mm = inv.custCode ? mitras.find(m => (m.code || '').toUpperCase() === k && mitraBrand(m) === brandOf(inv)) : null;
+                mitraYear[k] = { name: mm ? mm.name : (inv.customer || k), total: 0, count: 0 };
+            }
+            mitraYear[k].total += (inv.total || 0); mitraYear[k].count++;
+        }
+        (inv.items || []).forEach(it => { if (it.sku) skuYear[it.sku] = (skuYear[it.sku] || 0) + (it.qty || 0); });
+    });
+    let finalSum = 0, returSum = 0;
+    for (let i = 1; i <= 12; i++) { let c = calculateGrandTotal(`${yr}-${String(i).padStart(2, '0')}`); finalSum += c.finalNVMEE; returSum += c.retur; }
+    elAcc.innerHTML = `
+        <div style="font-size:10px; color:var(--text2); margin-bottom:6px;">Tahun ${yr} &middot; ${invCount} invoice</div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;"><span>Omzet Final (sebelum retur)</span><strong>${rp(finalSum)}</strong></div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; color:var(--red);"><span>Retur</span><strong>- ${rp(returSum)}</strong></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border); padding-top:8px; margin-top:6px;"><span style="font-size:11px; font-weight:800;">AKUMULASI FINAL</span><strong style="font-family:'DM Mono',monospace; font-size:18px; color:var(--accent);">${rp(finalSum - returSum)}</strong></div>`;
+    let mArr = Object.values(mitraYear).sort((a, b) => b.total - a.total).slice(0, 10);
+    document.getElementById('d-top-mitra-year').innerHTML = mArr.length
+        ? mArr.map((m, i) => `<li><div>${i + 1}. <strong>${m.name}</strong><div style="font-size:10px; color:var(--text3);">${m.count} invoice</div></div><div style="font-weight:700">${rp(m.total)}</div></li>`).join('')
+        : '<li style="justify-content:center;color:var(--text3)">Belum ada data tahun ini</li>';
+    let sArr = Object.keys(skuYear).map(k => ({ sku: k, qty: skuYear[k] })).sort((a, b) => b.qty - a.qty).slice(0, 10);
+    document.getElementById('d-top-sku-year').innerHTML = sArr.length
+        ? sArr.map((x, i) => { let prod = CATALOG.find(p => p.sku === x.sku); return `<li><div>${i + 1}. <strong>${x.sku}</strong>${prod ? `<div style="font-size:10px; color:var(--text3);">${prod.name}</div>` : ''}</div><div class="badge">${x.qty.toLocaleString('id-ID')} Pcs</div></li>`; }).join('')
+        : '<li style="justify-content:center;color:var(--text3)">Belum ada data tahun ini</li>';
+}
 function renderOmzetTrendChart() {
     if (typeof Chart === 'undefined') { console.warn('Chart.js belum termuat, grafik dilewati.'); return; }
     let currentYear = new Date().getFullYear();
@@ -2198,16 +2138,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
 function renderNotesList() {
    let q = (document.getElementById('notes-search-input').value || '').toLowerCase(); let grid = document.getElementById('notes-grid'); grid.innerHTML = '';
-   let filtered = notesData.filter(n => n.title.toLowerCase().includes(q) || (n.plainText && n.plainText.toLowerCase().includes(q)));
+   let filtered = notesData.filter(n => inScope(n) && (n.title.toLowerCase().includes(q) || (n.plainText && n.plainText.toLowerCase().includes(q))));
    if (filtered.length === 0) { grid.innerHTML = '<div style="grid-column:1/-1; color:var(--text3); font-size:12px; text-align:center; padding: 20px;">Belum ada notes.</div>'; return; }
    filtered.sort((a,b) => b.timestamp - a.timestamp).forEach(note => {
       let dateStr = note.date; if(note.date && note.date.includes('-')) { let parts = note.date.split('-'); dateStr = `${parts[2]}/${parts[1]}/${parts[0]}`; }
-      grid.innerHTML += `<div class="katalog-card" style="cursor:pointer; border-left: 4px solid var(--border2);" onclick="openNoteDetailModal(${note.id})"><div class="katalog-card-header" style="margin-bottom: 5px;"><div class="katalog-card-title">${note.title}</div><div class="katalog-card-sku" style="color:var(--text3); font-size:11px; margin-top:4px;">📅 ${dateStr} ${note.time ? '🕒 ' + note.time : ''}</div></div><div style="font-size:12px; color:var(--text2); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;">${note.plainText || '(Hanya media)'}</div></div>`;
+     grid.innerHTML += `<div class="katalog-card" style="cursor:pointer; border-left: 4px solid ${currentBrand ? 'var(--border2)' : BRAND_COLORS[note.brand || 'NVMEE']};" onclick="openNoteDetailModal(${note.id})"><div class="katalog-card-header" style="margin-bottom: 5px;"><div class="katalog-card-title">${!currentBrand ? `<span style="font-size:10px; font-weight:700; color:${BRAND_COLORS[note.brand || 'NVMEE']};">● ${note.brand || 'NVMEE'}</span><br>` : ''}${note.title}</div><div class="katalog-card-sku" style="color:var(--text3); font-size:11px; margin-top:4px;">📅 ${dateStr} ${note.time ? '🕒 ' + note.time : ''}</div></div><div style="font-size:12px; color:var(--text2); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;">${note.plainText || '(Hanya media)'}</div></div>`;
    });
 }
-function openNoteModal(id = null) { document.getElementById('note-modal').classList.add('active'); if (id) { let note = notesData.find(n => n.id === id); if (note) { document.getElementById('note-modal-title').textContent = 'Edit Notes'; document.getElementById('note-id').value = note.id; document.getElementById('note-title').value = note.title; document.getElementById('note-date').value = note.date; document.getElementById('note-time').value = note.time || ''; quillEditor.root.innerHTML = note.content; document.getElementById('btn-delete-note').style.display = 'block'; return; } } document.getElementById('note-modal-title').textContent = 'Buat Notes Baru'; document.getElementById('note-id').value = ''; document.getElementById('note-title').value = ''; let now = new Date(); document.getElementById('note-date').value = getFormattedDate(now.getFullYear(), now.getMonth(), now.getDate()); document.getElementById('note-time').value = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'); quillEditor.root.innerHTML = ''; document.getElementById('btn-delete-note').style.display = 'none'; }
+function openNoteModal(id = null) { document.getElementById('note-modal').classList.add('active');document.getElementById('note-brand-wrap').style.display = (currentBrand || id) ? 'none' : 'block'; if (id) { let note = notesData.find(n => n.id === id); if (note) { document.getElementById('note-modal-title').textContent = 'Edit Notes'; document.getElementById('note-id').value = note.id; document.getElementById('note-title').value = note.title; document.getElementById('note-date').value = note.date; document.getElementById('note-time').value = note.time || ''; quillEditor.root.innerHTML = note.content; document.getElementById('btn-delete-note').style.display = 'block'; return; } } document.getElementById('note-modal-title').textContent = 'Buat Notes Baru'; document.getElementById('note-id').value = ''; document.getElementById('note-title').value = ''; let now = new Date(); document.getElementById('note-date').value = getFormattedDate(now.getFullYear(), now.getMonth(), now.getDate()); document.getElementById('note-time').value = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'); quillEditor.root.innerHTML = ''; document.getElementById('btn-delete-note').style.display = 'none'; }
 function closeNoteModal() { document.getElementById('note-modal').classList.remove('active'); }
-function saveNote() { let id = document.getElementById('note-id').value; let title = document.getElementById('note-title').value.trim(); let date = document.getElementById('note-date').value; let time = document.getElementById('note-time').value; let content = quillEditor.root.innerHTML; let plainText = quillEditor.getText().trim(); if (!title) return toast('Judul wajib diisi!', true); if (id) { let idx = notesData.findIndex(n => n.id == id); if (idx !== -1) notesData[idx] = { ...notesData[idx], title, date, time, content, plainText, timestamp: Date.now() }; } else { notesData.push({ id: Date.now(), title, date, time, content, plainText, timestamp: Date.now() }); } localStorage.setItem('nvmee_notes', JSON.stringify(notesData)); saveToCloud(); toast('Notes disimpan!'); closeNoteModal(); renderNotesList(); }
+function saveNote() { let id = document.getElementById('note-id').value; let title = document.getElementById('note-title').value.trim(); let date = document.getElementById('note-date').value; let time = document.getElementById('note-time').value; let content = quillEditor.root.innerHTML; let plainText = quillEditor.getText().trim(); if (!title) return toast('Judul wajib diisi!', true); if (id) { let idx = notesData.findIndex(n => n.id == id); if (idx !== -1) notesData[idx] = { ...notesData[idx], title, date, time, content, plainText, timestamp: Date.now() }; } else { notesData.push({ id: Date.now(), title, date, time, content, plainText, timestamp: Date.now(), brand: currentBrand || document.getElementById('note-brand').value }); } localStorage.setItem('nvmee_notes', JSON.stringify(notesData)); saveToCloud(); toast('Notes disimpan!'); closeNoteModal(); renderNotesList(); }
 function deleteNote() { let id = document.getElementById('note-id').value; if (confirm('Hapus notes permanen?')) { notesData = notesData.filter(n => n.id != id); localStorage.setItem('nvmee_notes', JSON.stringify(notesData)); saveToCloud(); toast('Notes dihapus!'); closeNoteModal(); closeNoteDetailModal(); renderNotesList(); } }
 let currentDetailNoteId = null;
 function openNoteDetailModal(id) { let note = notesData.find(n => n.id == id); if (!note) return; currentDetailNoteId = id; let dateStr = note.date; if(note.date && note.date.includes('-')) { let parts = note.date.split('-'); dateStr = `${parts[2]}/${parts[1]}/${parts[0]}`; } document.getElementById('note-detail-title').textContent = note.title; document.getElementById('note-detail-meta').textContent = `📅 Tanggal: ${dateStr} ${note.time ? ' | 🕒 Jam: ' + note.time : ''}`; let contentHTML = note.content.replace(/<img /g, '<img style="max-width:100%; height:auto; border-radius:6px;" '); document.getElementById('note-detail-body').innerHTML = contentHTML; document.getElementById('note-detail-modal').classList.add('active'); }
@@ -2219,11 +2159,11 @@ function editCurrentNote() { closeNoteDetailModal(); if (currentDetailNoteId) op
 // ==========================================
 
 function updateDashboard() {
+  if (document.getElementById('view-home') && document.getElementById('view-home').classList.contains('active')) renderHome();
   let now = new Date();
   let mKey = getMonthKey(now);
   let yKey = now.getFullYear().toString();
   
-  let totalPaid = 0, totalUnpaid = 0;
   let qtyA = 0, qtyB = 0, totalQty = 0;
   let totalJawa = 0, totalLuarJawa = 0; 
   let skuCountA = {}, skuCountB = {}, mitraTotal = {}; 
@@ -2231,19 +2171,12 @@ function updateDashboard() {
   let calc = calculateGrandTotal(mKey); 
   let totalPO = calc.totalRawNVMEE;
   
- savedInvoices.forEach(inv => {
+brandInvoices().forEach(inv => {
     let d = getEffectiveDate(inv); 
-    // MODIFIKASI: Invoice UNPAID dari bulan apa pun selalu dianggap masuk komponen bulan berjalan (aktif) agar terhitung di dashboard berjalan
-    let isCurrentMonth = false;
-    if (!inv.paid) {
-      isCurrentMonth = true; // Selalu tampilkan & hitung tunggakan lama di bulan aktif saat ini
-    } else {
-      isCurrentMonth = (d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear());
-    }
+    let isCurrentMonth = (d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear());
 
     if(isCurrentMonth) {
       let t = inv.total || 0; 
-      if (inv.paid) totalPaid += t; else totalUnpaid += t;
       if (inv.region === 'jawa') totalJawa += t;
       if (inv.region === 'luar_jawa') totalLuarJawa += t;
 
@@ -2268,20 +2201,15 @@ function updateDashboard() {
     }
   });
 
-  document.getElementById('d-raw-po').textContent = 'Rp ' + totalPO.toLocaleString('id-ID') + ' (Raw NVMEE)';
+  document.getElementById('d-raw-po').textContent = 'Rp ' + totalPO.toLocaleString('id-ID') + ' (Raw ' + (currentBrand || 'Semua Brand') + ')';
   document.getElementById('d-total-po').textContent = 'Rp ' + calc.grandTotalFinal.toLocaleString('id-ID');
-  
-  document.getElementById('d-raw-paid').textContent = 'Rp ' + totalPaid.toLocaleString('id-ID');
-  document.getElementById('d-total-paid').textContent = 'Rp ' + Math.round(totalPaid / 1.11).toLocaleString('id-ID');
-  document.getElementById('d-raw-unpaid').textContent = 'Rp ' + totalUnpaid.toLocaleString('id-ID');
-  document.getElementById('d-total-unpaid').textContent = 'Rp ' + Math.round(totalUnpaid / 1.11).toLocaleString('id-ID');
-  
+    
   document.getElementById('d-total-qty').textContent = totalQty.toLocaleString('id-ID') + ' Pcs';
   document.getElementById('d-qty-a').textContent = qtyA.toLocaleString('id-ID'); document.getElementById('d-qty-b').textContent = qtyB.toLocaleString('id-ID');
   document.getElementById('d-raw-jawa').textContent = 'Rp ' + totalJawa.toLocaleString('id-ID'); document.getElementById('d-total-jawa').textContent = 'Rp ' + Math.round(totalJawa / 1.11).toLocaleString('id-ID');
   document.getElementById('d-raw-luar').textContent = 'Rp ' + totalLuarJawa.toLocaleString('id-ID'); document.getElementById('d-total-luar-jawa').textContent = 'Rp ' + Math.round(totalLuarJawa / 1.11).toLocaleString('id-ID');
 
-  let targetM = targets.monthly[mKey];
+  let targetM = tgt().monthly[mKey];
 if(targetM) {
     let pctReal = Math.round((calc.grandTotalFinal / targetM) * 100);
     let pctBar = Math.min(100, pctReal);
@@ -2292,7 +2220,7 @@ if(targetM) {
     `;
 } else document.getElementById('dash-target-month-content').innerHTML = '<div style="font-size:11px; color:var(--text3);">Belum diatur. Ke menu Target.</div>';
 
-  let targetY = targets.yearly[yKey];
+  let targetY = tgt().yearly[yKey];
   if(targetY) {
       let yGrandTotal = 0;
       for(let i=1; i<=12; i++) {
@@ -2309,7 +2237,7 @@ document.getElementById('dash-target-year-content').innerHTML = `
   } else document.getElementById('dash-target-year-content').innerHTML = '<div style="font-size:11px; color:var(--text3);">Belum diatur. Ke menu Target.</div>';
 
   let todayStr = getFormattedDate(now.getFullYear(), now.getMonth(), now.getDate());
-  let pendingTodos = todos.filter(t => !t.done).sort((a,b) => { let cmp = a.date.localeCompare(b.date); if(cmp !== 0) return cmp; return (a.time||'23:59').localeCompare(b.time||'23:59'); }).slice(0, 5); 
+  let pendingTodos = todos.filter(t => !t.done && inScope(t)).sort((a,b) => { let cmp = a.date.localeCompare(b.date); if(cmp !== 0) return cmp; return (a.time||'23:59').localeCompare(b.time||'23:59'); }).slice(0, 5); 
   document.getElementById('d-todo-today').innerHTML = pendingTodos.length ? pendingTodos.map(t => {
     let statusLabel = ''; let actionBtns = '';
     if (t.date === todayStr) statusLabel = `<span style="background:var(--accent-bg); padding:2px 6px; border-radius:4px; font-size:9px;">📍 HARI INI</span>`;
@@ -2324,31 +2252,7 @@ document.getElementById('dash-target-year-content').innerHTML = `
   let skuArrB = Object.keys(skuCountB).map(k => ({sku: k, qty: skuCountB[k]})).sort((a,b) => b.qty - a.qty).slice(0, 10);
   document.getElementById('d-top-sku-b').innerHTML = skuArrB.length ? skuArrB.map((s,i) => `<li><div>${i+1}. <strong>${s.sku}</strong></div><div class="badge">${s.qty} Pcs</div></li>`).join('') : '<li>Belum ada data</li>';
 
-// --- LOGIKA MENAMPILKAN DETIL TUNGGAKAN > 3 HARI DI COLOUMN DASHBOARD ---
-  let overdueHTML = '';
-  [...savedInvoices].sort((a,b) => b.timestamp - a.timestamp).forEach(inv => {
-      if (!inv.paid) {
-          let dCreated = new Date(inv.timestamp);
-          let diffDays = Math.floor((now - dCreated) / (1000 * 60 * 60 * 24));
-          if (diffDays > 3) {
-              overdueHTML += `
-              <li style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:10px; border:1px solid var(--red-border); border-radius:6px; margin-bottom:8px;">
-                  <div>
-                      <div style="font-weight:800; color:var(--accent); font-size:13px;">${inv.customer || '-'}</div>
-                      <div style="font-size:11px; color:var(--text3);">No Invoice: <strong>${inv.invNum || inv.id}</strong></div>
-                      <div style="font-size:12px; font-weight:700; color:var(--red);">Rp ${(inv.total||0).toLocaleString('id-ID')} <span style="font-size:10px; background:var(--red); color:#fff; padding:2px 4px; border-radius:4px; margin-left:4px;">Telat ${diffDays} Hari</span></div>
-                  </div>
-                  <button class="btn-primary" style="background:var(--green); font-size:11px; padding:8px 12px; border:none; border-radius:4px; cursor:pointer;" onclick="markPaidFromDashboard(${inv.id})">✅ Sudah Lunas</button>
-              </li>`;
-          }
-      }
-  });
-
-  let overdueContainer = document.getElementById('d-overdue-list');
-  if (overdueContainer) {
-      overdueContainer.innerHTML = overdueHTML || '<li style="justify-content:center; color:var(--green); font-weight:bold; padding:10px;">🎉 Mantap! Tidak ada invoice yang menunggak lebih dari 3 hari.</li>';
-  }
-
+  renderYearlyHighlights();
   renderOmzetTrendChart();
 }
 
@@ -2356,7 +2260,7 @@ function renderReportList() {
    let reportGrid = document.getElementById('report-grid'); reportGrid.innerHTML = ''; let grouped = {}; let yr = new Date().getFullYear();
    for(let i=1; i<=5; i++) { let key = `${yr}-${String(i).padStart(2, '0')}`; grouped[key] = { label: `${monthNamesAll[i-1]} ${yr}`, year: yr, month: i-1, qty: 0, qtyA: 0, qtyB: 0 };}
    
-   savedInvoices.forEach(inv => { 
+   brandInvoices().forEach(inv => { 
        let d = getEffectiveDate(inv); let key = getMonthKey(d); 
        if (!grouped[key]) grouped[key] = { label: `${monthNamesAll[d.getMonth()]} ${d.getFullYear()}`, year: d.getFullYear(), month: d.getMonth(), qty: 0, qtyA: 0, qtyB: 0 }; 
        grouped[key].qty += (inv.totalQty || 0);  
@@ -2373,7 +2277,7 @@ function renderReportList() {
        }
    });
    
-   Object.keys(monthlyExtras).forEach(key => { if(!grouped[key]) { let [yy, mm] = key.split('-'); grouped[key] = { label: `${monthNamesAll[parseInt(mm)-1]} ${yy}`, year: parseInt(yy), month: parseInt(mm)-1, qty: 0, qtyA: 0, qtyB: 0 }; } });
+   Object.keys(monthlyExtras).forEach(k => { let p = k.split('|'); if (p.length !== 2 || p[0] !== (currentBrand || 'NVMEE')) return; let key = p[1]; if(!grouped[key]) { let [yy, mm] = key.split('-'); grouped[key] = { label: `${monthNamesAll[parseInt(mm)-1]} ${yy}`, year: parseInt(yy), month: parseInt(mm)-1, qty: 0, qtyA: 0, qtyB: 0 }; } });
 
    let sortedKeys = Object.keys(grouped).sort((a, b) => { let [yA, mA] = a.split('-'); let [yB, mB] = b.split('-'); return yB !== yA ? parseInt(yB) - parseInt(yA) : parseInt(mB) - parseInt(mA); });
    if(sortedKeys.length === 0) { reportGrid.innerHTML = '<div style="color:var(--text3); font-size:12px; grid-column:1/-1; text-align:center;">Belum ada arsip laporan.</div>'; return; }
@@ -2386,9 +2290,9 @@ function renderReportList() {
       let html = `
         <div class="card" style="cursor:pointer; transition:0.2s; position:relative;" onclick="showReportDetail('${key}')" onmouseover="this.style.borderColor='var(--accent-light)'" onmouseout="this.style.borderColor='var(--border)'">
            <div style="font-size:16px; font-weight:800; color:var(--text); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">${g.label} ${badge}</div>
-           <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text3); margin-bottom:2px;"><span>Raw NVMEE</span><span>Rp ${calc.totalRawNVMEE.toLocaleString('id-ID')}</span></div>
+           <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text3); margin-bottom:2px;"><span>Raw ${currentBrand || ''}</span><span>Rp ${calc.totalRawNVMEE.toLocaleString('id-ID')}</span></div>
            <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--text2); margin-bottom:4px; font-weight:bold;"><span>GRAND TOTAL FINAL</span><strong style="font-family:'DM Mono',monospace; color:var(--accent);">Rp ${calc.grandTotalFinal.toLocaleString('id-ID')}</strong></div>
-           <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text2); border-top: 1px dashed var(--surface2); padding-top: 6px; margin-top: 4px;"><span>Total QTY NVMEE</span><strong style="color:var(--text);">${g.qty.toLocaleString('id-ID')} Pcs</strong></div><div style="font-size:10px; color:var(--text3); text-align:right; margin-top:2px; font-weight:600;">Kat A: ${g.qtyA.toLocaleString('id-ID')} | Kat B: ${g.qtyB.toLocaleString('id-ID')}</div></div>`;
+           <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text2); border-top: 1px dashed var(--surface2); padding-top: 6px; margin-top: 4px;"><span>Total QTY ${currentBrand || ''}</span><strong style="color:var(--text);">${g.qty.toLocaleString('id-ID')} Pcs</strong></div><div style="font-size:10px; color:var(--text3); text-align:right; margin-top:2px; font-weight:600;">Kat A: ${g.qtyA.toLocaleString('id-ID')} | Kat B: ${g.qtyB.toLocaleString('id-ID')}</div></div>`;
       reportGrid.innerHTML += html;
    });
 }
@@ -2414,7 +2318,7 @@ function showReportDetail(key) {
    // TAMPILKAN TARGET DI REPORT JIKA ADA
    let targetCont = document.getElementById('rd-target-container');
    let targetContent = document.getElementById('rd-target-content');
-   let targetM = targets.monthly[key];
+   let targetM = tgt().monthly[key];
 if(targetM) {
     targetCont.style.display = 'block';
     let pctReal = Math.round((calc.grandTotalFinal / targetM) * 100);
@@ -2430,49 +2334,35 @@ if(targetM) {
 
    document.getElementById('rm-grand-total').textContent = `Rp ${calc.grandTotalFinal.toLocaleString('id-ID')}`;
    document.getElementById('rm-grand-nvmee').textContent = `Rp ${calc.finalNVMEE.toLocaleString('id-ID')}`;
-   document.getElementById('rm-grand-other').textContent = `Rp ${calc.finalOther.toLocaleString('id-ID')}`;
    document.getElementById('rm-grand-retur').textContent = `Rp ${(calc.retur||0).toLocaleString('id-ID')}`;
    
    let extraBrandsGrid = document.getElementById('rd-extra-brands');
-   extraBrandsGrid.innerHTML = '';
-   let exData = monthlyExtras[key] || { brands: [] };
-   if (exData.brands.length === 0) {
-       extraBrandsGrid.innerHTML = '<div style="font-size:11px; color:var(--text3); padding: 10px;">Belum ada brand tambahan diatur. Klik tombol Atur Omzet di atas.</div>';
-   } else {
-       exData.brands.forEach(b => {
-           let f = Math.round((b.raw||0)/1.11);
-           extraBrandsGrid.innerHTML += `
-              <div class="widget w-purple">
-                 <div style="font-size:10px; color:var(--text2);">Omzet ${b.name}</div>
-                 <div style="font-size:12px; color:var(--text3); margin-bottom:6px;">Rp ${(b.raw||0).toLocaleString('id-ID')}</div>
-                 <div style="font-size:10px; font-weight:800; color:var(--platinum); text-transform:uppercase;">FINAL OMZET</div>
-                 <div class="widget-val">Rp ${f.toLocaleString('id-ID')}</div>
-              </div>
-           `;
-       });
-   }
-
-   let omset = 0, qty = 0, paid = 0, unpaid = 0, jawa = 0, luar = 0;
+   let returVal = calc.retur || 0;
+   extraBrandsGrid.innerHTML = returVal > 0
+       ? `<div class="widget" style="border-left: 4px solid var(--red);">
+              <div style="font-size:10px; color:var(--text2);">Retur ${currentBrand || ''}</div>
+              <div style="font-size:10px; font-weight:800; color:var(--red); text-transform:uppercase;">MENGURANGI FINAL OMZET</div>
+              <div class="widget-val" style="color:var(--red);">- Rp ${returVal.toLocaleString('id-ID')}</div>
+          </div>`
+       : '<div style="font-size:11px; color:var(--text3); padding: 10px;">Belum ada retur bulan ini. Klik tombol Input Retur di atas.</div>';
+   let omset = 0, qty = 0, jawa = 0, luar = 0;
    let skuCountA = {}, skuCountB = {}, rdMitra = {}; 
-   let weekly = [ {paid:0, unpaid:0}, {paid:0, unpaid:0}, {paid:0, unpaid:0}, {paid:0, unpaid:0} ];
+   let weekly = [0, 0, 0, 0];
    let qtyA = 0, qtyB = 0;
    
-   savedInvoices.forEach(inv => {
+   brandInvoices().forEach(inv => {
       let d = getEffectiveDate(inv);
       if(d.getFullYear() == year && d.getMonth() == month) {
          let t = inv.total || 0; omset += t; qty += (inv.totalQty || 0);
-         if(inv.paid) paid += t; else unpaid += t;
          if(inv.region === 'jawa') jawa += t; if(inv.region === 'luar_jawa') luar += t;
          
          if(inv.customer) { let rawName = inv.customer.trim(); let keyName = rawName.toUpperCase(); if(!rdMitra[keyName]) rdMitra[keyName] = {name: rawName, total: 0}; rdMitra[keyName].total += t; }
          let dateNum = d.getDate(); let wIdx = Math.ceil(dateNum / 7) - 1; if (wIdx > 3) wIdx = 3; 
-         if(inv.paid) weekly[wIdx].paid += t; else weekly[wIdx].unpaid += t;
+         weekly[wIdx] += t;
          
          if(inv.items) { inv.items.forEach(it => { if(it.sku) { let prod = CATALOG.find(p => p.sku === it.sku); let cat = prod ? (prod.category || 'A').toUpperCase().trim() : 'A'; if(cat === 'B') { skuCountB[it.sku] = (skuCountB[it.sku] || 0) + (it.qty || 0); qtyB += (it.qty||0); } else { skuCountA[it.sku] = (skuCountA[it.sku] || 0) + (it.qty || 0); qtyA += (it.qty||0); } } }); } } });
    
    document.getElementById('rm-raw-omset').textContent = `Rp ${omset.toLocaleString('id-ID')}`; document.getElementById('rm-omset').textContent = `Rp ${Math.round(omset / 1.11).toLocaleString('id-ID')}`;
-   document.getElementById('rm-raw-paid').textContent = `Rp ${paid.toLocaleString('id-ID')}`; document.getElementById('rm-paid').textContent = `Rp ${Math.round(paid / 1.11).toLocaleString('id-ID')}`;
-   document.getElementById('rm-raw-unpaid').textContent = `Rp ${unpaid.toLocaleString('id-ID')}`; document.getElementById('rm-unpaid').textContent = `Rp ${Math.round(unpaid / 1.11).toLocaleString('id-ID')}`;
    document.getElementById('rm-raw-jawa').textContent = `Rp ${jawa.toLocaleString('id-ID')}`; document.getElementById('rm-jawa').textContent = `Rp ${Math.round(jawa / 1.11).toLocaleString('id-ID')}`;
    document.getElementById('rm-raw-luar').textContent = `Rp ${luar.toLocaleString('id-ID')}`; document.getElementById('rm-luar').textContent = `Rp ${Math.round(luar / 1.11).toLocaleString('id-ID')}`;
    document.getElementById('rm-qty').innerHTML = `${qty.toLocaleString('id-ID')} Pcs<br><span style="font-size:11px;color:var(--text2);font-weight:600;">Kat A: ${qtyA.toLocaleString('id-ID')} | Kat B: ${qtyB.toLocaleString('id-ID')}</span>`;
@@ -2484,19 +2374,19 @@ if(targetM) {
    let skuArrB = Object.keys(skuCountB).map(k => ({sku: k, qty: skuCountB[k]})).sort((a,b) => b.qty - a.qty).slice(0, 10);
    document.getElementById('rd-top-sku-b').innerHTML = skuArrB.length ? skuArrB.map((s,i) => `<li><div>${i+1}. <strong>${s.sku}</strong></div><div class="badge">${s.qty} Pcs</div></li>`).join('') : '<li>Belum ada data</li>';
       
-   let weeklyFinal = weekly.map(w => ({ paid: Math.round(w.paid / 1.11), unpaid: Math.round(w.unpaid / 1.11) }));
-   renderWeeklyChart(weeklyFinal);
+      let weeklyFinal = weekly.map(w => Math.round(w / 1.11));
+      renderWeeklyChart(weeklyFinal);
    
    document.getElementById('btn-atur-omzet').setAttribute('onclick', `openMonthlyExtraModal('${key}')`);
 }
 
 function renderWeeklyChart(weeklyData) {
-   let maxVal = 1; weeklyData.forEach(w => { if(w.paid > maxVal) maxVal = w.paid; if(w.unpaid > maxVal) maxVal = w.unpaid; });
+   let maxVal = Math.max(1, ...weeklyData);
    let formatShort = (num) => { if(num >= 1000000) return (num/1000000).toFixed(1) + 'Jt'; if(num >= 1000) return Math.floor(num/1000) + 'K'; return num > 0 ? num : ''; };
    let chartHTML = '';
-   weeklyData.forEach((w, i) => {
-       let pPct = (w.paid / maxVal) * 100; let uPct = (w.unpaid / maxVal) * 100;
-       chartHTML += `<div class="chart-col"><div class="bars-wrap"><div class="bar paid" style="height:${pPct}%"><div class="bar-label" style="color:var(--green)">${formatShort(w.paid)}</div></div><div class="bar unpaid" style="height:${uPct}%"><div class="bar-label" style="color:var(--red)">${formatShort(w.unpaid)}</div></div></div><span class="chart-label">Minggu ${i+1}</span></div>`;
+   weeklyData.forEach((v, i) => {
+       let pct = (v / maxVal) * 100;
+       chartHTML += `<div class="chart-col"><div class="bars-wrap"><div class="bar paid" style="height:${pct}%"><div class="bar-label" style="color:var(--green)">${formatShort(v)}</div></div></div><span class="chart-label">Minggu ${i+1}</span></div>`;
    });
    document.getElementById('rd-chart').innerHTML = chartHTML;
 }
@@ -2592,194 +2482,7 @@ function fadeToggleBlock(el, show) {
     }
 }
 
-let selectedInvoices = new Set();
-function toggleInvoiceSelection(id, isChecked) { if (isChecked) selectedInvoices.add(id); else selectedInvoices.delete(id); }
-function toggleSelectAllInvoices(isChecked) { const q = (document.getElementById('inv-search')?.value || '').toLowerCase(); savedInvoices.forEach(inv => { let n = (inv.customer||'').toLowerCase(), m = (inv.invNum||'').toLowerCase(); if(q && !n.includes(q) && !m.includes(q)) return; if (isChecked) selectedInvoices.add(inv.id); else selectedInvoices.delete(inv.id); }); renderInvoiceList(); }
-function bulkDeleteInvoices() { if (selectedInvoices.size === 0) return toast('Pilih minimal satu!', true); if (confirm(`Hapus ${selectedInvoices.size} invoice?`)) { savedInvoices = savedInvoices.filter(i => !selectedInvoices.has(i.id)); selectedInvoices.clear(); document.getElementById('inv-select-all').checked = false; localStorage.setItem('nvmee_saved_invoices', JSON.stringify(savedInvoices)); saveToCloud(); renderInvoiceList(); updateDashboard(); toast('Dihapus!'); } }
-function toggleInvoiceStatus(id) { let i = savedInvoices.findIndex(x=>x.id===id); if(i>-1) { savedInvoices[i].paid = !savedInvoices[i].paid; savedInvoices[i].paidDate = savedInvoices[i].paid ? Date.now() : null; localStorage.setItem('nvmee_saved_invoices', JSON.stringify(savedInvoices)); saveToCloud(); renderInvoiceList(); updateDashboard(); } }
-function deleteSavedInvoice(id) { if(confirm('Hapus riwayat invoice?')) { savedInvoices = savedInvoices.filter(i => i.id !== id); localStorage.setItem('nvmee_saved_invoices', JSON.stringify(savedInvoices)); saveToCloud(); renderInvoiceList(); updateDashboard(); } }
-
-// FUNGSI UNTUK MELUNASI INVOICE LANGSUNG DARI DASHBOARD
-function markPaidFromDashboard(id) {
-    if(confirm("Apakah Anda yakin invoice ini sudah dibayar/lunas?")) {
-        let invIndex = savedInvoices.findIndex(i => i.id == id);
-        if (invIndex !== -1) {
-            // Ubah status jadi lunas & catat tanggal hari ini
-            savedInvoices[invIndex].paid = true;
-            savedInvoices[invIndex].paidDate = Date.now();
-            
-            // Simpan ke local storage
-            localStorage.setItem('nvmee_saved_invoices', JSON.stringify(savedInvoices));
-            
-            // Simpan ke cloud / Google Sheet jika fungsi terhubung
-            if (typeof saveToCloud === "function") saveToCloud();
-            
-            // Refresh/Perbarui tampilan Dashboard & Database SO
-            updateDashboard();
-            if (typeof renderInvoiceList === "function") renderInvoiceList();
-            
-            // Munculkan notifikasi sukses
-            if (typeof toast === "function") toast("✅ Invoice berhasil ditandai Lunas!");
-        }
-    }
-}
-
-function renderInvoiceList() { 
-    let uEl = document.getElementById('inv-unpaid-list');
-    let pEl = document.getElementById('inv-paid-list');
-    let pastCont = document.getElementById('inv-past-months-container');
-    let q = (document.getElementById('inv-search')?.value || '').toLowerCase(); 
-    
-    uEl.innerHTML=''; pEl.innerHTML=''; pastCont.innerHTML=''; 
-    
-    let pastGroups = {}; 
-    let now = new Date();
-    let currentMonthKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-    document.getElementById('inv-current-month-label').textContent = `Bulan Ini: ${monthNamesAll[now.getMonth()]} ${now.getFullYear()}`;
-    
-    let currentUnpaid = '';
-    let currentPaid = '';
-
-    [...savedInvoices].sort((a,b)=>b.timestamp-a.timestamp).forEach(inv => { 
-        let n = (inv.customer||'').toLowerCase(), m = (inv.invNum||'').toLowerCase(); 
-        if (q && !n.includes(q) && !m.includes(q)) return; 
-        
-        let d = getEffectiveDate(inv); 
-        let dCreated = new Date(inv.timestamp); 
-        let dS = `${dCreated.getDate().toString().padStart(2,'0')}/${(dCreated.getMonth()+1).toString().padStart(2,'0')}/${dCreated.getFullYear()}`; 
-        
-        let monthKey = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-        let monthLabel = `${monthNamesAll[d.getMonth()]} ${d.getFullYear()}`;
-
-        // --- LOGIKA CEK TUNGGAKAN > 3 HARI ---
-        let isOverdue = false;
-        let warningBadge = '';
-        if (!inv.paid) {
-            let diffDays = Math.floor((now - dCreated) / (1000 * 60 * 60 * 24));
-            if (diffDays > 3) {
-                isOverdue = true;
-                warningBadge = `<div class="badge-overdue" style="background:var(--red); color:#fff; font-size:9px; padding:2px 6px; border-radius:4px; font-weight:700; margin-top:5px; display:inline-block;">⚠️ TUNGGAKAN ${diffDays} HARI</div>`;
-            }
-        }
-
-        let pS = inv.paid && inv.paidDate ? `<div style="font-size:10px; color:var(--green); margin-top:4px;">Dibayar Tgl: ${new Date(inv.paidDate).toLocaleDateString('id-ID')}</div>` : ''; 
-        let chk = `<input type="checkbox" ${selectedInvoices.has(inv.id)?'checked':''} onchange="toggleInvoiceSelection(${inv.id}, this.checked)" style="width:16px;height:16px;" onclick="event.stopPropagation()">`; 
-        let btn = inv.paid ? `<button class="inv-btn unpay" onclick="toggleInvoiceStatus(${inv.id})">Batal Bayar</button>` : `<button class="inv-btn pay" onclick="toggleInvoiceStatus(${inv.id})">Tandai Bayar</button>`; 
-        let h = `<div class="inv-card"><button class="inv-del" onclick="deleteSavedInvoice(${inv.id})">✖</button><div class="inv-card-head">${chk}<div style="flex:1; cursor:pointer;" onclick="openInvDetailModal(${inv.id})"><div class="inv-cust" style="color:var(--accent);">${inv.customer||'-'}</div><div class="inv-date">Dibuat: ${dS} <span style="font-weight:bold">${inv.invNum||''}</span></div></div></div><div class="inv-stats"><span>Rp ${(inv.total||0).toLocaleString('id-ID')}</span><span>${inv.totalQty||0} Pcs</span></div><div style="display:flex;gap:8px">${btn}<button class="inv-btn" style="flex:0 0 40px;" onclick="openEditInvoice(${inv.id})">✏️</button></div>${pS}</div>`; 
-        
-// MODIFIKASI: Jika UNPAID (Belum Lunas), paksa dia masuk ke tab "Bulan Ini" agar terlihat terus sebelum dibayar lunas
-        if (!inv.paid || monthKey === currentMonthKey) {
-    if (inv.paid) currentPaid += h;
-    else currentUnpaid += h;
-} else {
-    if(!pastGroups[monthKey]) pastGroups[monthKey] = { label: monthLabel, paid: '', unpaid: '' };
-    if(inv.paid) pastGroups[monthKey].paid += h;
-    else pastGroups[monthKey].unpaid += h;
-        }
-    }); 
-
-    if(!currentUnpaid) uEl.innerHTML = '<div style="font-size:12px; color:var(--text3); text-align:center; padding:10px;">Bersih! Tidak ada tunggakan.</div>';
-    else uEl.innerHTML = currentUnpaid;
-
-    if(!currentPaid) pEl.innerHTML = '<div style="font-size:12px; color:var(--text3); text-align:center; padding:10px;">Belum ada pembayaran bulan ini.</div>';
-    else pEl.innerHTML = currentPaid;
-
-    let pastKeys = Object.keys(pastGroups).sort().reverse();
-    if(pastKeys.length === 0) pastCont.innerHTML = '<div style="font-size:12px; color:var(--text3); padding:10px;">Belum ada riwayat bulan lalu.</div>';
-    else {
-        pastKeys.forEach(k => {
-            let g = pastGroups[k];
-            let htmlFolder = `
-            <div class="folder-card">
-                <div class="folder-header" onclick="this.parentElement.classList.toggle('open'); let b = this.nextElementSibling; b.classList.toggle('active');">
-                    <span>📅 ${g.label}</span>
-                    <span class="folder-icon">▶</span>
-                </div>
-                <div class="folder-body">
-                    <div class="grid2" style="align-items:start;">
-                        <div style="background:#FFFDFD; border:1px solid var(--red-border); padding:10px; border-radius:6px;">
-                            <div style="font-size:11px; font-weight:700; color:var(--red); margin-bottom:8px;">❌ BELUM BAYAR</div>
-                            <div style="display:flex; flex-direction:column; gap:4px;">${g.unpaid || '<span style="font-size:11px; color:var(--text3)">Kosong</span>'}</div>
-                        </div>
-                        <div style="background:#FDFFFD; border:1px solid var(--green-border); padding:10px; border-radius:6px;">
-                            <div style="font-size:11px; font-weight:700; color:var(--green); margin-bottom:8px;">✅ SUDAH BAYAR</div>
-                            <div style="display:flex; flex-direction:column; gap:4px;">${g.paid || '<span style="font-size:11px; color:var(--text3)">Kosong</span>'}</div>
-                        </div>
-                    </div>
-                </div>
-            </div>`;
-            pastCont.innerHTML += htmlFolder;
-        });
-    }
-}
-
-function openInvDetailModal(id) { let inv = savedInvoices.find(i=>i.id===id); if(!inv) return; let d = new Date(inv.timestamp), dS = `${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}`; let a=0,b=0, tbl=`<table style="width:100%;font-size:12px;border-collapse:collapse;margin-top:10px"><tr style="background:var(--surface2)"><th style="padding:8px">SKU</th><th>QTY</th><th style="text-align:right">Harga</th><th style="text-align:right">Subtotal</th></tr>`; (inv.items||[]).forEach(it => { let prod = CATALOG.find(p=>p.sku===it.sku), c = prod?(prod.category||'A').toUpperCase():'A'; if(c==='B') b+=(it.qty||0); else a+=(it.qty||0); tbl+=`<tr style="border-bottom:1px dashed #eee"><td style="padding:8px;font-weight:600">${it.sku}</td><td style="text-align:center">${it.qty}</td><td style="text-align:right">Rp ${(it.price||0).toLocaleString('id-ID')}</td><td style="text-align:right;font-weight:700">Rp ${((it.qty||0)*(it.price||0)).toLocaleString('id-ID')}</td></tr>`; }); tbl+=`</table>`; let tL = inv.tier?inv.tier.charAt(0).toUpperCase()+inv.tier.slice(1):"-"; document.getElementById('inv-detail-body').innerHTML=`<div class="grid2" style="background:#fafafa;padding:12px;border-radius:8px;gap:12px;"><div><strong>Mitra:</strong><br>${inv.customer||'-'}</div><div><strong>INV:</strong><br>${inv.invNum||'-'}</div><div><strong>Wilayah:</strong><br>${inv.region==='jawa'?'Jawa':'Luar Jawa'}</div><div><strong>Tgl:</strong><br>${dS}</div><div><strong>Tier:</strong><br>${tL}</div><div><strong>Status:</strong><br>${inv.paid?'✅ Lunas':'❌ Belum'}</div></div><div style="max-height:250px;overflow-y:auto;border:1px solid #eee;border-radius:6px;margin-top:10px">${tbl}</div><div style="margin-top:15px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="background:var(--green-bg);padding:10px;border-radius:6px"><div style="font-size:11px">TOTAL QTY</div><strong style="font-size:18px;color:var(--green)">${inv.totalQty||0} Pcs</strong><div style="font-size:11px">Kat A: ${a} | Kat B: ${b}</div></div><div style="background:var(--accent-bg);padding:10px;border-radius:6px"><div style="font-size:11px">GRAND TOTAL</div><strong style="font-size:20px;color:var(--accent)">Rp ${(inv.total||0).toLocaleString('id-ID')}</strong></div></div>`; document.getElementById('inv-detail-modal').classList.add('active'); }
-function closeInvDetailModal() { document.getElementById('inv-detail-modal').classList.remove('active'); }
-
-// LOGIKA EDIT INVOICE (TANGGAL BAYAR)
-function openEditInvoice(id) { 
-    let inv = savedInvoices.find(i=>i.id===id); 
-    if(!inv) return; 
-    document.getElementById('edit-inv-id').value=inv.id; 
-    document.getElementById('edit-inv-cust').value=inv.customer||''; 
-    document.getElementById('edit-inv-region').value=inv.region||'jawa'; 
-    document.getElementById('edit-inv-tier').value=inv.tier||''; 
-    
-    let dateWrap = document.getElementById('edit-inv-paid-date-wrap');
-    let dateInput = document.getElementById('edit-inv-paid-date');
-    if (inv.paid) {
-        dateWrap.style.display = 'flex';
-        let pd = inv.paidDate ? new Date(inv.paidDate) : new Date();
-        dateInput.value = getFormattedDate(pd.getFullYear(), pd.getMonth(), pd.getDate());
-    } else {
-        dateWrap.style.display = 'none';
-        dateInput.value = '';
-    }
-
-    let ic=document.getElementById('edit-inv-items'); ic.innerHTML=''; 
-    if(inv.items&&inv.items.length) inv.items.forEach(it=>renderEditInvItemRow(it)); 
-    else renderEditInvItemRow(); 
-    document.getElementById('inv-edit-modal').classList.add('active'); 
-}
-function closeInvEditModal() { document.getElementById('inv-edit-modal').classList.remove('active'); }
-function renderEditInvItemRow(it={sku:'',qty:1,price:0}) { let r=document.createElement('div'); r.className='edit-row-grid'; r.innerHTML=`<div class="ei-sku-wrap" style="position:relative;"><input type="text" class="ei-sku" value="${it.sku||''}" oninput="showEditSuggest(this)" onfocus="showEditSuggest(this)" onblur="setTimeout(closeAllEditSuggests,200)"></div><input type="number" class="ei-qty" value="${it.qty||1}"><input type="number" class="ei-price" value="${it.price!==undefined?it.price:0}"><button class="del-btn" style="color:var(--red);" onclick="this.parentElement.remove()">✖</button>`; document.getElementById('edit-inv-items').appendChild(r); }
-function addEditInvItem() { renderEditInvItemRow(); }
-function showEditSuggest(el) { closeAllEditSuggests(); let q=el.value.trim(), res=searchCatalog(q); if(!res.length) return; let wr=el.parentElement, bx=document.createElement('div'); bx.className='suggest-box'; res.forEach(p=>{ let d=document.createElement('div'); d.className='suggest-item'; let t=document.getElementById('edit-inv-tier').value||'gold', pr=p[t]!==undefined?p[t]:(p.gold||p.retail||0); d.innerHTML=`<span>${p.name}</span><span class="suggest-price">Rp ${pr.toLocaleString('id-ID')}</span>`; d.onmousedown=(e)=>{ e.preventDefault(); el.value=p.sku; wr.parentElement.querySelector('.ei-price').value=pr; closeAllEditSuggests(); }; bx.appendChild(d); }); wr.appendChild(bx); }
-function closeAllEditSuggests() { document.querySelectorAll('.ei-sku-wrap .suggest-box').forEach(b=>b.remove()); }
-function updateEditPricesByTier() { let t=document.getElementById('edit-inv-tier').value; if(!t) return; document.querySelectorAll('#edit-inv-items > .edit-row-grid').forEach(r=>{ let s=r.querySelector('.ei-sku').value.trim(); if(s) { let p=CATALOG.find(x=>x.sku===s); if(p&&p[t]) r.querySelector('.ei-price').value=p[t]; } }); }
-
-function saveEditedInvoice() { 
-    let id=parseInt(document.getElementById('edit-inv-id').value), i=savedInvoices.findIndex(x=>x.id===id); 
-    if(i===-1) return; 
-    let items=[], tO=0, tQ=0; 
-    document.querySelectorAll('#edit-inv-items > .edit-row-grid').forEach(r=>{ 
-        let s=r.querySelector('.ei-sku').value.trim(), q=parseInt(r.querySelector('.ei-qty').value)||0, p=parseFloat(r.querySelector('.ei-price').value)||0; 
-        if(s&&q>0) { items.push({sku:s,qty:q,price:p}); tO+=(q*p); tQ+=q; } 
-    }); 
-    savedInvoices[i].customer=document.getElementById('edit-inv-cust').value; 
-    savedInvoices[i].region=document.getElementById('edit-inv-region').value; 
-    if(document.getElementById('edit-inv-tier').value) savedInvoices[i].tier=document.getElementById('edit-inv-tier').value; 
-    savedInvoices[i].items=items; 
-    savedInvoices[i].total=tO; 
-    savedInvoices[i].totalQty=tQ; 
-
-    // Simpan Tanggal Dibayarkan Custom jika ada
-    if(savedInvoices[i].paid) {
-        let pdVal = document.getElementById('edit-inv-paid-date').value;
-        if(pdVal) {
-            let parts = pdVal.split('-');
-            savedInvoices[i].paidDate = new Date(parts[0], parts[1]-1, parts[2], 12, 0, 0).getTime();
-        }
-    }
-
-    localStorage.setItem('nvmee_saved_invoices', JSON.stringify(savedInvoices)); 
-    saveToCloud().then(() => {
-        closeInvEditModal(); toast('Invoice diperbarui!'); 
-        renderInvoiceList(); updateDashboard(); 
-    });
-}
-
-function searchCalendar() { let q=document.getElementById('cal-search').value.toLowerCase().trim(), b=document.getElementById('cal-search-results'); if(!q) { b.style.display='none'; return; } let m=todos.filter(t=>t.title.toLowerCase().includes(q)||(t.notes&&t.notes.toLowerCase().includes(q))); if(m.length===0) b.innerHTML='<div style="padding:10px;text-align:center;">Tidak ditemukan</div>'; else b.innerHTML=m.map(t=>{ let d=new Date(t.date), dS=`${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}`; return `<div style="padding:10px;border-bottom:1px solid #f0f0f0;cursor:pointer;" onclick="document.getElementById('cal-search').value=''; document.getElementById('cal-search-results').style.display='none'; openEditTodo('${t.id}')"><div style="font-weight:700;">${t.title}</div><div style="font-size:10px;color:var(--text3);">📅 ${dS}</div></div>`; }).join(''); b.style.display='block'; }
+function searchCalendar() { let q=document.getElementById('cal-search').value.toLowerCase().trim(), b=document.getElementById('cal-search-results'); if(!q) { b.style.display='none'; return; } let m=todos.filter(t=>inScope(t)&&(t.title.toLowerCase().includes(q)||(t.notes&&t.notes.toLowerCase().includes(q)))); if(m.length===0) b.innerHTML='<div style="padding:10px;text-align:center;">Tidak ditemukan</div>'; else b.innerHTML=m.map(t=>{ let d=new Date(t.date), dS=`${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}`; return `<div style="padding:10px;border-bottom:1px solid #f0f0f0;cursor:pointer;" onclick="document.getElementById('cal-search').value=''; document.getElementById('cal-search-results').style.display='none'; openEditTodo('${t.id}')"><div style="font-weight:700;">${t.title}</div><div style="font-size:10px;color:var(--text3);">📅 ${dS}</div></div>`; }).join(''); b.style.display='block'; }
 document.addEventListener('click', e => { if(!e.target.closest('#cal-search') && !e.target.closest('#cal-search-results')) { let b=document.getElementById('cal-search-results'); if(b) b.style.display='none'; } });
 let currentMonth = new Date().getMonth(), currentYear = new Date().getFullYear();
 function getFormattedDate(y,m,d) { let x=new Date(y,m,d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; }
@@ -2791,8 +2494,8 @@ function renderCalendar() {
     for (let i = 0; i < fd; i++) gr.innerHTML += `<div class="day-full empty"></div>`;
     for (let i = 1; i <= dim; i++) {
         let dS = getFormattedDate(currentYear, currentMonth, i), isT = (dS === td) ? 'today' : '';
-        let dt = todos.filter(t => t.date === dS).sort((a, b) => (a.time || '23:59').localeCompare(b.time || '23:59'));
-        let pH = dt.map(t => `<div class="task-pill ${t.color} ${t.done ? 'done' : ''}" onclick="event.stopPropagation(); openEditTodo('${t.id}')">${t.time ? `[${t.time}] ` : ''}${t.title}</div>`).join('');
+        let dt = todos.filter(t => t.date === dS && inScope(t)).sort((a, b) => (a.time || '23:59').localeCompare(b.time || '23:59'));
+        let pH = dt.map(t => `<div class="task-pill ${t.color} ${t.done ? 'done' : ''}" ${brandPillStyle(t)} onclick="event.stopPropagation(); openEditTodo('${t.id}')">${t.time ? `[${t.time}] ` : ''}${t.title}</div>`).join('');
         let moods = moodLog[dS] || [];
         let moodH = moods.map(m => `<span class="mood-badge ${m.color}" title="${m.username}">${m.mood}</span>`).join('');
         gr.innerHTML += `<div class="day-full ${isT}" onclick="openTodoModal('${dS}')"><div class="day-top-row">${moodH ? `<span class="mood-badge-row">${moodH}</span>` : '<span></span>'}<div class="day-num">${i}</div></div>${pH}</div>`;
@@ -2800,66 +2503,129 @@ function renderCalendar() {
 }
 function changeMonth(d) { currentMonth+=d; if(currentMonth>11){currentMonth=0;currentYear++;} else if(currentMonth<0){currentMonth=11;currentYear--;} renderCalendar(); }
 function goToToday() { let d=new Date(); currentMonth=d.getMonth(); currentYear=d.getFullYear(); renderCalendar(); }
-function openTodoModal(dS=null) { if(!dS) dS=getFormattedDate(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()); document.getElementById('todo-id').value=''; document.getElementById('todo-date').value=dS; document.getElementById('todo-time').value=''; document.getElementById('todo-title').value=''; document.getElementById('todo-notes').value=''; document.getElementById('btn-delete-todo').style.display='none'; document.getElementById('btn-done-todo').style.display='none'; document.getElementById('todo-modal').classList.add('active'); }
-function openEditTodo(id) { let t=todos.find(x=>x.id===id); if(!t) return; document.getElementById('todo-id').value=t.id; document.getElementById('todo-date').value=t.date; document.getElementById('todo-time').value=t.time; document.getElementById('todo-title').value=t.title; document.getElementById('todo-notes').value=t.notes; document.getElementById('btn-delete-todo').style.display='block'; let b=document.getElementById('btn-done-todo'); b.style.display='block'; b.textContent=t.done?'Batal Selesai':'Tandai Selesai'; document.getElementById('todo-modal').classList.add('active'); }
+function openTodoModal(dS=null) { document.getElementById('todo-brand-wrap').style.display = currentBrand ? 'none' : 'block'; if(!dS) dS=getFormattedDate(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()); document.getElementById('todo-id').value=''; document.getElementById('todo-date').value=dS; document.getElementById('todo-time').value=''; document.getElementById('todo-title').value=''; document.getElementById('todo-notes').value=''; document.getElementById('btn-delete-todo').style.display='none'; document.getElementById('btn-done-todo').style.display='none'; document.getElementById('todo-modal').classList.add('active'); }
+function openEditTodo(id) { let t=todos.find(x=>x.id===id); if(!t) return; document.getElementById('todo-brand-wrap').style.display='none';document.getElementById('todo-id').value=t.id; document.getElementById('todo-date').value=t.date; document.getElementById('todo-time').value=t.time; document.getElementById('todo-title').value=t.title; document.getElementById('todo-notes').value=t.notes; document.getElementById('btn-delete-todo').style.display='block'; let b=document.getElementById('btn-done-todo'); b.style.display='block'; b.textContent=t.done?'Batal Selesai':'Tandai Selesai'; document.getElementById('todo-modal').classList.add('active'); }
 function closeTodoModal() { document.getElementById('todo-modal').classList.remove('active'); }
-function saveTodo() { let id=document.getElementById('todo-id').value, d=document.getElementById('todo-date').value, t=document.getElementById('todo-time').value, ti=document.getElementById('todo-title').value.trim(), n=document.getElementById('todo-notes').value.trim(); if(!d||!ti) return toast('Isi Tanggal & Judul!',true); let p=`[${currentUser.username}] `; if(!ti.startsWith(p)&&!id) ti=p+ti; if(id){ let i=todos.findIndex(x=>x.id===id); if(i!==-1) todos[i]={...todos[i],date:d,time:t,title:ti,notes:n}; } else { todos.push({id:'T_'+Date.now(),date:d,time:t,title:ti,notes:n,color:currentUser.color,done:false}); } localStorage.setItem('nvmee_todos',JSON.stringify(todos)); saveToCloud(); toast('Jadwal disimpan!'); closeTodoModal(); renderCalendar(); updateDashboard(); }
+function saveTodo() { let id=document.getElementById('todo-id').value, d=document.getElementById('todo-date').value, t=document.getElementById('todo-time').value, ti=document.getElementById('todo-title').value.trim(), n=document.getElementById('todo-notes').value.trim(); if(!d||!ti) return toast('Isi Tanggal & Judul!',true); let p=`[${currentUser.username}] `; if(!ti.startsWith(p)&&!id) ti=p+ti; if(id){ let i=todos.findIndex(x=>x.id===id); if(i!==-1) todos[i]={...todos[i],date:d,time:t,title:ti,notes:n}; } else { todos.push({id:'T_'+Date.now(),date:d,time:t,title:ti,notes:n,color:currentUser.color,done:false,brand:currentBrand||document.getElementById('todo-brand').value}); } localStorage.setItem('nvmee_todos',JSON.stringify(todos)); saveToCloud(); toast('Jadwal disimpan!'); closeTodoModal(); renderCalendar(); updateDashboard(); }
 function deleteTodo() { let id=document.getElementById('todo-id').value; if(confirm('Hapus?')) { todos=todos.filter(x=>x.id!==id); localStorage.setItem('nvmee_todos',JSON.stringify(todos)); saveToCloud(); toast('Dihapus!'); closeTodoModal(); renderCalendar(); updateDashboard(); } }
 function toggleDoneTodo() { let id=document.getElementById('todo-id').value, i=todos.findIndex(x=>x.id===id); if(i!==-1) { todos[i].done=!todos[i].done; localStorage.setItem('nvmee_todos',JSON.stringify(todos)); saveToCloud(); toast('Diperbarui!'); closeTodoModal(); renderCalendar(); updateDashboard(); } }
 function markTodoDoneById(id) { let i=todos.findIndex(x=>x.id===id); if(i!==-1){ todos[i].done=true; localStorage.setItem('nvmee_todos',JSON.stringify(todos)); saveToCloud(); renderCalendar(); updateDashboard(); } }
 function deleteTodoById(id) { if(confirm('Hapus jadwal?')){ todos=todos.filter(x=>x.id!==id); localStorage.setItem('nvmee_todos',JSON.stringify(todos)); saveToCloud(); renderCalendar(); updateDashboard(); } }
 
-var MULTI_COLOR=[{keys:['taurus'],variants:[{sku:'NV-HR-TAURUSV2-MM'},{sku:'NV-HR-TAURUSV2-HJ'}]},{keys:['libra'],variants:[{sku:'NV-HR-LIBRAV2-MM'},{sku:'NV-HR-LIBRAV2-U'}]},{keys:['saturn'],variants:[{sku:'NV-HR-SATURN-H'},{sku:'NV-HR-SATURN-U'}]},{keys:['luna'],variants:[{sku:'NV-DRY-LUNA-KR'},{sku:'NV-DRY-LUNA-U'},{sku:'NV-DRY-LUNA-B'},{sku:'NV-DRY-LUNA-HJ'}]},{keys:['mina'],variants:[{sku:'NV-DRY-MINA-S'},{sku:'NV-DRY-MINA-MM'},{sku:'NV-DRY-MINA-KR'}]},{keys:['sisir besar','detangling'],variants:[{sku:'NV-SIR-BIGKTK-MM'},{sku:'NV-SIR-BIGKTK-U'},{sku:'NV-SIR-BIGKTK-H'},{sku:'NV-SIR-BIGKTK-TC'}]},{keys:['heatless'],variants:[{sku:'NV-JPT-HEATLS2-TC'},{sku:'NV-JPT-HEATLS2-MM'},{sku:'NV-JPT-HEATLS2-U'}]},{keys:['roll big'],variants:[{sku:'NV-ROLL-BIG-MM'},{sku:'NV-ROLL-BIG-H'}]},{keys:['sisir keramas','grigi'],variants:[{sku:'NV-SKM-GRIGI-MM'},{sku:'NV-SKM-GRIGI-P'}]},{keys:['scalp love'],variants:[{sku:'NV-SKM-LOVE-MM'},{sku:'NV-SKM-LOVE-PC'}]},{keys:['pouch puffy'],variants:[{sku:'NV-POUCH-PUFFY-U'},{sku:'NV-POUCH-PUFFY-MM'}]},{keys:['roll jepit'],variants:[{sku:'NV-ROLL-JPT-MM'},{sku:'NV-ROLL-JPT-U'},{sku:'NV-ROLL-JPT-MGT'}]}];
-var COLOR_WORDS=['pink','merah muda','ungu','lilac','purple','hijau','green','hj','hitam','black','kream','cream','oat','kr','biru','sky','blue','silver','lime','putih','white','peach','tosca','magenta'];
-var IGNORE_WORDS=['tester','standee','acrylic','akrilik','bonus','free','gratis','hadiah','sample'];
-var COLOR_MAP={'pink':'MM','merah muda':'MM','ungu':'U','lilac':'U','purple':'U','hijau':'HJ','green':'HJ','lime':'HJ','hitam':'H','black':'H','kream':'KR','cream':'KR','oat':'KR','biru':'B','sky':'B','blue':'B','silver':'S','putih':'P','white':'P','peach':'PC','tosca':'TC','magenta':'MGT','mgt':'MGT'};
-var invoices=[]; var idCounter=1000;
-function getPrice(p,t) { return p[t||'gold']||p.gold||0; } function makeItem() { return {sku:'',qty:0,price:'',ref:null,manual:false}; } function newInvoice(d) { return {id:++idCounter,num:'',numPrefix:'GRO/NVM/'+new Date().getFullYear()+'/',name:'',tier:null,diffCustomer:d||false,custReceiver:'',custName:'',custCode:'',custPhone:'',custAddr:'',custCity:'',custProv:'',custEksp:'',custNpwp:'',custNpwpName:'',items:[makeItem()]}; } function addInvoice(d) { invoices.push(newInvoice(d)); renderAll(); } function removeInvoice(id) { invoices=invoices.filter(i=>i.id!==id); renderAll(); } function addItem(id) { let i=invoices.find(x=>x.id===id); if(i) { i.items.push(makeItem()); renderAll(); } } function removeItem(id,idx) { let i=invoices.find(x=>x.id===id); if(i&&i.items.length>1) { i.items.splice(idx,1); renderAll(); } } function setInvField(id,f,v) { let i=invoices.find(x=>x.id===id); if(i) { i[f]=v; updateSummary(); } } function setItemSku(id,idx,v) { let i=invoices.find(x=>x.id===id); if(!i) return; i.items[idx].sku=v; i.items[idx].ref=null; showSuggest(id,idx,v); } function setItemQty(id,idx,v) { let i=invoices.find(x=>x.id===id); if(i) { i.items[idx].qty=parseFloat(v)||0; renderAll(); } } function setItemPrice(id,idx,v) { let i=invoices.find(x=>x.id===id); if(i) { i.items[idx].price=parseFloat(v)||0; renderAll(); } } function setInvTier(id,t) { let i=invoices.find(x=>x.id===id); if(!i) return; i.tier=t; i.items.forEach(it=>{ if(it.ref){ it.price=getPrice(it.ref,t); it.manual=false; } }); renderAll(); }
-function liveSubtotal(id,idx) { let q=document.getElementById(`qty-${id}-${idx}`), p=document.getElementById(`price-${id}-${idx}`), s=document.getElementById(`sub-${id}-${idx}`); if(q&&p&&s) s.innerHTML=Math.round((parseFloat(q.value)||0)*(parseFloat(p.value)||0)).toLocaleString('id-ID'); }
-function searchCatalog(q) { if(!q||q.length<2) return []; let ql=q.toLowerCase(); return CATALOG.map(p=>{ let s=0, nl=p.name.toLowerCase(); if(nl.includes(ql)) s+=12; if(p.sku.toLowerCase().includes(ql)) s+=8; if(p.keys) { p.keys.forEach(k=>{ if(ql.includes(k)||k.includes(ql)) s+=k.length>4?6:3; }); ql.split(/\s+/).forEach(w=>{ if(w.length<2) return; if(nl.includes(w)) s+=5; p.keys.forEach(k=>{ if(k===w) s+=6; else if(k.includes(w)||w.includes(k)) s+=2; }); }); } return Object.assign({},p,{score:s}); }).filter(p=>p.score>0).sort((a,b)=>b.score-a.score).slice(0,7); }
-function showSuggest(id,idx,q) { closeAllSuggest(); let res=searchCatalog(q); if(!res.length) return; let wr=document.getElementById(`sw-${id}-${idx}`); if(!wr) return; let bx=document.createElement('div'); bx.className='suggest-box'; res.forEach(p=>{ let d=document.createElement('div'); d.className='suggest-item'; let i=invoices.find(x=>x.id===id), pr=getPrice(p,i?i.tier:null); d.innerHTML=`<span>${p.name}</span><span class="suggest-price">Rp ${pr.toLocaleString('id-ID')}</span>`; d.onmousedown=(e)=>{ e.preventDefault(); pickSuggest(id,idx,p); }; bx.appendChild(d); }); wr.appendChild(bx); }
-function pickSuggest(id,idx,p) { let i=invoices.find(x=>x.id===id); if(!i) return; i.items[idx].sku=p.sku; i.items[idx].price=getPrice(p,i.tier); i.items[idx].ref=p; i.items[idx].manual=false; closeAllSuggest(); renderAll(); }
-function closeAllSuggest() { document.querySelectorAll('.suggest-box').forEach(b=>b.remove()); }
-document.addEventListener('click', e => { if(!e.target.closest('.sku-wrap')) closeAllSuggest(); });
-function calcTotal(items) { return items.reduce((s,it)=>s+((+it.qty||0)*(+it.price||0)),0); } function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function tierBtn(id,t,l,i) { let a=i.tier===t, bgM={silver:'#FFFFFF',gold:'#FFE066',rosegold:'linear-gradient(135deg,#FFD6E7,#FFB6C1,#DDA0DD)',platinum:'#E8BFFF'}, bcM={silver:'#9090A0',gold:'#C8A000',rosegold:'#C9706A',platinum:'#A050D0'}, tcM={silver:'#303050',gold:'#5C3A00',rosegold:'#7A2040',platinum:'#4A1A7A'}, bg=a?(bgM[t]||'#eee'):'var(--surface2)', bc=a?(bcM[t]||'#aaa'):'var(--border)', tc=a?(tcM[t]||'#333'):'var(--text3)', fw=a?'700':'500'; return `<button onclick="setInvTier(${id},'${t}')" style="padding:6px 12px;border-radius:6px;border:1.5px solid ${bc};background:${bg};color:${tc};cursor:pointer;font-size:11px;font-weight:${fw}">${l}</button>`; }
-function renderExtraCustomerCards() { let c=document.getElementById('extra-customer-cards'); if(!c) return; let h=''; invoices.forEach((i,idx)=>{ if(!i.diffCustomer) return; let n=idx+1; h+=`<div class="card" style="border:1.5px dashed #FF85B0"><div class="card-title" style="color:#C0306A">Nama Penerima ${n}</div><div class="field"><input type="text" value="${esc(i.custReceiver)}" onchange="setInvField(${i.id},'custReceiver',this.value)"></div><div class="card-title" style="color:#C0306A; margin-top:10px;">Info Customer ${n}</div><div class="grid2">`; [['Nama Customer','custName',''],['Cust Code','custCode',''],['No Telp','custPhone',''],['Ekspedisi','custEksp','']].forEach(r=>{ h+=`<div class="field"><label>${r[0]}</label><input type="text" value="${esc(i[r[1]])}" onchange="setInvField(${i.id},'${r[1]}',this.value)"></div>`; }); h+=`<div class="field full"><label>Alamat Penerima</label><input type="text" value="${esc(i.custAddr)}" onchange="setInvField(${i.id},'custAddr',this.value)"></div>`; [['Kota','custCity',''],['Prov','custProv',''],['NPWP','custNpwp',''],['Nama NPWP','custNpwpName','']].forEach(r=>{ h+=`<div class="field"><label>${r[0]}</label><input type="text" value="${esc(i[r[1]])}" onchange="setInvField(${i.id},'${r[1]}',this.value)"></div>`; }); h+=`</div></div>`; }); c.innerHTML=h; }
-function renderInvoices() { let c=document.getElementById('invoices-container'); if(!invoices.length) { c.innerHTML='<p style="text-align:center;color:var(--text3);padding:1rem">Kosong.</p>'; return; } c.innerHTML=invoices.map(i=>{ let px=i.numPrefix||`GRO/NVM/${new Date().getFullYear()}/`; let iH=`<div class="invoice-head"><div class="invoice-head-left"><span style="font-size:10px;font-weight:700;">INV</span><span style="font-size:12px;font-family:'DM Mono',monospace;font-weight:700;">${px}</span><input class="invoice-num-input" value="${esc(i.num)}" onchange="setInvField(${i.id},'num',this.value)"></div><div style="display:flex;gap:6px">${tierBtn(i.id,'silver','Silver',i)}${tierBtn(i.id,'gold','★ Gold',i)}${tierBtn(i.id,'rosegold','✦ Rose Gold',i)}${tierBtn(i.id,'platinum','◆ Platinum',i)}${invoices.length>1?`<button class="del-btn" style="color:var(--red);" onclick="removeInvoice(${i.id})">&#10005;</button>`:''}</div></div>`; let rs=i.items.map((it,idx)=>{ return `<div class="order-row-grid"><div class="sku-wrap ${it.ref?'sku-matched':''}" id="sw-${i.id}-${idx}"><input type="text" value="${esc(it.sku)}" oninput="setItemSku(${i.id},${idx},this.value)" onfocus="showSuggest(${i.id},${idx},this.value)" onblur="setTimeout(closeAllSuggest,160)"></div><input type="number" id="qty-${i.id}-${idx}" value="${esc(it.qty)}" min="0" onchange="setItemQty(${i.id},${idx},this.value)" onkeyup="liveSubtotal(${i.id},${idx})" style="text-align:center"><input type="number" id="price-${i.id}-${idx}" value="${esc(it.price)}" onchange="setItemPrice(${i.id},${idx},this.value)" onkeyup="liveSubtotal(${i.id},${idx})"><div id="sub-${i.id}-${idx}" style="display:flex;align-items:center;justify-content:flex-end;font-family:'DM Mono',monospace;font-weight:600">${Math.round((+it.qty||0)*(+it.price||0)).toLocaleString('id-ID')}</div><button class="del-btn" onclick="removeItem(${i.id},${idx})">&#10005;</button></div>`; }).join(''); return `<div class="invoice-block">${iH}<div class="invoice-body"><div class="order-cols"><span class="order-col-label">SKU</span><span class="order-col-label" style="text-align:center">QTY</span><span class="order-col-label">Harga</span><span class="order-col-label" style="text-align:right">Subtotal</span><span></span></div>${rs}<button class="add-product-btn" onclick="addItem(${i.id})">+ produk</button></div><div class="invoice-foot">Total: <strong>Rp ${Math.round(calcTotal(i.items)).toLocaleString('id-ID')}</strong></div></div>`; }).join(''); }
-function renderAll() { renderExtraCustomerCards(); renderInvoices(); updateSummary(); }
-function updateSummary() {
-    if (!invoices.length) { document.getElementById('summary-grid').style.display = 'none'; return; }
-    document.getElementById('summary-grid').style.display = 'grid';
+// ===== HELPER IMPORT SALES ORDER (template baru) =====
+const SO_JAWA_KW = ["jawa", "jakarta", "dki", "banten", "jabar", "jateng", "jatim", "diy", "yogyakarta", "jogja", "bandung", "surabaya", "semarang", "malang", "bogor", "bekasi", "depok", "tangerang", "cirebon", "surakarta", "solo", "kediri", "madiun", "purwokerto", "tegal"];
 
-    let tI = 0, g = 0;
-    let qtyA = 0, qtyB = 0, rpA = 0, rpB = 0;
-
-    invoices.forEach(i => {
-        i.items.forEach(it => {
-            let qty = +it.qty || 0, price = +it.price || 0, subtotal = qty * price;
-            tI += qty;
-            g += subtotal;
-
-            let prod = CATALOG.find(p => p.sku === it.sku);
-            let cat = prod ? (prod.category || 'A').toUpperCase().trim() : 'A';
-            if (cat === 'B') { qtyB += qty; rpB += subtotal; }
-            else { qtyA += qty; rpA += subtotal; }
-        });
-    });
-
-    document.getElementById('sum-inv').textContent = invoices.length;
-    document.getElementById('sum-items').textContent = tI;
-    document.getElementById('sum-total').textContent = 'Rp ' + Math.round(g).toLocaleString('id-ID');
-
-    document.getElementById('sum-items-breakdown').textContent = `Kat A: ${qtyA} | Kat B: ${qtyB}`;
-    document.getElementById('sum-total-breakdown').textContent = `Kat A: Rp ${Math.round(rpA).toLocaleString('id-ID')} | Kat B: Rp ${Math.round(rpB).toLocaleString('id-ID')}`;
+// Cocokkan nama kolom persis (bukan "mengandung"), biar "Total" tidak salah ambil "Grand Total"
+function soGet(row, names) {
+    const keys = Object.keys(row);
+    for (let n of names) {
+        const t = n.toLowerCase().trim();
+        const k = keys.find(k => k.toLowerCase().trim() === t);
+        if (k !== undefined && row[k] !== undefined && String(row[k]).trim() !== '') return row[k];
+    }
+    return undefined;
 }
-function splitByVariants(vs,q,t) { let n=vs.length, b=Math.floor(q/n), s=q%n, r=[]; for(let i=0;i<n;i++){ let c=b+(s>0?1:0); s--; if(c<=0)continue; let p=CATALOG.find(x=>x.sku===vs[i].sku); if(p) r.push({prod:p,qty:c}); } return r; }
-function shouldIgnoreLine(l) { let lw=l.toLowerCase(); if(!IGNORE_WORDS.some(w=>lw.includes(w))) return false; return !CATALOG.some(p=>p.keys&&p.keys.some(k=>k.length>3&&lw.includes(k))); }
-function extractQty(l) { let m=l.match(/\((\d+)\s*(?:pc|pcs|buah|unit)?\)/i); if(m) return parseInt(m[1]); m=l.match(/[@=x]\s*(\d+)/i); if(m) return parseInt(m[1]); m=l.match(/(\d+)\s*(?:pc|pcs|buah|unit)/i); if(m) return parseInt(m[1]); m=l.match(/(\d+)\s*$/); if(m) return parseInt(m[1]); return 1; }
-function findBestProduct(lL) { let bM=null, bS=0, ws=lL.replace(/[^\w\s]/gi,'').split(/\s+/).filter(w=>w.length>1); CATALOG.forEach(p=>{ let s=0, mc=0; if(lL.includes(p.sku.toLowerCase())){ s+=50; mc+=2; } if(p.keys){ p.keys.forEach(k=>{ let kl=k.toLowerCase(); if(lL.includes(kl)){ s+=(kl.length>5?12:6); mc++; } }); } ws.forEach(w=>{ if(p.name.toLowerCase().includes(w)){ s+=3; mc++; } }); let hC=false; Object.keys(COLOR_MAP).forEach(cw=>{ if(lL.includes(cw)&&p.sku.endsWith('-'+COLOR_MAP[cw])){ s+=15; mc+=2; hC=true; } }); if(mc>=(hC?2:1)) s+=20; if(s>bS&&s>=10){ bS=s; bM=p; } }); return bM; }
-function parseWA() { let t=document.getElementById('wa-input').value.trim(); if(!t) return toast('Paste teks dulu!',true); let ls=t.split('\n').map(l=>l.replace(/^[\s~+\-*\u2022\u25aa\u{1F525}\u{1F4E6}]+/u,'').trim()).filter(l=>l.length>1), res=[], cP=null; for(let i=0;i<ls.length;i++){ let l=ls[i], lL=l.toLowerCase(); if(shouldIgnoreLine(l)) continue; let q=extractQty(l), isC=false; if(cP){ let hC=Object.keys(COLOR_MAP).some(w=>lL.includes(w)), hP=CATALOG.some(p=>p.sku!==cP&&p.keys&&p.keys.some(k=>k.length>4&&lL.includes(k.toLowerCase()))); if(hC&&!hP&&l.length<35) isC=true; } if(isC&&q>0){ let b=cP.replace(/-[^-]+$/,''), f=null; Object.keys(COLOR_MAP).forEach(w=>{ if(f)return; if(lL.includes(w)){ let c=CATALOG.find(p=>p.sku.startsWith(b)&&p.sku.endsWith('-'+COLOR_MAP[w])); if(c) f=c; } }); if(f){ res.push({prod:f,qty:q}); continue; } } let mM=null, hCL=Object.keys(COLOR_MAP).some(w=>lL.includes(w)); if(!hCL){ MULTI_COLOR.forEach(mc=>{ if(mM)return; if(mc.keys.some(k=>lL.includes(k.toLowerCase()))) mM=mc; }); } if(mM&&q>0){ let i0=invoices[invoices.length-1]; splitByVariants(mM.variants,q,i0?i0.tier:null).forEach(s=>res.push(s)); cP=mM.variants[0].sku; continue; } let p=findBestProduct(lL); if(p&&q>0){ res.push({prod:p,qty:q}); cP=p.sku; } else if(p) cP=p.sku; else { let pr=null; CATALOG.forEach(x=>{ if(pr)return; let sc=0; if(x.keys) x.keys.forEach(k=>{ if(k.length>3&&lL.includes(k.toLowerCase())) sc+=5; }); if(sc>0) pr=x; }); if(pr) cP=pr.sku; } } if(!res.length){ document.getElementById('wa-result').innerHTML='<span style="color:#C0392B">❌ Gagal mendeteksi.</span>'; return; } let i=invoices[invoices.length-1]; if(!i){ addInvoice(false); i=invoices[0]; } i.items=i.items.filter(x=>x.sku!==''); res.forEach(r=>{ i.items.push({sku:r.prod.sku,qty:r.qty,price:getPrice(r.prod,i.tier),ref:r.prod,manual:false}); }); renderAll(); document.getElementById('wa-input').value=''; document.getElementById('wa-result').innerHTML=`<span style="color:#2E7D32">✓ ${res.length} item terekstrak!</span>`; setTimeout(()=>document.getElementById('wa-result').innerHTML='',3000); }
-function getVal(id) { let e=document.getElementById(id); return e?e.value:''; }
-function generateExcel(silent) { let n=getVal('cust-name'), c=getVal('cust-code'); if(!n||!c) return toast('Isi Nama & Code!',true); if(!invoices.length) return toast('Tambah invoice!',true); let p=getVal('cust-phone'), a=getVal('cust-addr'), ci=getVal('cust-city'), pr=getVal('cust-prov'), e=getVal('cust-eksp'), np=getVal('cust-npwp'), nn=getVal('cust-npwp-name'), rc=getVal('cust-name'), hs=['Warehouse','Marketplace','Store','Customer Code','Invoice','Ekspedisi','Resi / AWB','Waktu Pembayaran','Batas Waktu Pembayaran','Nama Penerima','Nama Akun','SKU','QTY','Satuan Harga','Voucher','Courrier','Pajak','total Berat Barang','Catatan dari Pembeli','Alamat Penerima','No. Telp','Kota','Provinsi','No NPWP','Nama NPWP','Alamat NPWP','Auto'], rs=[hs], aT=0, aQ=0, aI=[]; invoices.forEach(i=>{ let iC=(i.diffCustomer&&i.custCode)?i.custCode:c, iN=(i.diffCustomer&&i.custName)?i.custName:n, iR=(i.diffCustomer&&i.custReceiver)?i.custReceiver:(rc||n), iP=(i.diffCustomer&&i.custPhone)?i.custPhone:p, iA=(i.diffCustomer&&i.custAddr)?i.custAddr:a, iCi=(i.diffCustomer&&i.custCity)?i.custCity:ci, iPr=(i.diffCustomer&&i.custProv)?i.custProv:pr, iE=(i.diffCustomer&&i.custEksp)?i.custEksp:e, iNp=(i.diffCustomer&&i.custNpwp)?i.custNpwp:np, iNn=(i.diffCustomer&&i.custNpwpName)?i.custNpwpName:nn; i.items.forEach(it=>{ if(!it.sku)return; aT+=(+it.qty||0)*(+it.price||0); aQ+=(+it.qty||0); aI.push({sku:it.sku,qty:it.qty,price:it.price||0}); let fN=(i.numPrefix||`GRO/NVM/${new Date().getFullYear()}/`)+i.num; rs.push(['GII-BOX','Non Marketplace','GRO-NVM',iC,fN,iE,fN,'','',iR,iN,it.sku,+it.qty||1,+it.price||0,0,'','P','500 gr','',iA,iP,iCi,iPr,iNp,iNn,'','']); }); }); if(rs.length<=1) return toast('Tidak ada produk!',true); let sR=getVal('cust-region'), gN=(invoices[0].numPrefix||`GRO/NVM/${new Date().getFullYear()}/`)+invoices[0].num; savedInvoices.push({id:Date.now(),invNum:gN,customer:n,total:aT,totalQty:aQ,items:aI,timestamp:Date.now(),paid:false,paidDate:null,region:sR}); localStorage.setItem('nvmee_saved_invoices',JSON.stringify(savedInvoices)); saveToCloud().then(()=>{ updateDashboard(); if(document.getElementById('view-invoice').classList.contains('active')) renderInvoiceList(); if(document.getElementById('view-report').classList.contains('active')) renderReportList(); }); let ws=XLSX.utils.aoa_to_sheet(rs), wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Worksheet'); let fn=`SO_${n.replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.xlsx`; XLSX.writeFile(wb,fn); if(!silent) toast('✓ File SO didownload & masuk Dashboard!'); return true; }
+function soNum(v) { return parseFloat(String(v === undefined ? '' : v).replace(/,/g, '')) || 0; }
+function soParseDate(v) {
+    if (!v) return null;
+    let s = String(v).trim().split(' ')[0];
+    let p = s.split(/[-\/]/);
+    if (p.length === 3) {
+        if (p[2].length === 4) return new Date(+p[2], +p[1] - 1, +p[0], 12, 0, 0).getTime();
+        if (p[0].length === 4) return new Date(+p[0], +p[1] - 1, +p[2], 12, 0, 0).getTime();
+    }
+    let t = Date.parse(String(v)); return isNaN(t) ? null : t;
+}
+function soGuessRegion(addr) { addr = (addr || '').toLowerCase(); return SO_JAWA_KW.some(k => addr.includes(k)) ? 'jawa' : 'luar_jawa'; }
+function soFindMitraByCode(code, brand) {
+    if (!code) return null;
+    return mitras.find(m => (m.code || '').trim().toUpperCase() === code.trim().toUpperCase() && mitraBrand(m) === (brand || 'NVMEE')) || null;
+}
+
+// Baca baris Excel -> kelompokkan per invoice
+function buildInvoicesFromRows(data, fallbackPaidTs, forcePaid, opts) {
+    opts = opts || {};
+    importStats = { skippedOther: 0, skippedNoBrand: 0 };
+    let grouped = {};
+    data.forEach((row, i) => {
+        let invNo = String(soGet(row, ['Invoice', 'No Invoice']) || '').replace(/^'/, '').trim();
+                if (!invNo) return;
+        let store = String(soGet(row, ['Store']) || '').trim().toUpperCase();
+        let detected = STORE_BRAND[store] || brandFromInvNo(invNo);
+        let brand = detected;
+        if (opts.brand) {
+            if (detected && detected !== opts.brand && opts.skipOthers) { importStats.skippedOther++; return; }
+            brand = opts.brand;
+        }
+        if (!brand) { importStats.skippedNoBrand++; return; }
+        let sku = String(soGet(row, ['SKU']) || '').trim();
+        let qty = parseInt(String(soGet(row, ['Qty', 'Quantity']) || '').replace(/,/g, '')) || 0;
+        if (!sku || qty === 0) return;
+        let price = soNum(soGet(row, ['Price', 'Satuan Harga', 'Harga Satuan']));
+        let lineTotal = soNum(soGet(row, ['Total'])) || (qty * price);   // hanya Qty x Price, tanpa ongkir/pajak
+        let code = String(soGet(row, ['Customer Code', 'Kode Customer']) || '').trim().toUpperCase();
+        let name = String(soGet(row, ['Nama Penerima', 'Nama Customer', 'Account Name', 'Nama Akun']) || 'Unknown').trim();
+        let addr = String(soGet(row, ['Address', 'Alamat Penerima', 'Alamat']) || '');
+        let created = soParseDate(soGet(row, ['Created At', 'Order Date']));
+        let approve = soParseDate(soGet(row, ['Approve At', 'Approve Date']));
+
+        if (!grouped[invNo]) {
+            let paidTs = approve || created || fallbackPaidTs || Date.now();
+            grouped[invNo] = {
+                id: Date.now() + Math.floor(Math.random() * 1000) + i,
+                invNum: invNo, brand: brand, customer: name, custCode: code, _addr: addr,
+                region: 'luar_jawa',
+                timestamp: created || paidTs || (Date.now() + i),
+                paid: true, paidDate: paidTs,
+                items: [], total: 0, totalQty: 0
+            };
+        }
+        let g = grouped[invNo];
+        g.items.push({ sku: sku, qty: qty, price: price });
+        g.totalQty += qty;
+        g.total += lineTotal;
+    });
+    return grouped;
+}
+
+// Sambungkan ke Data Mitra (by Customer Code) + simpan ke savedInvoices
+function applyImportedInvoices(grouped) {
+    let added = 0, updated = 0, newMitra = 0;
+    Object.values(grouped).forEach(inv => {
+        let m = soFindMitraByCode(inv.custCode, brandOf(inv));
+        if (!m && inv.custCode) {
+            let byName = mitras.find(x => !x.code && mitraBrand(x) === brandOf(inv) && x.name.trim().toLowerCase() === inv.customer.toLowerCase());
+            if (byName) { byName.code = inv.custCode; m = byName; }
+            else {
+                m = { id: Date.now() + Math.floor(Math.random() * 100000), name: inv.customer, code: inv.custCode, area: '', city: '-', prov: '-', status: 'reguler', yearlyOrders: {}, brand: brandOf(inv) };
+                mitras.push(m); newMitra++;
+            }
+        }
+        inv.region = (m && m.area) ? m.area : soGuessRegion(inv._addr);
+        delete inv._addr;
+        let ex = savedInvoices.find(s => s.invNum === inv.invNum);
+        if (!ex) { savedInvoices.push(inv); added++; }
+        else {
+            let changed = false;
+            if (!ex.paid && inv.paid) { ex.paid = true; ex.paidDate = inv.paidDate; changed = true; }
+            if (!ex.custCode && inv.custCode) { ex.custCode = inv.custCode; if (m && m.area) ex.region = m.area; changed = true; }
+            if (changed) updated++;
+        }
+    });
+    return { added, updated, newMitra };
+}
+
+// Samakan region semua invoice dengan Area di Data Mitra (berdasarkan kode)
+function syncInvoiceRegionFromMitra() {
+    let n = 0;
+    savedInvoices.forEach(inv => {
+        if (!inv.custCode) return;
+        let m = soFindMitraByCode(inv.custCode, brandOf(inv));
+        if (m && m.area && inv.region !== m.area) { inv.region = m.area; n++; }
+    });
+    if (n) localStorage.setItem('nvmee_saved_invoices', JSON.stringify(savedInvoices));
+    return n;
+}
 
 // ==========================================
 // IMPORT EXCEL DENGAN SISTEM ANTREAN
@@ -2881,88 +2647,34 @@ function handleExcelImport(event) {
     reader.readAsArrayBuffer(file); 
 }
 
-function processExcelData(data) { 
-    if (!data || data.length === 0) return toast("File kosong atau tidak valid", true); 
-    
-    // Tampilkan loading antrean
+function processExcelData(data) {
+    if (!data || data.length === 0) return toast("File kosong atau tidak valid", true);
     showLoader("Mengompresi & Menyimpan ke Cloud...");
-    
-    let grouped = {}; 
-    let jawaKeywords = ["jawa", "jakarta", "dki", "banten", "jabar", "jateng", "jatim", "diy", "yogyakarta", "jogja", "bandung", "surabaya", "semarang", "malang", "bogor", "bekasi", "depok", "tangerang", "cirebon", "surakarta", "solo", "kediri", "madiun", "purwokerto", "tegal"]; 
-    
-    const getField = (row, fieldNames) => { 
-        let keys = Object.keys(row); 
-        for(let fn of fieldNames) { 
-            let found = keys.find(k => k.toLowerCase().includes(fn.toLowerCase())); 
-            if(found) return row[found]; 
-        } 
-        return undefined; 
-    }; 
-    
-    for(let i = 0; i < data.length; i++) { 
-        let row = data[i]; 
-        let rawInvNo = getField(row, ["invoice", "no invoice"]); 
-        if (!rawInvNo) continue; 
-        let invNo = String(rawInvNo).replace(/^'/, '').trim(); 
-        let dateStr = getField(row, ["created at", "date", "tanggal"]) || ""; 
-        let sku = String(getField(row, ["sku"]) || "").trim(); 
-        let qty = parseInt(getField(row, ["qty", "quantity"])) || 0; 
-        let price = parseFloat(String(getField(row, ["price", "satuan harga", "sale price"])).replace(/,/g, '')) || 0; 
-        let grandTotal = parseFloat(String(getField(row, ["grand total", "total sales", "total invoice"])).replace(/,/g, '')) || 0; 
-        let cust = String(getField(row, ["customer", "nama penerima", "account name"]) || "Unknown").trim(); 
-        let addr = String(getField(row, ["address", "alamat"]) || "").toLowerCase(); 
-        
-        if(!sku || qty === 0) continue; 
-        
-        if (!grouped[invNo]) { 
-            let region = "luar_jawa"; 
-            if (jawaKeywords.some(kw => addr.includes(kw))) { region = "jawa"; } 
-            let ts = Date.now() + i; 
-            if (dateStr) { 
-                let ds = String(dateStr).split(" ")[0]; 
-                if (ds.includes("-")) { 
-                    let parts = ds.split("-"); 
-                    if(parts.length === 3 && parts[2].length === 4) { ts = new Date(`${parts[2]}-${parts[1]}-${parts[0]}T12:00:00`).getTime(); } 
-                    else if (parts.length === 3 && parts[0].length === 4) { ts = new Date(`${parts[0]}-${parts[1]}-${parts[2]}T12:00:00`).getTime(); } 
-                } else if (ds.includes("/")) { 
-                    let parts = ds.split("/"); 
-                    if(parts.length === 3 && parts[2].length === 4) { ts = new Date(`${parts[2]}-${parts[1]}-${parts[0]}T12:00:00`).getTime(); } 
-                    else if (parts.length === 3 && parts[0].length === 4) { ts = new Date(`${parts[0]}-${parts[1]}-${parts[2]}T12:00:00`).getTime(); } 
-                } else { 
-                    let parsed = Date.parse(dateStr); 
-                    if(!isNaN(parsed)) ts = parsed; 
-                } 
-            } 
-            grouped[invNo] = { id: Date.now() + Math.floor(Math.random()*1000) + i, invNum: invNo, customer: cust, region: region, timestamp: ts, paid: false, paidDate: null, items: [], total: grandTotal, totalQty: 0 }; 
-        } 
-        grouped[invNo].items.push({ sku: sku, qty: qty, price: price }); 
-        grouped[invNo].totalQty += qty; 
-        if (grandTotal === 0) { grouped[invNo].total += (qty * price); } 
-    } 
-    
-    let newInvoicesCount = 0; 
-    Object.values(grouped).forEach(inv => { 
-        let exists = savedInvoices.find(s => s.invNum === inv.invNum); 
-        if(!exists) { savedInvoices.push(inv); newInvoicesCount++; } 
-    }); 
-    
-    localStorage.setItem('nvmee_saved_invoices', JSON.stringify(savedInvoices)); 
-    
-    // Panggil cloud setelah memproses data
+
+        let sel = document.getElementById('home-import-brand');
+    let opts = currentBrand ? { brand: currentBrand, skipOthers: true }
+             : ((sel && sel.value !== 'auto') ? { brand: sel.value, skipOthers: false } : {});
+    let grouped = buildInvoicesFromRows(data, null, false, opts);
+    let r = applyImportedInvoices(grouped);
+    localStorage.setItem('nvmee_saved_invoices', JSON.stringify(savedInvoices));
+    localStorage.setItem('nvmee_mitras', JSON.stringify(mitras));
+
     saveToCloud().then(() => {
-        updateDashboard(); 
-        if (document.getElementById('view-invoice').classList.contains('active')) renderInvoiceList(); 
-        if (document.getElementById('view-report').classList.contains('active')) renderReportList(); 
-        
+        updateDashboard();
+        if (document.getElementById('view-report').classList.contains('active')) renderReportList();
+        if (document.getElementById('view-mitra').classList.contains('active')) renderMitraList();
         hideLoader();
-        if(newInvoicesCount > 0) { 
-            toast(`Berhasil import ${newInvoicesCount} invoice baru! ✅`); 
-        } else { 
-            toast(`Import selesai. (Semua data sudah ada / Duplikat)`); 
-        } 
+        if (r.added + r.updated > 0) {
+            let msg = `Import: ${r.added} invoice baru, ${r.updated} diperbarui ✅`;
+            if (r.newMitra > 0) msg += ` | ${r.newMitra} mitra baru, cek & isi Area di Data Mitra`;
+            if (importStats.skippedNoBrand > 0) msg += ` | ${importStats.skippedNoBrand} baris dilewati (brand tidak dikenali, pilih brand di kotak Import)`;
+            if (importStats.skippedOther > 0) msg += ` | ${importStats.skippedOther} baris brand lain dilewati`;
+            toast(msg);
+        } else {
+            toast(`Import selesai. (Tidak ada data baru${importStats.skippedNoBrand ? ' - ' + importStats.skippedNoBrand + ' baris dilewati karena brand tidak dikenali' : ' / data sudah ada'})`);
+        }
     });
 }
-
 function handleHistoricalExcelImport(event) { 
     if (isSyncing) return toast('Sedang menyinkronkan data, harap tunggu sebentar.', true);
     const file = event.target.files[0]; 
@@ -2980,84 +2692,30 @@ function handleHistoricalExcelImport(event) {
     reader.readAsArrayBuffer(file); 
 }
 
-function processHistoricalExcelData(data) { 
-    if (!data || data.length === 0) return toast("File kosong atau tidak valid", true); 
-    
+function processHistoricalExcelData(data) {
+    if (!data || data.length === 0) return toast("File kosong atau tidak valid", true);
     let targetKey = window.currentReportMonthKey;
     if (!targetKey) return toast("Buka salah satu bulan terlebih dahulu!", true);
-
     showLoader("Mengompresi & Menyimpan ke Cloud...");
 
     let [tYear, tMonth] = targetKey.split('-');
-    let forcedTimestamp = new Date(parseInt(tYear), parseInt(tMonth) - 1, 15, 12, 0, 0).getTime();
+    let forcedTs = new Date(parseInt(tYear), parseInt(tMonth) - 1, 15, 12, 0, 0).getTime();
 
-    let grouped = {}; 
-    let jawaKeywords = ["jawa", "jakarta", "dki", "banten", "jabar", "jateng", "jatim", "diy", "yogyakarta", "jogja", "bandung", "surabaya", "semarang", "malang", "bogor", "bekasi", "depok", "tangerang", "cirebon", "surakarta", "solo", "kediri", "madiun", "purwokerto", "tegal"]; 
-    
-    const getField = (row, fieldNames) => { 
-        let keys = Object.keys(row); 
-        for(let fn of fieldNames) { 
-            let found = keys.find(k => k.toLowerCase().includes(fn.toLowerCase())); 
-            if(found) return row[found]; 
-        } 
-        return undefined; 
-    }; 
-    
-    for(let i = 0; i < data.length; i++) { 
-        let row = data[i]; 
-        let rawInvNo = getField(row, ["invoice", "no invoice"]); 
-        if (!rawInvNo) continue; 
-        let invNo = String(rawInvNo).replace(/^'/, '').trim(); 
-        let sku = String(getField(row, ["sku"]) || "").trim(); 
-        let qty = parseInt(getField(row, ["qty", "quantity"])) || 0; 
-        let price = parseFloat(String(getField(row, ["price", "satuan harga", "sale price"])).replace(/,/g, '')) || 0; 
-        let grandTotal = parseFloat(String(getField(row, ["grand total", "total sales", "total invoice"])).replace(/,/g, '')) || 0; 
-        let cust = String(getField(row, ["customer", "nama penerima", "account name"]) || "Unknown").trim(); 
-        let addr = String(getField(row, ["address", "alamat"]) || "").toLowerCase(); 
-        
-        if(!sku || qty === 0) continue; 
-        
-        if (!grouped[invNo]) { 
-            let region = "luar_jawa"; 
-            if (jawaKeywords.some(kw => addr.includes(kw))) { region = "jawa"; } 
-            
-            grouped[invNo] = { 
-                id: Date.now() + Math.floor(Math.random()*1000) + i, 
-                invNum: invNo, customer: cust, region: region, 
-                timestamp: forcedTimestamp, 
-                paid: true, paidDate: forcedTimestamp, 
-                items: [], total: grandTotal, totalQty: 0 
-            }; 
-        } 
-        grouped[invNo].items.push({ sku: sku, qty: qty, price: price }); 
-        grouped[invNo].totalQty += qty; 
-        if (grandTotal === 0) { grouped[invNo].total += (qty * price); } 
-    } 
-    
-    let newInvoicesCount = 0; 
-    Object.values(grouped).forEach(inv => { 
-        let exists = savedInvoices.find(s => s.invNum === inv.invNum); 
-        if(!exists) { savedInvoices.push(inv); newInvoicesCount++; } 
-    }); 
-    
-    localStorage.setItem('nvmee_saved_invoices', JSON.stringify(savedInvoices)); 
-    
+    // Kalau ada Approve At -> pakai tanggal itu. Kalau tidak ada -> dipaksa ke bulan yang sedang dibuka (perilaku lama)
+    let grouped = buildInvoicesFromRows(data, forcedTs, true, { brand: currentBrand, skipOthers: true });
+    let r = applyImportedInvoices(grouped);
+    localStorage.setItem('nvmee_saved_invoices', JSON.stringify(savedInvoices));
+    localStorage.setItem('nvmee_mitras', JSON.stringify(mitras));
+
     saveToCloud().then(() => {
-        updateDashboard(); 
-        if (document.getElementById('view-invoice').classList.contains('active')) renderInvoiceList(); 
-        if (document.getElementById('view-report').classList.contains('active')) renderReportList(); 
-        
+        updateDashboard();
+        if (document.getElementById('view-report').classList.contains('active')) renderReportList();
         showReportDetail(targetKey);
-        
         hideLoader();
-        if(newInvoicesCount > 0) { 
-            toast(`Berhasil import ${newInvoicesCount} invoice langsung ke bulan ini (Lunas)! ✅`); 
-        } else { 
-            toast(`Import selesai. (Semua data sudah ada / Duplikat)`); 
-        }
+        if (r.added + r.updated > 0) toast(`Berhasil import ${r.added} invoice baru, ${r.updated} diperbarui (Lunas) ✅`);
+        else toast(`Import selesai. (Tidak ada data baru${importStats.skippedNoBrand ? ' - ' + importStats.skippedNoBrand + ' baris dilewati karena brand tidak dikenali' : ' / data sudah ada'})`);
     });
 }
-
 let isFirstLoad = true; loadFromCloud(true);
 </script>
 </body>
