@@ -356,8 +356,10 @@
       <li class="nav-item" onclick="switchView('view-notes', this)">📝 Notes Mitra</li>
       <li class="nav-item" data-brand-only style="display:none" onclick="switchView('view-mitrapotensi', this)">🔮 Mitra Potensi</li>
       <li class="nav-item" data-brand-only style="display:none" onclick="switchView('view-mitra', this)">👥 Data Mitra</li>
+      <li class="nav-item" id="nav-radar" data-brand-only style="display:none" onclick="switchView('view-radar', this)">📡 Radar PO</li>
+      <li class="nav-item" id="nav-visit" data-brand-only style="display:none" onclick="switchView('view-visit', this)">📍 Visit</li>
       <li class="nav-item" data-brand-only style="display:none" onclick="switchView('view-report', this)">📁 Report Bulanan</li>
-      <li class="nav-item" data-brand-only style="display:none" onclick="switchView('view-target', this)">🎯 Target</li>
+      <li class="nav-item" id="nav-target" onclick="switchView('view-target', this)">🎯 Target All Brand</li>
 <li data-brand-only style="display:none; padding: 12px 12px 4px; font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px;">Program</li>
 <li class="nav-item" data-brand-only style="display:none" onclick="switchView('view-insentif', this)">🎁 Insentif Staff</li>
     </ul>
@@ -390,9 +392,15 @@
             <input type="file" id="excel-file-home" accept=".csv, .xlsx, .xls" style="display:none" onchange="handleExcelImport(event)">
           </div>
         </div>
-        <div class="widget-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom:15px;">
-          <div class="widget w-blue"><div class="widget-title">Omzet Final Bulan Ini (Semua Brand)</div><div class="widget-val" id="home-total-month">Rp 0</div></div>
-          <div class="widget w-green"><div class="widget-title">Omzet Final Tahun Ini (Semua Brand)</div><div class="widget-val" id="home-total-year">Rp 0</div></div>
+           <div class="grid2" style="margin-bottom: 15px;">
+          <div class="card" style="margin-bottom:0; border-color:var(--accent-light); padding:15px;">
+            <div class="card-title" style="color:var(--accent);">🎯 Omzet & Target Bulanan All Brand (Bulan Ini)</div>
+            <div id="home-target-month-content">Belum ada target diatur.</div>
+          </div>
+          <div class="card" style="margin-bottom:0; border-color:var(--platinum-border); padding:15px;">
+            <div class="card-title" style="color:var(--platinum);">🎯 Omzet & Target Tahunan All Brand (Tahun Ini)</div>
+            <div id="home-target-year-content">Belum ada target diatur.</div>
+          </div>
         </div>
         <div id="home-brand-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:15px; margin-bottom:15px;"></div>
         <div class="card"><div class="card-title">📈 Tren Omzet Final per Brand</div><div style="height:280px;"><canvas id="homeChart"></canvas></div></div>
@@ -455,6 +463,7 @@
           </div>
         </div>
 
+        <div id="d-noarea-note" style="display:none; margin: 0 0 15px 0; padding: 10px 14px; border-radius: 8px; background: #FFF5F5; border: 1px solid var(--red-border); color: var(--red); font-size: 12px;"></div>
         <div class="grid2" style="gap: 15px;">
           <div class="card"><div class="card-title">📌 To-Do List Aktif</div><ul class="dash-list" id="d-todo-today"></ul></div>
           <div class="card"><div class="card-title">🏆 Top Mitra NVMEE (Bulan Ini)</div><ul class="dash-list" id="d-top-mitra"></ul></div>
@@ -463,6 +472,8 @@
           <div class="card" style="grid-column: 1 / -1; margin-bottom:0;"><div class="card-title">💰 Akumulasi Omzet NVMEE (Setahun)</div><div id="d-year-accum"></div></div>
           <div class="card" style="margin-bottom:0;"><div class="card-title">🏆 Mitra Pembelian Terbanyak NVMEE (Setahun)</div><ul class="dash-list" id="d-top-mitra-year"></ul></div>
           <div class="card" style="margin-bottom:0;"><div class="card-title">🔥 SKU Paling Laris NVMEE (Setahun)</div><ul class="dash-list" id="d-top-sku-year"></ul></div>
+          <div class="card" style="grid-column: 1 / -1; margin-bottom:0;"><div class="card-title">📡 Radar PO NVMEE</div><div id="d-radar"></div></div>
+          <div class="card" style="grid-column: 1 / -1; margin-bottom:0;"><div class="card-title">📍 Visit NVMEE</div><div id="d-visit"></div></div>
         </div>
       </div>
 
@@ -598,6 +609,7 @@
           <div class="widget w-orange"><div style="font-size:10px; color:var(--text2);">Omzet Luar P. Jawa</div><div id="rm-raw-luar" style="font-size:12px; color:var(--text3); margin-bottom:6px;">Rp 0</div><div style="font-size:10px; font-weight:800; color:var(--orange); text-transform:uppercase;">FINAL NVMEE</div><div class="widget-val" id="rm-luar">Rp 0</div></div>
         </div>
 
+        <div id="rm-noarea-note" style="display:none; margin: 0 0 15px 0; padding: 10px 14px; border-radius: 8px; background: #FFF5F5; border: 1px solid var(--red-border); color: var(--red); font-size: 12px;"></div>
         <div class="category-divider">Retur Bulan Ini</div>
         <div class="widget-grid" id="rd-extra-brands" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
             </div>
@@ -656,7 +668,48 @@
             </div>
         </div>
       </div>
-
+<div id="view-radar" class="view-section">
+        <div class="page-header" style="align-items:flex-start;">
+          <div><h1>Radar PO</h1><p>Deteksi mitra yang lama tidak PO, dibaca otomatis dari pola order masing-masing mitra. Klik nama mitra untuk detail, nomor WhatsApp, dan riwayat order per bulan.</p></div>
+          <div><button class="btn-outline" onclick="openWaTemplateModal()">📝 Template Follow Up</button></div>
+        </div>
+        <div id="radar-area-filters" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:12px;"></div>
+        <div id="radar-summary" class="summary-grid" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin-bottom: 15px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+          <div id="radar-filters" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+          <input type="text" id="radar-search" placeholder="🔍 Cari mitra / kode..." style="padding:8px 12px; border-radius:8px; border:1px solid var(--border); font-size:12px; min-width:220px;" oninput="renderRadar()">
+        </div>
+        <div class="mitra-table-wrapper">
+          <table class="mitra-table">
+            <thead><tr>
+              <th style="width:44px; text-align:center;">No</th><th>Mitra</th><th>PO Terakhir</th><th>Pola Order</th>
+              <th style="text-align:right;">PO &amp; Total</th><th>Status</th><th>Saran Follow Up</th><th>Follow Up Terakhir</th><th>Aksi</th>
+            </tr></thead>
+            <tbody id="radar-list"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px; font-size:11px; color:var(--text3); line-height:1.6;">
+          <strong>Cara membaca:</strong> pola order tiap mitra = jarak tengah (median) antar hari order, minimal 7 dan maksimal 180 hari. Mitra yang baru 1 kali order memakai pola umum brand ini.
+          Status dilihat dari hari sejak PO terakhir dibanding pola: <b>Aman</b> (di bawah 0,8x), <b>Hampir waktunya</b> (0,8x sampai 1x), <b>Telat PO</b> (1x sampai 2x), <b>Lama tidak PO</b> (2x atau lebih).
+        </div>
+      </div>
+<div id="view-visit" class="view-section">
+        <div class="page-header" style="align-items:flex-start;">
+          <div><h1>Visit</h1><p>Catatan kunjungan ke toko mitra dan jadwal visit berikutnya. Jadwal otomatis masuk Kalender Tim.</p></div>
+        </div>
+        <div id="visit-area-filters" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:12px;"></div>
+        <div id="visit-summary" class="summary-grid" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin-bottom: 15px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+          <div id="visit-filters" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+          <input type="text" id="visit-search" placeholder="🔍 Cari mitra / kode..." style="padding:8px 12px; border-radius:8px; border:1px solid var(--border); font-size:12px; min-width:220px;" oninput="renderVisitPage()">
+        </div>
+        <div class="mitra-table-wrapper">
+          <table class="mitra-table">
+            <thead id="visit-head"></thead>
+            <tbody id="visit-list"></tbody>
+          </table>
+        </div>
+      </div>
       <div id="view-mitra" class="view-section">
         <div class="page-header" style="align-items:flex-start;">
           <div><h1>Database Mitra</h1><p>Daftar lengkap mitra, klasifikasi, dan rekap akumulasi order</p></div>
@@ -667,7 +720,21 @@
             <input type="file" id="excel-mitra-file" accept=".csv, .xlsx, .xls" style="display:none" onchange="handleExcelMitraImport(event)">
           </div>
         </div>
-        
+                <div id="mitra-noarea-banner" style="display:none; margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: #FFF5F5; border: 1px solid var(--red-border); color: var(--red); font-size: 12px;"></div>
+                <div id="mitra-bulk-bar" style="display:none; margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: #EAF4FF; border: 1px solid #90CAF9; font-size: 12px; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <strong id="mitra-bulk-count">0 mitra dipilih</strong>
+          <span style="font-weight:700; color:var(--text2); margin-left:8px;">AREA:</span>
+          <button class="btn-primary" onclick="bulkSetArea('jawa')">Pulau Jawa</button>
+          <button class="btn-primary" onclick="bulkSetArea('luar_jawa')">Luar Jawa</button>
+          <button class="btn-outline" onclick="bulkSetArea('')">Kosongkan</button>
+          <span style="font-weight:700; color:var(--text2); margin-left:8px;">PAYMENT:</span>
+          <button class="btn-primary" style="background-color:#2E7D32; border:none;" onclick="bulkSetPayment('cbd')">CBD</button>
+          <button class="btn-primary" style="background-color:#1565C0; border:none;" onclick="bulkSetPayment('tempo')">Tempo</button>
+          <button class="btn-primary" style="background-color:#6A1B9A; border:none;" onclick="bulkSetPayment('konsinyasi')">Konsinyasi</button>
+          <button class="btn-outline" onclick="bulkSetPayment('')">Kosongkan</button>
+          <button class="btn-outline" style="margin-left:8px;" onclick="clearMitraSelection()">Batal</button>
+        </div>
+        <div id="mitra-filter-chips" style="margin-bottom: 10px;"></div>
         <div style="margin-bottom: 15px;">
            <input type="text" id="mitra-search" placeholder="🔍 Cari Mitra / Kota / Provinsi..." style="width:100%; max-width: 400px; padding:10px 14px; border-radius:8px; border:1px solid var(--border); font-size:13px;" oninput="renderMitraList()">
         </div>
@@ -736,7 +803,139 @@
     </div>
   </main>
 </div>
+<div class="modal-overlay" id="fu-modal">
+  <div class="modal-content" style="width: 520px;">
+    <div class="modal-header">
+      <h3 style="margin:0; font-size:14px; font-weight:700;">📞 Follow Up Mitra</h3>
+      <button class="modal-close" onclick="closeFollowUpModal()">&times;</button>
+    </div>
+    <p style="font-size:12px; color:var(--text2); margin-bottom:12px;"><strong id="fu-title"></strong></p>
+    <input type="hidden" id="fu-code">
+    <div class="field"><label>Tanggal follow up</label><input type="date" id="fu-date"></div>
+    <div class="field"><label>Catatan hasil follow up</label><textarea id="fu-note" rows="3" placeholder="Contoh: sudah dihubungi, akan PO minggu depan"></textarea></div>
+    <div class="field"><label>Follow up berikutnya (otomatis masuk Kalender Tim)</label><input type="date" id="fu-next"></div>
+    <div style="display:flex; gap:8px; margin: 6px 0 14px 0; flex-wrap:wrap;">
+      <button class="btn-primary" onclick="saveFollowUp()">💾 Simpan Follow Up</button>
+      <button class="btn-outline" onclick="clearFollowUpSchedule()">Hapus Jadwal Berikutnya</button>
+    </div>
+    <div style="font-size:11px; font-weight:700; color:var(--text2); margin-bottom:6px;">RIWAYAT FOLLOW UP</div>
+    <div id="fu-history" style="max-height:180px; overflow-y:auto; font-size:12px;"></div>
+  </div>
+</div>
+<div class="modal-overlay" id="rd-modal">
+  <div class="modal-content" style="width: 680px; max-height: 90vh; overflow-y: auto;">
+    <div class="modal-header">
+      <h3 id="rd-title" style="margin:0; font-size:14px; font-weight:700;">Detail Mitra</h3>
+      <button class="modal-close" onclick="closeRadarDetail()">&times;</button>
+    </div>
+    <input type="hidden" id="rd-code">
+    <div id="rd-summary" style="font-size:12px; color:var(--text2); margin-bottom:14px; line-height:1.6;"></div>
+    <div style="font-size:11px; font-weight:700; color:var(--text2); margin-bottom:6px;">NOMOR WHATSAPP</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+      <input type="text" id="rd-wa" placeholder="Contoh: 0812-3456-7890" style="flex:1; min-width:200px; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:13px;">
+      <button class="btn-primary" onclick="saveRadarWa()">💾 Simpan Nomor</button>
+    </div>
+    <div id="rd-wa-suggest" style="font-size:11px; margin-bottom:10px;"></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
+      <button class="btn-primary" style="background-color:#25D366; border:none;" onclick="sendFromDetail()">💬 Chat WhatsApp (Template Follow Up)</button>
+      <button class="btn-outline" onclick="closeRadarDetail(); openFollowUpModal(document.getElementById('rd-code').value)">📝 Catat Follow Up</button>
+      <select id="rd-wa-mode" onchange="setWaMode(this.value)" style="padding:8px; border:1px solid var(--border); border-radius:8px; font-size:12px;">
+        <option value="auto">Buka lewat: otomatis</option>
+        <option value="app">Aplikasi WhatsApp</option>
+        <option value="web">WhatsApp Web</option>
+      </select>
+    </div>
+    <div style="font-size:11px; font-weight:700; color:var(--text2); margin-bottom:6px;">PESAN YANG AKAN DIKIRIM</div>
+    <div id="rd-preview" style="white-space:pre-wrap; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:12px; margin-bottom:14px;"></div>
+    <div style="font-size:11px; font-weight:700; color:var(--text2); margin-bottom:6px;">RIWAYAT ORDER PER BULAN (nilai raw, termasuk PPN)</div>
+    <div style="max-height:260px; overflow-y:auto;">
+      <table class="mitra-table">
+        <thead><tr><th>Bulan</th><th style="text-align:right;">Jumlah PO</th><th style="text-align:right;">Total (Rp)</th><th style="width:30%;"></th></tr></thead>
+        <tbody id="rd-history"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
 
+<div class="modal-overlay" id="wa-tpl-modal">
+  <div class="modal-content" style="width: 620px;">
+    <div class="modal-header">
+      <h3 style="margin:0; font-size:14px; font-weight:700;">📝 Template Follow Up WhatsApp</h3>
+      <button class="modal-close" onclick="closeWaTemplateModal()">&times;</button>
+    </div>
+    <p style="font-size:12px; color:var(--text2); margin-bottom:8px;">Dipakai tombol <b>💬 Follow Up</b> di Radar PO untuk brand ini. Tulisan dalam kurung kurawal terisi otomatis:</p>
+    <div style="font-size:11px; font-family:'DM Mono',monospace; color:var(--accent); margin-bottom:10px;">{nama} {kode} {brand} {po_terakhir} {hari} {pola} {total_po} {pengirim}</div>
+    <textarea id="wa-tpl-text" rows="9" oninput="renderWaTplPreview()" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:13px; font-family:inherit;"></textarea>
+    <div style="font-size:11px; font-weight:700; color:var(--text2); margin:12px 0 6px 0;">CONTOH HASIL</div>
+    <div id="wa-tpl-preview" style="white-space:pre-wrap; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:12px; margin-bottom:14px;"></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn-primary" onclick="saveWaTemplate()">💾 Simpan Template</button>
+      <button class="btn-outline" onclick="resetWaTemplate()">Kembalikan ke Standar</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="mitra-info-modal">
+  <div class="modal-content" style="width: 600px; max-height: 90vh; overflow-y: auto;">
+    <div class="modal-header">
+      <h3 id="mi-title" style="margin:0; font-size:14px; font-weight:700;">Info Mitra</h3>
+      <button class="modal-close" onclick="closeMitraInfo()">&times;</button>
+    </div>
+    <input type="hidden" id="mi-id">
+    <div id="mi-badges" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;"></div>
+    <div id="mi-view">
+      <div style="font-size:11px; font-weight:700; color:var(--text2); margin-bottom:6px;">SISTEM KERJASAMA (PAYMENT)</div>
+      <div id="mi-payment" style="margin-bottom:14px;"></div>
+      <div style="font-size:11px; font-weight:700; color:var(--text2); margin-bottom:6px;">KETENTUAN TAMBAHAN</div>
+      <div id="mi-terms" style="white-space:pre-wrap; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:12px; margin-bottom:14px;"></div>
+      <div style="font-size:11px; font-weight:700; color:var(--text2); margin-bottom:6px;">RINGKASAN ORDER</div>
+      <div id="mi-order" style="font-size:12px; margin-bottom:14px; line-height:1.7;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="editMitraTerms()">✏️ Edit Ketentuan</button>
+        <button class="btn-outline" onclick="closeMitraInfo(); openMitraModal(parseInt(document.getElementById('mi-id').value))">Edit Data Mitra</button>
+      </div>
+    </div>
+    <div id="mi-edit" style="display:none;">
+      <div class="field"><label>Sistem payment</label>
+        <select id="mi-pay-sel" onchange="miPayChanged()">
+          <option value="">- belum diatur -</option>
+          <option value="cbd">CBD (bayar dulu sebelum barang dikirim)</option>
+          <option value="tempo">Tempo</option>
+          <option value="konsinyasi">Konsinyasi</option>
+        </select>
+      </div>
+      <div class="field" id="mi-tempo-wrap" style="display:none;"><label>Tempo berapa hari?</label><input type="number" id="mi-tempo" min="1" max="365" placeholder="Contoh: 30"></div>
+      <div class="field"><label>Ketentuan tambahan</label><textarea id="mi-terms-input" rows="5" placeholder="Contoh: limit kredit Rp 20 juta, jatuh tempo tiap tanggal 10, diskon 5% bila lunas 7 hari"></textarea></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-primary" onclick="saveMitraTerms()">💾 Simpan</button>
+        <button class="btn-outline" onclick="cancelEditMitraTerms()">Batal</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="visit-modal">
+  <div class="modal-content" style="width: 560px; max-height: 90vh; overflow-y: auto;">
+    <div class="modal-header">
+      <h3 style="margin:0; font-size:14px; font-weight:700;">📍 Visit Toko</h3>
+      <button class="modal-close" onclick="closeVisitModal()">&times;</button>
+    </div>
+    <p style="font-size:12px; color:var(--text2); margin-bottom:12px;"><strong id="vs-title"></strong></p>
+    <input type="hidden" id="vs-code">
+    <div style="font-size:11px; font-weight:700; color:var(--text2); margin-bottom:6px;">CATATAN VISIT (yang sudah dilakukan)</div>
+    <div class="field"><label>Tanggal visit</label><input type="date" id="vs-date"></div>
+    <div class="field"><label>Hasil kunjungan</label><textarea id="vs-result" rows="3" placeholder="Contoh: bertemu owner, stok produk tinggal sedikit, minta tambahan display"></textarea></div>
+    <div class="field"><label>Tindak lanjut</label><textarea id="vs-follow" rows="2" placeholder="Contoh: kirim penawaran paket promo, cek lagi minggu depan"></textarea></div>
+    <div style="font-size:11px; font-weight:700; color:var(--text2); margin:6px 0;">JADWAL VISIT BERIKUTNYA (otomatis masuk Kalender Tim)</div>
+    <div class="field"><label>Tanggal visit berikutnya</label><input type="date" id="vs-next"></div>
+    <div class="field"><label>Tujuan visit berikutnya</label><input type="text" id="vs-plan" placeholder="Contoh: presentasi produk baru, tagih pembayaran"></div>
+    <div style="display:flex; gap:8px; margin: 6px 0 14px 0; flex-wrap:wrap;">
+      <button class="btn-primary" onclick="saveVisit()">💾 Simpan Catatan Visit</button>
+      <button class="btn-outline" onclick="saveVisitScheduleOnly()">📅 Simpan Jadwal Saja</button>
+      <button class="btn-outline" onclick="clearVisitSchedule()">Hapus Jadwal</button>
+    </div>
+    <div style="font-size:11px; font-weight:700; color:var(--text2); margin-bottom:6px;">RIWAYAT VISIT</div>
+    <div id="vs-history" style="max-height:200px; overflow-y:auto; font-size:12px;"></div>
+  </div>
+</div>
 <div class="modal-overlay" id="monthly-extra-modal">
   <div class="modal-content" style="width: 500px;">
     <div class="modal-header">
@@ -932,8 +1131,13 @@ const BRAND_COLORS = { 'NVMEE': '#7E57C2', 'Pandaoma': '#2E86C1', 'Reebit': '#E9
 const STORE_BRAND = { 'OFF-NVM': 'NVMEE', 'OFF-PDM': 'Pandaoma', 'OFF-RBT': 'Reebit' };
 let currentBrand = null; // null = Dashboard Utama (semua brand)
 let importStats = { skippedOther: 0, skippedNoBrand: 0 };
+let importNoCode = [];
 // ===== DATA TERPISAH PER BRAND =====
-let brandStores = { catalog: {}, potensi: {}, insentif: {} };   // katalog, mitra potensi, insentif tiap brand
+let brandStores = { catalog: {}, potensi: {}, insentif: {}, followup: {}, watemplate: {}, visit: {} };
+let visitLogs = {};   // catatan & jadwal visit brand aktif: { 'CUST-0001': { log: [{date, result, follow, by}], nextDate: 'YYYY-MM-DD', plan: '' } }
+let waTemplate = '';   // template chat follow up brand aktif ('' = pakai standar)
+let followUps = {};   // follow up brand aktif: { 'CUST-0001': { log: [{date, note, by}], nextDate: 'YYYY-MM-DD' } } 
+// katalog, mitra potensi, insentif tiap brand
 let brandStoresFromCloud = false;
 function activeBrandName() { return currentBrand || 'NVMEE'; }
 function saveActiveBrandData() {
@@ -941,12 +1145,18 @@ function saveActiveBrandData() {
     brandStores.catalog[b] = CATALOG;
     brandStores.potensi[b] = mitraPotensiData;
     brandStores.insentif[b] = insentifData;
+    brandStores.followup = brandStores.followup || {}; brandStores.followup[b] = followUps;
+    brandStores.watemplate = brandStores.watemplate || {}; brandStores.watemplate[b] = waTemplate;
+    brandStores.visit = brandStores.visit || {}; brandStores.visit[b] = visitLogs;
 }
 function loadActiveBrandData() {
     let b = activeBrandName();
     CATALOG = brandStores.catalog[b] || (brandStores.catalog[b] = []);
     mitraPotensiData = brandStores.potensi[b] || (brandStores.potensi[b] = {});
     insentifData = brandStores.insentif[b] || (brandStores.insentif[b] = []);
+    brandStores.followup = brandStores.followup || {}; followUps = brandStores.followup[b] || (brandStores.followup[b] = {});
+    brandStores.watemplate = brandStores.watemplate || {}; waTemplate = brandStores.watemplate[b] || '';
+    brandStores.visit = brandStores.visit || {}; visitLogs = brandStores.visit[b] || (brandStores.visit[b] = {});
 }
 function switchBrandData(newBrand) {
     saveActiveBrandData();
@@ -984,6 +1194,12 @@ function migrateMitraBrands() {
 function brandOf(inv) { return inv.brand || 'NVMEE'; }
 // Retur per brand per bulan (nilai FINAL, langsung mengurangi omzet final)
 function returKey(monthKey, brand) { return (brand || 'NVMEE') + '|' + monthKey; }
+// Area (Jawa / Luar Jawa) ditentukan HANYA dari kolom Area di Data Mitra (per Customer Code & brand), bukan dari alamat kirim
+function regionLookup() {
+    let map = {};
+    mitras.forEach(m => { if (m.code && m.area) map[mitraBrand(m) + '|' + m.code.trim().toUpperCase()] = m.area; });
+    return inv => map[brandOf(inv) + '|' + (inv.custCode || '').trim().toUpperCase()] || '';
+}
 function getRetur(monthKey, brand) { let e = monthlyExtras[returKey(monthKey, brand)]; return (e && e.retur) ? e.retur : 0; }
 function brandInvoices(brand) {
     let b = (brand === undefined) ? currentBrand : brand;
@@ -993,14 +1209,14 @@ function brandFromInvNo(invNo) {
     let p = String(invNo || '').toUpperCase().split('/');
     return p.length > 1 ? (STORE_BRAND['OFF-' + p[1]] || null) : null;
 }
-// Target per brand (target lama otomatis dianggap target NVMEE)
-function tgt() {
-    let b = currentBrand || 'NVMEE';
+// Target per brand + target ALL BRAND (target lama otomatis dianggap target NVMEE)
+function tgtOf(b) {
     let root = targets;
     if (!root.brands) root.brands = { 'NVMEE': { yearly: root.yearly || {}, monthly: root.monthly || {} } };
     if (!root.brands[b]) root.brands[b] = { yearly: {}, monthly: {} };
     return root.brands[b];
 }
+function tgt() { return tgtOf(currentBrand || 'ALL'); }
 let monthlyExtras = JSON.parse(localStorage.getItem('nvmee_monthly_extras')) || {};
 
 function saveToCloud() {
@@ -1527,16 +1743,20 @@ migrateMitraBrands();
     loadActiveBrandData();
 })();
 let _mitraYearMap = {};
+let _mitraPoMap = {};
 function buildMitraYearMap() {
-    let map = {};
+    let map = {}, po = {};
     brandInvoices().forEach(inv => {
         if (!inv.custCode) return;
         let k = inv.custCode.toUpperCase(), y = String(getEffectiveDate(inv).getFullYear());
         if (!map[k]) map[k] = {};
         map[k][y] = (map[k][y] || 0) + (inv.total || 0);
+        po[k] = (po[k] || 0) + 1;
     });
+    _mitraPoMap = po;
     return map;
 }
+function mitraPoCount(m) { return _mitraPoMap[(m.code || '').toUpperCase()] || 0; }
 function mitraYearly(m) { return _mitraYearMap[(m.code || '').toUpperCase()] || {}; }
 function mitraVisible(m) { return !currentBrand || mitraBrand(m) === currentBrand; }
 function getMitraGrandTotal(m) {
@@ -1587,6 +1807,7 @@ function renderMitraTableHead() {
     let yearThs = years.map(y => `<th style="text-align:right;" onclick="sortMitra('y_${y}')">${y} <span>${arrow('y_' + y)}</span></th>`).join('');
     head.innerHTML = `
       <tr>
+        <th style="width: 34px; text-align: center;"><input type="checkbox" id="mitra-check-all" onclick="toggleMitraCheckAll(this.checked)"></th>
         <th style="width: 50px; text-align: center;">No</th>
         <th onclick="sortMitra('name')">Mitra <span>${arrow('name')}</span></th>
         <th onclick="sortMitra('code')">Kode <span>${arrow('code')}</span></th>
@@ -1594,7 +1815,9 @@ function renderMitraTableHead() {
         <th onclick="sortMitra('city')">Kota <span>${arrow('city')}</span></th>
         <th onclick="sortMitra('prov')">Provinsi <span>${arrow('prov')}</span></th>
         <th onclick="sortMitra('area')">Area <span>${arrow('area')}</span></th>
+        <th onclick="sortMitra('payment')">Payment <span>${arrow('payment')}</span></th>
         <th style="text-align:right;" onclick="sortMitra('total')">Total Order <span>${arrow('total')}</span></th>
+        <th style="text-align:right;" onclick="sortMitra('po')">Jumlah PO <span>${arrow('po')}</span></th>
         ${yearThs}
       </tr>`;
 }
@@ -1609,13 +1832,18 @@ function renderMitraList() {
     container.innerHTML = '';
 
     let visible = mitras.filter(mitraVisible);
-    let filtered = visible.filter(m =>
+    renderMitraFilterChips(visible);
+    let noAreaN = visible.filter(m => !m.area).length;
+    let noAreaBanner = document.getElementById('mitra-noarea-banner');
+    if (noAreaBanner) { noAreaBanner.style.display = noAreaN ? 'block' : 'none'; noAreaBanner.innerHTML = `⚠ ${noAreaN} mitra belum diisi Area. Selama kosong, PO mitra itu belum masuk hitungan Pulau Jawa / Luar Jawa. Pilih Area langsung di kolom Area.`; }
+    let filtered = visible.filter(mitraFilterMatch).filter(m =>
         m.name.toLowerCase().includes(q) ||
         (m.city || '').toLowerCase().includes(q) ||
         (m.prov || '').toLowerCase().includes(q) ||
         (m.code || '').toLowerCase().includes(q)
     );
-
+    _mitraFilteredIds = filtered.map(m => m.id);
+    updateMitraBulkBar();    
     filtered.sort((a, b) => {
         let valA, valB;
         if (mitraSortCol === 'name') { valA = a.name.toLowerCase(); valB = b.name.toLowerCase(); }
@@ -1623,7 +1851,9 @@ function renderMitraList() {
         else if (mitraSortCol === 'prov') { valA = (a.prov || '').toLowerCase(); valB = (b.prov || '').toLowerCase(); }
         else if (mitraSortCol === 'code') { valA = (a.code || '').toLowerCase(); valB = (b.code || '').toLowerCase(); }
         else if (mitraSortCol === 'area') { valA = (a.area || 'zz'); valB = (b.area || 'zz'); }
+        else if (mitraSortCol === 'payment') { valA = (a.payment || 'zz'); valB = (b.payment || 'zz'); }
         else if (mitraSortCol === 'total') { valA = getMitraGrandTotal(a); valB = getMitraGrandTotal(b); }
+        else if (mitraSortCol === 'po') { valA = mitraPoCount(a); valB = mitraPoCount(b); }
         else if (mitraSortCol === 'status') { valA = statusWeights[a.status] || 99; valB = statusWeights[b.status] || 99; }
         else if (mitraSortCol.startsWith('y_')) { let yr = mitraSortCol.slice(2); valA = mitraYearly(a)[yr] || 0; valB = mitraYearly(b)[yr] || 0; }
 
@@ -1643,7 +1873,7 @@ function renderMitraList() {
     document.getElementById('sm-vendor').textContent = counts.vendor;
 
     if (filtered.length === 0) {
-        container.innerHTML = `<tr><td colspan="${8 + years.length}" style="text-align:center; color:var(--text3); padding: 20px;">Mitra tidak ditemukan.</td></tr>`;
+        container.innerHTML = `<tr><td colspan="${11 + years.length}" style="text-align:center; color:var(--text3); padding: 20px;">Mitra tidak ditemukan.</td></tr>`;
         return;
     }
 
@@ -1658,15 +1888,18 @@ function renderMitraList() {
         }).join('');
 
         container.innerHTML += `
-            <tr class="${rowClass}" onclick="openMitraModal(${m.id})">
+            <tr class="${rowClass}" onclick="openMitraInfo(${m.id})">
+                <td style="text-align: center;" onclick="event.stopPropagation()"><input type="checkbox" ${selectedMitra.has(m.id) ? 'checked' : ''} onchange="toggleMitraCheck(${m.id}, this.checked)"></td>
                 <td style="text-align: center;">${index + 1}</td>
                 <td style="font-weight: 700; color: var(--text);">${m.name}</td>
-                <td style="font-family:'DM Mono',monospace; font-size:12px;">${m.code || '<span style="color:var(--text3)">-</span>'}</td>
+                <td style="font-family:'DM Mono',monospace; font-size:12px;">${m.code || '<span style="color:var(--red); font-size:11px;">⚠ isi kode</span>'}</td>
                 <td><span class="mitra-badge ${badgeClass}">${m.status}</span></td>
                 <td>${m.city}</td>
                 <td>${m.prov}</td>
-                <td>${m.area === 'jawa' ? 'Pulau Jawa' : m.area === 'luar_jawa' ? 'Luar Jawa' : '<span style="color:var(--red); font-size:11px;">⚠ isi area</span>'}</td>
+                <td onclick="event.stopPropagation()"><select onchange="setMitraArea(${m.id}, this.value)" style="padding:5px 6px; border:1px solid ${m.area ? 'var(--border)' : 'var(--red)'}; border-radius:6px; font-size:11px; background:#fff; color:${m.area ? 'var(--text)' : 'var(--red)'};"><option value="" ${!m.area ? 'selected' : ''}>⚠ isi area</option><option value="jawa" ${m.area === 'jawa' ? 'selected' : ''}>Pulau Jawa</option><option value="luar_jawa" ${m.area === 'luar_jawa' ? 'selected' : ''}>Luar Jawa</option></select></td>
+                <td>${paymentBadge(m)}</td>
                 <td style="text-align: right; font-family: 'DM Mono', monospace; font-weight: 700; color: var(--accent);">Rp ${grandTotal.toLocaleString('id-ID')}</td>
+                <td style="text-align: right; font-weight: 700;">${mitraPoCount(m)}x</td>
                 ${yearCells}
             </tr>
         `;
@@ -1687,7 +1920,7 @@ function handleExcelMitraImport(event) {
             const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
             const json = XLSX.utils.sheet_to_json(firstSheet);
 
-            let addedCount = 0; let skippedCount = 0;
+            let addedCount = 0; let skippedCount = 0; let noCodeCount = 0;
 
             json.forEach(row => {
                 let rawName = row['Nama Mitra'] || row['Nama Store'] || row['Nama'] || row['Mitra'] || row['Customer'];
@@ -1695,6 +1928,7 @@ function handleExcelMitraImport(event) {
                 let name = String(rawName).trim();
 
                 let xCode = String(row['Customer Code'] || row['Kode'] || '').trim().toUpperCase();
+                if (!xCode) { noCodeCount++; return; }
                 let exists = (xCode && mitras.find(m => mitraBrand(m) === (currentBrand || 'NVMEE') && (m.code || '').toUpperCase() === xCode)) || mitras.find(m => mitraBrand(m) === (currentBrand || 'NVMEE') && m.name.toLowerCase() === name.toLowerCase());
                 let xAreaRaw = String(row['Area'] || '').toLowerCase();
                 let xArea = xAreaRaw.includes('luar') ? 'luar_jawa' : (xAreaRaw.includes('jawa') ? 'jawa' : '');
@@ -1732,6 +1966,7 @@ function handleExcelMitraImport(event) {
                     prov: String(prov).trim(),
                     status: status,
                     yearlyOrders: yearly,
+                    nameSource: 'manual',
                     brand: currentBrand || 'NVMEE'
                 });
                 addedCount++;
@@ -1741,8 +1976,8 @@ function handleExcelMitraImport(event) {
             saveToCloud().then(() => {
                 hideLoader();
                 renderMitraList();
-                if (addedCount > 0) toast(`Berhasil import ${addedCount} Mitra! (${skippedCount} data ganda dilewati) ✅`);
-                else toast(`Tidak ada data baru ditambahkan. (${skippedCount} data sudah ada)`);
+                if (addedCount > 0) toast(`Berhasil import ${addedCount} Mitra! (${skippedCount} data ganda dilewati)${noCodeCount ? ' | ' + noCodeCount + ' baris dilewati karena Customer Code kosong' : ''} ✅`);
+                else toast(`Tidak ada data baru ditambahkan. (${skippedCount} data sudah ada${noCodeCount ? ', ' + noCodeCount + ' baris tanpa Customer Code dilewati' : ''})`);
             });
         } catch (error) {
             hideLoader(); toast("Gagal membaca file Excel.", true);
@@ -1799,13 +2034,160 @@ function updateTempYearly(el) { let newTemp = {}; document.querySelectorAll('#mi
 function deleteTempYear(y) { delete tempYearlyOrders[y]; renderMitraYearlyInputs(); }
 function calcMitraTotal() { let total = 0; Object.values(tempYearlyOrders).forEach(v => total += v); document.getElementById('mitra-grand-total').textContent = 'Rp ' + total.toLocaleString('id-ID'); }
 
+// ===== ISI AREA BANYAK MITRA SEKALIGUS =====
+let selectedMitra = new Set();
+let mitraOnlyNoArea = false;
+let _mitraFilteredIds = [];
+function toggleMitraCheck(id, on) { if (on) selectedMitra.add(id); else selectedMitra.delete(id); updateMitraBulkBar(); }
+function toggleMitraCheckAll(on) { _mitraFilteredIds.forEach(id => { if (on) selectedMitra.add(id); else selectedMitra.delete(id); }); renderMitraList(); }
+function clearMitraSelection() { selectedMitra.clear(); renderMitraList(); }
+function toggleMitraOnlyNoArea(on) { mitraOnlyNoArea = on; renderMitraList(); }
+function updateMitraBulkBar() {
+    let bar = document.getElementById('mitra-bulk-bar'); if (!bar) return;
+    let n = selectedMitra.size;
+    bar.style.display = n ? 'flex' : 'none';
+    document.getElementById('mitra-bulk-count').textContent = n + ' mitra dipilih';
+    let all = document.getElementById('mitra-check-all');
+    if (all) { let sel = _mitraFilteredIds.filter(id => selectedMitra.has(id)).length; all.checked = _mitraFilteredIds.length > 0 && sel === _mitraFilteredIds.length; all.indeterminate = sel > 0 && sel < _mitraFilteredIds.length; }
+}
+function bulkSetArea(val) {
+    let ids = Array.from(selectedMitra).filter(id => { let m = mitras.find(x => x.id == id); return m && mitraVisible(m); });
+    if (!ids.length) return;
+    let label = val === 'jawa' ? 'Pulau Jawa' : val === 'luar_jawa' ? 'Luar Pulau Jawa' : 'KOSONG (belum diisi)';
+    if (!confirm('Atur Area ' + ids.length + ' mitra ' + (currentBrand || '') + ' menjadi ' + label + '?\n\nSemua PO mitra-mitra itu ikut masuk ke area ini.')) return;
+    ids.forEach(id => { let m = mitras.find(x => x.id == id); if (m) m.area = val; });
+    syncInvoiceRegionFromMitra();
+    localStorage.setItem('nvmee_mitras', JSON.stringify(mitras));
+    selectedMitra.clear();
+    saveToCloud(); updateDashboard(); renderMitraList();
+    toast(ids.length + ' mitra diatur ke ' + label + '.');
+}
+
+// ===== PAYMENT / SISTEM KERJASAMA MITRA =====
+const PAYMENT_TYPES = {
+    cbd:        { label: 'CBD',        color: '#2E7D32', bg: '#E8F5E9', desc: 'CBD (Cash Before Delivery): mitra membayar lunas SEBELUM barang dikirim.' },
+    tempo:      { label: 'Tempo',      color: '#1565C0', bg: '#E3F2FD', desc: 'Tempo: barang dikirim dulu, pembayaran dilakukan dalam {n} hari setelah invoice.' },
+    konsinyasi: { label: 'Konsinyasi', color: '#6A1B9A', bg: '#F3E5F5', desc: 'Konsinyasi: barang dititipkan ke mitra, pembayaran sesuai barang yang terjual.' }
+};
+function paymentLabel(m) { let p = PAYMENT_TYPES[m.payment]; if (!p) return ''; return m.payment === 'tempo' ? 'Tempo ' + (m.tempoDays || '?') + ' hari' : p.label; }
+function paymentBadge(m) {
+    let p = PAYMENT_TYPES[m.payment];
+    if (!p) return '<span style="color:var(--text3); font-size:11px;">-</span>';
+    return `<span class="mitra-badge" style="background:${p.bg}; color:${p.color}; border:1px solid ${p.color};">${paymentLabel(m)}</span>`;
+}
+function paymentDesc(m) { let p = PAYMENT_TYPES[m.payment]; return p ? p.desc.replace('{n}', m.tempoDays || '?') : 'Belum diatur.'; }
+
+// tombol filter Data Mitra: Area dan Payment
+let mitraAreaFilter = 'all', mitraPayFilter = 'all';
+function setMitraAreaFilter(v) { mitraAreaFilter = v; renderMitraList(); }
+function setMitraPayFilter(v) { mitraPayFilter = v; renderMitraList(); }
+function mitraFilterMatch(m) {
+    if (mitraAreaFilter !== 'all' && (mitraAreaFilter === 'kosong' ? !!m.area : m.area !== mitraAreaFilter)) return false;
+    if (mitraPayFilter !== 'all' && (mitraPayFilter === 'kosong' ? !!m.payment : m.payment !== mitraPayFilter)) return false;
+    return true;
+}
+function renderMitraFilterChips(visible) {
+    let box = document.getElementById('mitra-filter-chips'); if (!box) return;
+    let chip = (fn, cur, val, label, n) => `<button class="${cur === val ? 'btn-primary' : 'btn-outline'}" style="font-size:11px; padding:5px 10px;" onclick="${fn}('${val}')">${label} (${n})</button>`;
+    let cnt = f => visible.filter(f).length;
+    let row = (title, chips) => `<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:6px;"><span style="font-size:11px; font-weight:700; color:var(--text2); min-width:68px;">${title}</span>${chips}</div>`;
+    box.innerHTML =
+        row('AREA:', chip('setMitraAreaFilter', mitraAreaFilter, 'all', 'Semua', visible.length) + chip('setMitraAreaFilter', mitraAreaFilter, 'jawa', 'Pulau Jawa', cnt(m => m.area === 'jawa')) + chip('setMitraAreaFilter', mitraAreaFilter, 'luar_jawa', 'Luar Pulau Jawa', cnt(m => m.area === 'luar_jawa')) + chip('setMitraAreaFilter', mitraAreaFilter, 'kosong', 'Belum diisi', cnt(m => !m.area))) +
+        row('PAYMENT:', chip('setMitraPayFilter', mitraPayFilter, 'all', 'Semua', visible.length) + chip('setMitraPayFilter', mitraPayFilter, 'cbd', 'CBD', cnt(m => m.payment === 'cbd')) + chip('setMitraPayFilter', mitraPayFilter, 'tempo', 'Tempo', cnt(m => m.payment === 'tempo')) + chip('setMitraPayFilter', mitraPayFilter, 'konsinyasi', 'Konsinyasi', cnt(m => m.payment === 'konsinyasi')) + chip('setMitraPayFilter', mitraPayFilter, 'kosong', 'Belum diisi', cnt(m => !m.payment)));
+}
+
+// info mitra (klik baris di Data Mitra) + edit ketentuan
+function openMitraInfo(id) {
+    let m = mitras.find(x => x.id == id); if (!m) return;
+    document.getElementById('mi-id').value = m.id;
+    document.getElementById('mi-title').textContent = m.name;
+    let areaTxt = m.area === 'jawa' ? 'Pulau Jawa' : m.area === 'luar_jawa' ? 'Luar Pulau Jawa' : 'Area belum diisi';
+    let pill = (t, c) => `<span class="mitra-badge" style="background:#fff; border:1px solid ${c || 'var(--border)'}; color:${c || 'var(--text2)'};">${t}</span>`;
+    document.getElementById('mi-badges').innerHTML = pill(m.code || 'tanpa kode') + pill(mitraBrand(m)) + pill(m.status) + pill(areaTxt, m.area ? '' : 'var(--red)') + ((m.city && m.city !== '-') ? pill(m.city) : '');
+    renderMitraInfoView(m);
+    document.getElementById('mi-view').style.display = 'block';
+    document.getElementById('mi-edit').style.display = 'none';
+    document.getElementById('mitra-info-modal').classList.add('active');
+}
+function renderMitraInfoView(m) {
+    document.getElementById('mi-payment').innerHTML = PAYMENT_TYPES[m.payment]
+        ? `<div style="margin-bottom:6px;">${paymentBadge(m)}</div><div style="font-size:12px; color:var(--text2);">${paymentDesc(m)}</div>`
+        : '<span style="color:var(--text3); font-size:12px;">Belum diatur. Klik "Edit Ketentuan" untuk mengisi.</span>';
+    document.getElementById('mi-terms').textContent = (m.terms && m.terms.trim()) ? m.terms : 'Belum ada ketentuan tambahan.';
+    let code = (m.code || '').toUpperCase(), tot = 0, po = 0, last = 0;
+    savedInvoices.forEach(i => { if (brandOf(i) === mitraBrand(m) && (i.custCode || '').toUpperCase() === code) { tot += (i.total || 0); po++; last = Math.max(last, dayNum(getEffectiveDate(i))); } });
+    document.getElementById('mi-order').innerHTML = po
+        ? 'Total order <b>Rp ' + Math.round(tot).toLocaleString('id-ID') + '</b> &middot; <b>' + po + ' PO</b> &middot; PO terakhir <b>' + fmtDay(last) + '</b> (' + (dayNum(new Date()) - last) + ' hari lalu)'
+        : '<span style="color:var(--text3);">Belum ada order.</span>';
+}
+function closeMitraInfo() { document.getElementById('mitra-info-modal').classList.remove('active'); }
+function miPayChanged() {
+    let v = document.getElementById('mi-pay-sel').value;
+    document.getElementById('mi-tempo-wrap').style.display = v === 'tempo' ? 'block' : 'none';
+    if (v === 'tempo' && !document.getElementById('mi-tempo').value) document.getElementById('mi-tempo').value = 30;
+}
+function editMitraTerms() {
+    let m = mitras.find(x => x.id == document.getElementById('mi-id').value); if (!m) return;
+    document.getElementById('mi-pay-sel').value = m.payment || '';
+    document.getElementById('mi-tempo').value = m.payment === 'tempo' ? (m.tempoDays || '') : '';
+    document.getElementById('mi-terms-input').value = m.terms || '';
+    miPayChanged();
+    document.getElementById('mi-view').style.display = 'none';
+    document.getElementById('mi-edit').style.display = 'block';
+}
+function cancelEditMitraTerms() {
+    document.getElementById('mi-view').style.display = 'block';
+    document.getElementById('mi-edit').style.display = 'none';
+}
+function saveMitraTerms() {
+    let m = mitras.find(x => x.id == document.getElementById('mi-id').value); if (!m) return;
+    let pay = document.getElementById('mi-pay-sel').value, days = 0;
+    if (pay === 'tempo') {
+        days = parseInt(document.getElementById('mi-tempo').value, 10);
+        if (!(days >= 1 && days <= 365)) return toast('Jumlah hari tempo harus 1 sampai 365.', true);
+    }
+    m.payment = pay; m.tempoDays = days; m.terms = document.getElementById('mi-terms-input').value.trim();
+    localStorage.setItem('nvmee_mitras', JSON.stringify(mitras));
+    saveToCloud(); renderMitraList(); renderMitraInfoView(m); cancelEditMitraTerms();
+    toast('Ketentuan ' + m.name + ' disimpan.');
+}
+function bulkSetPayment(val) {
+    let ids = Array.from(selectedMitra).filter(id => { let m = mitras.find(x => x.id == id); return m && mitraVisible(m); });
+    if (!ids.length) return;
+    let days = 0;
+    if (val === 'tempo') {
+        let inp = prompt('Tempo berapa hari? (contoh: 14, 30, 45)', '30');
+        if (inp === null) return;
+        days = parseInt(inp, 10);
+        if (!(days >= 1 && days <= 365)) { toast('Jumlah hari tempo harus 1 sampai 365.', true); return; }
+    }
+    let label = val === 'cbd' ? 'CBD' : val === 'tempo' ? 'Tempo ' + days + ' hari' : val === 'konsinyasi' ? 'Konsinyasi' : 'KOSONG (belum diisi)';
+    if (!confirm('Atur Payment ' + ids.length + ' mitra ' + (currentBrand || '') + ' menjadi ' + label + '?')) return;
+    ids.forEach(id => { let m = mitras.find(x => x.id == id); if (m) { m.payment = val; m.tempoDays = val === 'tempo' ? days : 0; } });
+    localStorage.setItem('nvmee_mitras', JSON.stringify(mitras));
+    selectedMitra.clear();
+    saveToCloud(); renderMitraList();
+    toast(ids.length + ' mitra diatur ke ' + label + '.');
+}
+
+function setMitraArea(id, val) {
+    let m = mitras.find(x => x.id == id);
+    if (!m) return;
+    m.area = val;
+    syncInvoiceRegionFromMitra();
+    localStorage.setItem('nvmee_mitras', JSON.stringify(mitras));
+    saveToCloud(); updateDashboard(); renderMitraList();
+    toast(val ? `Area ${m.name} diatur ke ${val === 'jawa' ? 'Pulau Jawa' : 'Luar Pulau Jawa'}. Semua PO kode ${m.code} ikut masuk ke area ini.` : `Area ${m.name} dikosongkan.`);
+}
+
 function saveMitra() {
     let id = document.getElementById('mitra-id').value; let name = document.getElementById('mitra-name').value.trim();
     if(!name) return toast('Nama Mitra wajib diisi!', true);
     let code = document.getElementById('mitra-code').value.trim().toUpperCase();
+    if (!code) return toast('Customer Code wajib diisi!', true);
     if (code && mitras.some(x => x.id != id && mitraBrand(x) === (currentBrand || 'NVMEE') && (x.code || '').toUpperCase() === code)) return toast('Customer Code ini sudah dipakai mitra lain!', true);
-    let newData = { id: id ? parseInt(id) : Date.now(), name: name, code: code, area: document.getElementById('mitra-area').value, city: document.getElementById('mitra-city').value.trim(), prov: document.getElementById('mitra-prov').value.trim(), status: document.getElementById('mitra-status').value, yearlyOrders: tempYearlyOrders, brand: currentBrand || 'NVMEE' };
-    if(id) { let idx = mitras.findIndex(x => x.id == id); if(idx !== -1) mitras[idx] = newData; } else mitras.push(newData);
+    let newData = { id: id ? parseInt(id) : Date.now(), name: name, code: code, area: document.getElementById('mitra-area').value, city: document.getElementById('mitra-city').value.trim(), prov: document.getElementById('mitra-prov').value.trim(), status: document.getElementById('mitra-status').value, yearlyOrders: tempYearlyOrders, brand: currentBrand || 'NVMEE', wa: ((id ? mitras.find(x => x.id == id) : null) || {}).wa || '', nameSource: (() => { let old = id ? mitras.find(x => x.id == id) : null; if (!old) return 'manual'; return old.name !== name ? 'manual' : old.nameSource; })() };
+    if(id) { let idx = mitras.findIndex(x => x.id == id); if(idx !== -1) mitras[idx] = Object.assign({}, mitras[idx], newData); } else mitras.push(newData);
     localStorage.setItem('nvmee_mitras', JSON.stringify(mitras));
     syncInvoiceRegionFromMitra();
     saveToCloud(); toast('Data mitra disimpan!'); closeMitraModal(); renderMitraList();
@@ -1829,6 +2211,8 @@ function switchView(id, el) {
   if (id === 'view-notes') renderNotesList();
   if (id === 'view-target') renderTargetList();
   if (id === 'view-mitra') renderMitraList();
+  if (id === 'view-radar') renderRadar();
+  if (id === 'view-visit') renderVisitPage();
 if (id === 'view-insentif') { fillInsentifPeriodSelector(); renderInsentifList(); }
 if (id === 'view-mitrapotensi') { fillMitraPotensiPeriodSelector(); renderMitraPotensiList(); }
   updateDashboard();
@@ -1958,7 +2342,8 @@ function exitBrand() {
     switchView('view-home', document.getElementById('nav-home'));
 }
 function applyBrandUI() {
-    document.querySelectorAll('[data-brand-only]').forEach(el => { el.style.display = currentBrand ? '' : 'none'; });
+document.querySelectorAll('[data-brand-only]').forEach(el => { el.style.display = currentBrand ? '' : 'none'; });
+    selectedMitra.clear(); mitraOnlyNoArea = false; let oc = document.getElementById('mitra-only-noarea'); if (oc) oc.checked = false;
     let banner = document.getElementById('brand-banner');
     if (banner) { banner.style.display = currentBrand ? 'block' : 'none'; document.getElementById('brand-banner-name').textContent = currentBrand || ''; }
     let navDash = document.getElementById('nav-brand-dashboard');
@@ -1973,6 +2358,10 @@ function applyBrandUI() {
     });
     let h1 = document.querySelector('#view-dashboard .page-header h1');
     if (h1) h1.textContent = currentBrand ? 'Dashboard ' + currentBrand : 'Dashboard Mitra';
+    let navT = document.getElementById('nav-target');
+    if (navT) navT.textContent = currentBrand ? '🎯 Target' : '🎯 Target All Brand';
+    let tH = document.querySelector('#view-target .page-header h1');
+    if (tH) tH.textContent = currentBrand ? 'Pengaturan Target ' + currentBrand : 'Pengaturan Target All Brand';
     renderBrandLegend();
 }
 // ===== HAPUS DATA PER BRAND =====
@@ -1997,6 +2386,494 @@ function deleteBrandData() {
         toast('Data ' + b + ' dihapus: ' + invCount + ' invoice' + (hapusMitra ? ' + ' + mitraCount + ' mitra' : '') + '. Silakan import data baru.');
     });
 }
+// ===== RADAR PO & JADWAL FOLLOW UP =====
+const RADAR_MIN = 7, RADAR_MAX = 180, RADAR_DEFAULT = 45;
+const RADAR_STATUS = {
+    telat:  { label: 'Telat PO',        color: '#E67E22', bg: '#FFF3E0' },
+    lama:   { label: 'Lama tidak PO',   color: '#C0392B', bg: '#FDECEA' },
+    hampir: { label: 'Hampir waktunya', color: '#B7950B', bg: '#FEF9E7' },
+    aman:   { label: 'Aman',            color: '#2E7D32', bg: '#E8F5E9' }
+};
+let radarFilter = 'butuh';
+let radarArea = localStorage.getItem('nvmee_radar_area') || 'all';   // all | jawa | luar_jawa | kosong (diingat per perangkat)
+function radarClamp(n) { return Math.max(RADAR_MIN, Math.min(RADAR_MAX, n)); }
+function dayNum(d) { let x = new Date(d); return Math.floor(Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 86400000); }
+function isoFromDay(n) { let d = new Date(n * 86400000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); }
+function fmtDay(n) { let d = new Date(n * 86400000); return d.getUTCDate() + ' ' + monthNamesAll[d.getUTCMonth()].slice(0, 3) + ' ' + d.getUTCFullYear(); }
+function medianOf(arr) { let a = arr.slice().sort((x, y) => x - y), m = Math.floor(a.length / 2); return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+function followUpsOf(b) { return (b === activeBrandName()) ? followUps : ((brandStores.followup || {})[b] || {}); }
+
+function computeRadar(brand, today) {
+    let todayN = dayNum(today || new Date());
+    let fus = followUpsOf(brand);
+    let by = {};
+    savedInvoices.forEach(inv => {
+        if (brandOf(inv) !== brand || !inv.custCode) return;
+        let k = inv.custCode.trim().toUpperCase();
+        let o = by[k] || (by[k] = { code: k, days: new Set(), po: 0, total: 0 });
+        o.days.add(dayNum(getEffectiveDate(inv))); o.po++; o.total += (inv.total || 0);
+    });
+    let list = Object.values(by);
+    list.forEach(o => {
+        o.dayArr = Array.from(o.days).sort((a, b) => a - b);
+        o.gaps = [];
+        for (let i = 1; i < o.dayArr.length; i++) o.gaps.push(o.dayArr[i] - o.dayArr[i - 1]);
+    });
+    let gapMedians = list.filter(o => o.gaps.length).map(o => medianOf(o.gaps));
+    let brandInterval = gapMedians.length ? radarClamp(Math.round(medianOf(gapMedians))) : RADAR_DEFAULT;
+    let mitraByCode = {};
+    mitras.forEach(m => { if (m.code && mitraBrand(m) === brand) mitraByCode[m.code.trim().toUpperCase()] = m; });
+    let rank = { telat: 0, lama: 1, hampir: 2, aman: 3 };
+    return list.map(o => {
+        let hasPattern = o.gaps.length > 0;
+        let interval = hasPattern ? radarClamp(Math.round(medianOf(o.gaps))) : brandInterval;
+        let last = o.dayArr[o.dayArr.length - 1];
+        let daysSince = todayN - last;
+        let ratio = daysSince / interval;
+        let status = ratio < 0.8 ? 'aman' : ratio < 1 ? 'hampir' : ratio < 2 ? 'telat' : 'lama';
+        let fu = fus[o.code] || null;
+        let nextDay = (fu && fu.nextDate) ? dayNum(fu.nextDate + 'T12:00:00') : null;
+        let snoozed = nextDay !== null && nextDay > todayN && nextDay > last;
+        let m = mitraByCode[o.code];
+        return {
+            code: o.code, name: m ? m.name : o.code, area: m ? m.area : '', wa: m ? (m.wa || '') : '',
+            status: status, ratio: ratio, interval: interval, intervalSource: hasPattern ? 'pola' : 'brand',
+            last: last, daysSince: daysSince, followDay: last + Math.round(0.8 * interval),
+            po: o.po, orderDays: o.dayArr.length, total: o.total,
+            fu: fu, nextDay: nextDay, snoozed: snoozed,
+            needs: (status === 'telat' || status === 'lama') && !snoozed,
+            soon: status === 'hampir' && !snoozed
+        };
+    }).sort((a, b) => (rank[a.status] - rank[b.status]) || ((a.snoozed ? 1 : 0) - (b.snoozed ? 1 : 0)) || (b.total - a.total));
+}
+function radarSummary(list) {
+    let s = { total: list.length, needs: 0, soon: 0, telat: 0, lama: 0, hampir: 0, aman: 0, snoozed: 0 };
+    list.forEach(r => { s[r.status]++; if (r.needs) s.needs++; if (r.soon) s.soon++; if (r.snoozed) s.snoozed++; });
+    return s;
+}
+function radarNeedCount(b) { return radarSummary(computeRadar(b, new Date())).needs; }
+
+function setRadarFilter(f) { radarFilter = f; renderRadar(); }
+function setRadarArea(a) { radarArea = a; localStorage.setItem('nvmee_radar_area', a); renderRadar(); }
+function radarAreaMatch(r) { return radarArea === 'all' || (radarArea === 'kosong' ? !r.area : r.area === radarArea); }
+function renderRadar() {
+    if (!currentBrand) return;
+    let h1 = document.querySelector('#view-radar h1'); if (h1) h1.textContent = 'Radar PO ' + currentBrand;
+    let today = new Date(), todayN = dayNum(today);
+        let everyone = computeRadar(currentBrand, today);
+    let all = everyone.filter(radarAreaMatch), sum = radarSummary(all);
+    let areaOpts = [['all', 'Semua Area', everyone.length], ['jawa', 'Pulau Jawa', everyone.filter(r => r.area === 'jawa').length], ['luar_jawa', 'Luar Pulau Jawa', everyone.filter(r => r.area === 'luar_jawa').length], ['kosong', 'Belum diisi Area', everyone.filter(r => !r.area).length]];
+    document.getElementById('radar-area-filters').innerHTML = '<span style="font-size:11px; font-weight:700; color:var(--text2); margin-right:4px;">AREA:</span>' + areaOpts.map(a => `<button class="${radarArea === a[0] ? 'btn-primary' : 'btn-outline'}" style="font-size:11px; padding:6px 10px;" onclick="setRadarArea('${a[0]}')">${a[1]} (${a[2]})</button>`).join('');
+    let card = (label, val, color, bg) => `<div class="summary-card" style="background:${bg}; border-color:${color};"><div class="summary-label" style="color:${color};">${label}</div><div class="summary-value" style="font-size:16px;">${val}</div></div>`;
+    document.getElementById('radar-summary').innerHTML =
+        card('Perlu Follow Up', sum.needs, '#C0392B', '#FDECEA') + card('Telat PO', sum.telat, '#E67E22', '#FFF3E0') + card('Lama Tidak PO', sum.lama, '#C0392B', '#FDECEA') +
+        card('Hampir Waktunya', sum.hampir, '#B7950B', '#FEF9E7') + card('Dijadwalkan', sum.snoozed, '#1565C0', '#E3F2FD') + card('Aman', sum.aman, '#2E7D32', '#E8F5E9') + card('Total Mitra Aktif', sum.total, '#888888', '#FFFFFF');
+    let filters = [['butuh', 'Perlu Follow Up', sum.needs], ['hampir', 'Hampir Waktunya', sum.soon], ['jadwal', 'Dijadwalkan', sum.snoozed], ['aman', 'Aman', sum.aman], ['semua', 'Semua', sum.total]];
+    document.getElementById('radar-filters').innerHTML = filters.map(f => `<button class="${radarFilter === f[0] ? 'btn-primary' : 'btn-outline'}" style="font-size:11px; padding:6px 10px;" onclick="setRadarFilter('${f[0]}')">${f[1]} (${f[2]})</button>`).join('');
+    let q = (document.getElementById('radar-search').value || '').toLowerCase();
+    let list = all.filter(r => {
+        if (radarFilter === 'butuh' && !r.needs) return false;
+        if (radarFilter === 'hampir' && !r.soon) return false;
+        if (radarFilter === 'jadwal' && !r.snoozed) return false;
+        if (radarFilter === 'aman' && r.status !== 'aman') return false;
+        return !q || r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q);
+    });
+    let rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+    let tb = document.getElementById('radar-list');
+    if (!list.length) { tb.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:30px; color:var(--text3);">Tidak ada mitra pada filter ini.</td></tr>'; return; }
+    tb.innerHTML = list.map((r, i) => {
+        let st = RADAR_STATUS[r.status];
+        let last = (r.fu && r.fu.log && r.fu.log[0]) ? r.fu.log[0] : null;
+        let saran = r.snoozed ? 'Jadwal ' + fmtDay(r.nextDay)
+            : r.needs ? '<strong style="color:#C0392B;">SEKARANG</strong>'
+            : r.soon ? '<strong style="color:#B7950B;">Mulai sekarang</strong>'
+            : 'Mulai ' + fmtDay(r.followDay);
+        return `<tr>
+            <td style="text-align:center;">${i + 1}</td>
+            <td style="cursor:pointer;" onclick="openRadarDetail('${r.code}')" title="Klik untuk detail, nomor WhatsApp, dan riwayat order"><div style="font-weight:700; color:var(--text); text-decoration:underline dotted;">${r.name} ${r.wa ? '<span title="Nomor WhatsApp tersimpan">💬</span>' : ''}</div><div style="font-family:'DM Mono',monospace; font-size:11px; color:var(--text3);">${r.code}</div></td>
+            <td>${fmtDay(r.last)}<div style="font-size:10px; color:var(--text3);">${r.daysSince} hari lalu</div></td>
+            <td>tiap ±${r.interval} hari${r.intervalSource === 'brand' ? '<div style="font-size:10px; color:var(--text3);">pola umum brand (baru 1 hari order)</div>' : ''}</td>
+            <td style="text-align:right;">${r.po}x<div style="font-size:10px; color:var(--text3);">${rp(r.total)}</div></td>
+            <td><span class="mitra-badge" style="background:${st.bg}; color:${st.color}; border:1px solid ${st.color};">${st.label}</span></td>
+            <td>${saran}</td>
+            <td style="font-size:11px;">${last ? last.date + '<div style="color:var(--text3);">' + String(last.note).slice(0, 40) + '</div>' : '<span style="color:var(--text3);">-</span>'}</td>
+            <td style="white-space:nowrap;"><button class="btn-primary" style="padding:5px 10px; background-color:#25D366; border:none;" onclick="sendFollowUpWA('${r.code}')">💬 Follow Up</button> <button class="btn-outline" style="padding:5px 10px;" onclick="openFollowUpModal('${r.code}')">📝 Catat</button> <button class="btn-outline" style="padding:5px 10px;" onclick="openVisitModal('${r.code}')">📍 Visit</button></td>
+        </tr>`;
+    }).join('');
+}
+
+function renderRadarCard() {
+    let el = document.getElementById('d-radar'); if (!el) return;
+    if (!currentBrand) { el.innerHTML = ''; return; }
+    let s = radarSummary(computeRadar(currentBrand, new Date()));
+    let item = (label, val, color) => `<div><div style="font-size:10px; color:var(--text2);">${label}</div><div style="font-family:'DM Mono',monospace; font-size:22px; font-weight:800; color:${color};">${val}</div></div>`;
+    el.innerHTML = `<div style="display:flex; gap:24px; flex-wrap:wrap; align-items:center;">
+        ${item('Perlu follow up', s.needs, s.needs ? '#C0392B' : '#2E7D32')}${item('Hampir waktunya', s.soon, '#B7950B')}${item('Dijadwalkan', s.snoozed, '#1565C0')}${item('Aman', s.aman, '#2E7D32')}
+        <button class="btn-primary" onclick="switchView('view-radar', document.getElementById('nav-radar'))">📡 Buka Radar PO</button></div>`;
+}
+// ===== WHATSAPP: NOMOR, TEMPLATE FOLLOW UP, RIWAYAT ORDER PER BULAN =====
+const DEFAULT_WA_TEMPLATE = "Halo kak {nama} 👋\n\nKami dari {brand}. Order terakhir kakak tanggal {po_terakhir} ({hari} hari lalu), dan biasanya kakak order tiap ±{pola} hari.\n\nApakah ada stok yang perlu di-restock? Kalau ada kebutuhan atau kendala, kabari kami ya kak 🙏\n\nTerima kasih, {pengirim} - {brand}";
+function normWa(s) {
+    let d = String(s || '').replace(/\D/g, '');
+    if (!d) return '';
+    if (d.startsWith('0')) d = '62' + d.slice(1);
+    else if (d.startsWith('8')) d = '62' + d;
+    return d;
+}
+function validWa(n) { return /^\d{10,15}$/.test(n); }
+function waDisplay(n) { return n && n.startsWith('62') ? '0' + n.slice(2) : (n || ''); }
+function buildWaMessage(r) {
+    let t = (waTemplate && waTemplate.trim()) ? waTemplate : DEFAULT_WA_TEMPLATE;
+    let map = { nama: r.name, kode: r.code, brand: currentBrand || '', po_terakhir: fmtDay(r.last), hari: r.daysSince, pola: r.interval, total_po: r.po, pengirim: currentUser ? currentUser.username : '' };
+    return t.replace(/\{(\w+)\}/g, (all, k) => (k in map ? map[k] : all));
+}
+function waUrl(num, text) {
+    let mode = localStorage.getItem('nvmee_wa_mode') || 'auto';
+    let t = encodeURIComponent(text || '');
+    if (mode === 'app') return 'whatsapp://send?phone=' + num + '&text=' + t;
+    if (mode === 'web') return 'https://web.whatsapp.com/send?phone=' + num + '&text=' + t;
+    return 'https://wa.me/' + num + '?text=' + t;
+}
+function openExternal(url) { if (url.indexOf('whatsapp:') === 0) window.open(url, '_self'); else window.open(url, '_blank'); }
+function setWaMode(v) { localStorage.setItem('nvmee_wa_mode', v); }
+function mitraOfCode(code) { return mitras.find(m => m.code && m.code.trim().toUpperCase() === code && mitraBrand(m) === currentBrand) || null; }
+function radarItem(code) { return computeRadar(currentBrand, new Date()).find(x => x.code === code) || null; }
+
+// riwayat order per bulan (dari bulan order pertama sampai bulan ini, bulan tanpa order tetap tampil)
+function monthlyOrders(code) {
+    let by = {};
+    savedInvoices.forEach(inv => {
+        if (brandOf(inv) !== currentBrand || (inv.custCode || '').trim().toUpperCase() !== code) return;
+        let k = getMonthKey(getEffectiveDate(inv));
+        let o = by[k] || (by[k] = { key: k, po: 0, total: 0 });
+        o.po++; o.total += (inv.total || 0);
+    });
+    let keys = Object.keys(by).sort();
+    if (!keys.length) return [];
+    let out = [], p = keys[0].split('-').map(Number), y = p[0], m = p[1], now = new Date(), ey = now.getFullYear(), em = now.getMonth() + 1;
+    while (y < ey || (y === ey && m <= em)) {
+        let k = y + '-' + String(m).padStart(2, '0');
+        out.push(by[k] || { key: k, po: 0, total: 0 });
+        m++; if (m > 12) { m = 1; y++; }
+    }
+    keys.forEach(k => { if (!out.find(o => o.key === k)) out.push(by[k]); });
+    return out.sort((a, b) => b.key.localeCompare(a.key));
+}
+// saran nomor: nomor di brand lain untuk kode yang sama, lalu nomor dari kolom Telp di data penjualan
+function phoneSuggestions(code) {
+    let out = [], seen = new Set();
+    let add = (n, src) => { n = normWa(n); if (validWa(n) && !seen.has(n)) { seen.add(n); out.push({ num: n, src: src }); } };
+    mitras.forEach(m => { if (m.code && m.code.trim().toUpperCase() === code && mitraBrand(m) !== currentBrand && m.wa) add(m.wa, 'tersimpan di brand lain'); });
+    savedInvoices.filter(i => (i.custCode || '').trim().toUpperCase() === code && i.phone)
+        .sort((a, b) => getEffectiveDate(b) - getEffectiveDate(a)).forEach(i => add(i.phone, 'dari data penjualan'));
+    return out.slice(0, 4);
+}
+function openRadarDetail(code) {
+    let r = radarItem(code); if (!r) return;
+    let m = mitraOfCode(code);
+    document.getElementById('rd-code').value = code;
+    document.getElementById('rd-title').textContent = r.name + ' (' + code + ')';
+    let rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+    document.getElementById('rd-summary').innerHTML = 'PO terakhir <b>' + fmtDay(r.last) + '</b> (' + r.daysSince + ' hari lalu) &middot; pola order tiap ±' + r.interval + ' hari &middot; total <b>' + r.po + ' PO</b> senilai <b>' + rp(r.total) + '</b>' + (m && m.payment ? ' &middot; payment <b>' + paymentLabel(m) + '</b>' : '');
+    document.getElementById('rd-wa').value = waDisplay(m ? m.wa : '');
+    let sg = phoneSuggestions(code).filter(x => !m || x.num !== m.wa);
+    document.getElementById('rd-wa-suggest').innerHTML = sg.length ? 'Saran nomor: ' + sg.map(x => `<button class="btn-outline" style="font-size:11px; padding:3px 8px; margin:2px;" onclick="useWaSuggestion('${x.num}')">${waDisplay(x.num)} <span style="color:var(--text3);">(${x.src})</span></button>`).join('') : '';
+    document.getElementById('rd-wa-mode').value = localStorage.getItem('nvmee_wa_mode') || 'auto';
+    document.getElementById('rd-preview').textContent = buildWaMessage(r);
+    let rows = monthlyOrders(code), maxT = Math.max(1, ...rows.map(x => x.total));
+    document.getElementById('rd-history').innerHTML = rows.map(x => {
+        let p = x.key.split('-'), label = monthNamesAll[parseInt(p[1]) - 1].slice(0, 3) + ' ' + p[0];
+        return x.po
+            ? `<tr><td>${label}</td><td style="text-align:right; font-weight:700;">${x.po}x</td><td style="text-align:right; font-family:'DM Mono',monospace;">${rp(x.total)}</td><td><div style="height:6px; border-radius:3px; background:var(--accent); width:${Math.max(3, Math.round(x.total / maxT * 100))}%;"></div></td></tr>`
+            : `<tr style="color:var(--text3);"><td>${label}</td><td style="text-align:right;">-</td><td style="text-align:right;">tidak order</td><td></td></tr>`;
+    }).join('') + `<tr style="font-weight:800; border-top:2px solid var(--border);"><td>Total</td><td style="text-align:right;">${rows.reduce((a, x) => a + x.po, 0)}x</td><td style="text-align:right; font-family:'DM Mono',monospace;">${rp(rows.reduce((a, x) => a + x.total, 0))}</td><td></td></tr>`;
+    document.getElementById('rd-modal').classList.add('active');
+}
+function closeRadarDetail() { document.getElementById('rd-modal').classList.remove('active'); }
+function useWaSuggestion(num) { document.getElementById('rd-wa').value = waDisplay(num); }
+function saveRadarWa() {
+    let code = document.getElementById('rd-code').value;
+    let m = mitraOfCode(code);
+    if (!m) { toast('Data mitra tidak ditemukan.', true); return false; }
+    let raw = document.getElementById('rd-wa').value.trim();
+    if (!raw) { m.wa = ''; }
+    else {
+        let n = normWa(raw);
+        if (!validWa(n)) { toast('Nomor WhatsApp tidak valid. Contoh: 0812-3456-7890', true); return false; }
+        m.wa = n;
+    }
+    localStorage.setItem('nvmee_mitras', JSON.stringify(mitras));
+    saveToCloud(); renderRadar();
+    document.getElementById('rd-wa').value = waDisplay(m.wa);
+    toast(m.wa ? 'Nomor WhatsApp ' + m.name + ' disimpan.' : 'Nomor WhatsApp dihapus.');
+    return true;
+}
+function sendFromDetail() {
+    let code = document.getElementById('rd-code').value;
+    if (!document.getElementById('rd-wa').value.trim()) { toast('Isi nomor WhatsApp dulu.', true); return; }
+    if (!saveRadarWa()) return;
+    closeRadarDetail();
+    sendFollowUpWA(code);
+}
+// tombol "Follow Up" di Radar PO: langsung buka WhatsApp (aplikasi / web) dengan template terisi, tinggal tekan Enter
+function sendFollowUpWA(code) {
+    let r = radarItem(code); if (!r) return;
+    let m = mitraOfCode(code);
+    let num = m ? normWa(m.wa || '') : '';
+    if (!validWa(num)) { openRadarDetail(code); toast('Isi nomor WhatsApp mitra dulu, lalu klik Chat WhatsApp.', true); return; }
+    openExternal(waUrl(num, buildWaMessage(r)));
+    toast('WhatsApp dibuka dengan template follow up. Setelah terkirim, klik 📝 Catat untuk mencatat follow up.');
+}
+
+function openWaTemplateModal() {
+    document.getElementById('wa-tpl-text').value = (waTemplate && waTemplate.trim()) ? waTemplate : DEFAULT_WA_TEMPLATE;
+    renderWaTplPreview();
+    document.getElementById('wa-tpl-modal').classList.add('active');
+}
+function closeWaTemplateModal() { document.getElementById('wa-tpl-modal').classList.remove('active'); }
+function renderWaTplPreview() {
+    let list = computeRadar(currentBrand, new Date());
+    let sample = list[0] || { name: 'PT Contoh Mitra', code: 'CUST-0000', last: dayNum(new Date()) - 40, daysSince: 40, interval: 30, po: 5 };
+    let old = waTemplate; waTemplate = document.getElementById('wa-tpl-text').value;
+    document.getElementById('wa-tpl-preview').textContent = buildWaMessage(sample);
+    waTemplate = old;
+}
+function saveWaTemplate() {
+    let t = document.getElementById('wa-tpl-text').value;
+    waTemplate = (t.trim() === DEFAULT_WA_TEMPLATE.trim()) ? '' : t;
+    saveActiveBrandData(); saveToCloud();
+    closeWaTemplateModal();
+    toast('Template follow up ' + currentBrand + ' disimpan.');
+}
+function resetWaTemplate() {
+    document.getElementById('wa-tpl-text').value = DEFAULT_WA_TEMPLATE;
+    renderWaTplPreview();
+}
+// ===== VISIT KE TOKO: CATATAN & JADWAL (Tahap 3) =====
+let visitFilter = 'akan';   // akan | terlambat | belum | riwayat
+function visitsOf(b) { return (b === activeBrandName()) ? visitLogs : ((brandStores.visit || {})[b] || {}); }
+function isoToDay(iso) { return dayNum(iso + 'T12:00:00'); }
+function computeVisits(brand, today) {
+    let todayN = dayNum(today || new Date());
+    let vs = visitsOf(brand);
+    return mitras.filter(m => m.code && mitraBrand(m) === brand).map(m => {
+        let code = m.code.trim().toUpperCase();
+        let v = vs[code] || { log: [], nextDate: '' };
+        let last = (v.log && v.log[0]) ? v.log[0] : null;
+        let lastN = last ? isoToDay(last.date) : null;
+        let nextN = v.nextDate ? isoToDay(v.nextDate) : null;
+        return {
+            id: m.id, code: code, name: m.name, area: m.area || '', v: v,
+            last: last, lastN: lastN, nextN: nextN, nextDate: v.nextDate || '', plan: v.plan || '',
+            overdue: nextN !== null && nextN < todayN && !(lastN !== null && lastN >= nextN),
+            upcoming: nextN !== null && nextN >= todayN,
+            daysTo: nextN !== null ? nextN - todayN : null,
+            never: !last && nextN === null,
+            visits: (v.log || []).length
+        };
+    });
+}
+function visitAreaOk(x) { return radarArea === 'all' || (radarArea === 'kosong' ? !x.area : x.area === radarArea); }
+function visitSummary(list, today) {
+    let monthKey = isoFromDay(dayNum(today || new Date())).slice(0, 7);
+    let s = { total: list.length, overdue: 0, week: 0, planned: 0, never: 0, monthLogs: 0, logs: 0 };
+    list.forEach(x => {
+        if (x.overdue) s.overdue++;
+        if (x.upcoming) { s.planned++; if (x.daysTo <= 7) s.week++; }
+        if (x.never) s.never++;
+        (x.v.log || []).forEach(l => { s.logs++; if (String(l.date).slice(0, 7) === monthKey) s.monthLogs++; });
+    });
+    return s;
+}
+function visitOverdueCount(b) { return computeVisits(b, new Date()).filter(x => x.overdue).length; }
+function setVisitFilter(f) { visitFilter = f; renderVisitPage(); }
+function setVisitArea(a) { radarArea = a; localStorage.setItem('nvmee_radar_area', a); renderVisitPage(); renderRadar(); }
+
+function renderVisitPage() {
+    if (!currentBrand) return;
+    let h1 = document.querySelector('#view-visit h1'); if (h1) h1.textContent = 'Visit ' + currentBrand;
+    let today = new Date(), todayN = dayNum(today);
+    let everyone = computeVisits(currentBrand, today);
+    let all = everyone.filter(visitAreaOk), sum = visitSummary(all, today);
+    let areaOpts = [['all', 'Semua Area', everyone.length], ['jawa', 'Pulau Jawa', everyone.filter(x => x.area === 'jawa').length], ['luar_jawa', 'Luar Pulau Jawa', everyone.filter(x => x.area === 'luar_jawa').length], ['kosong', 'Belum diisi Area', everyone.filter(x => !x.area).length]];
+    document.getElementById('visit-area-filters').innerHTML = '<span style="font-size:11px; font-weight:700; color:var(--text2); margin-right:4px;">AREA:</span>' + areaOpts.map(a => `<button class="${radarArea === a[0] ? 'btn-primary' : 'btn-outline'}" style="font-size:11px; padding:6px 10px;" onclick="setVisitArea('${a[0]}')">${a[1]} (${a[2]})</button>`).join('');
+    let card = (label, val, color, bg) => `<div class="summary-card" style="background:${bg}; border-color:${color};"><div class="summary-label" style="color:${color};">${label}</div><div class="summary-value" style="font-size:16px;">${val}</div></div>`;
+    document.getElementById('visit-summary').innerHTML =
+        card('Visit Terlambat', sum.overdue, '#C0392B', '#FDECEA') + card('7 Hari ke Depan', sum.week, '#E67E22', '#FFF3E0') + card('Terjadwal', sum.planned, '#1565C0', '#E3F2FD') +
+        card('Visit Bulan Ini', sum.monthLogs, '#2E7D32', '#E8F5E9') + card('Belum Pernah Visit', sum.never, '#B7950B', '#FEF9E7') + card('Total Mitra', sum.total, '#888888', '#FFFFFF');
+    let filters = [['akan', 'Akan Datang', sum.planned], ['terlambat', 'Terlambat', sum.overdue], ['belum', 'Belum Pernah Visit', sum.never], ['riwayat', 'Riwayat Visit', sum.logs]];
+    document.getElementById('visit-filters').innerHTML = filters.map(f => `<button class="${visitFilter === f[0] ? 'btn-primary' : 'btn-outline'}" style="font-size:11px; padding:6px 10px;" onclick="setVisitFilter('${f[0]}')">${f[1]} (${f[2]})</button>`).join('');
+    let q = (document.getElementById('visit-search').value || '').toLowerCase();
+    let match = x => !q || x.name.toLowerCase().includes(q) || x.code.toLowerCase().includes(q);
+    let head = document.getElementById('visit-head'), body = document.getElementById('visit-list');
+    let rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+    let areaTxt = a => a === 'jawa' ? 'Pulau Jawa' : a === 'luar_jawa' ? 'Luar Jawa' : '<span style="color:var(--red); font-size:11px;">belum diisi</span>';
+    let nameCell = x => `<td><div style="font-weight:700; color:var(--text);">${x.name}</div><div style="font-family:'DM Mono',monospace; font-size:11px; color:var(--text3);">${x.code}</div></td>`;
+    let btn = x => `<td style="white-space:nowrap;"><button class="btn-primary" style="padding:5px 10px;" onclick="openVisitModal('${x.code}')">📍 Visit</button></td>`;
+    let lastCell = x => x.last ? fmtDay(x.lastN) + '<div style="font-size:10px; color:var(--text3);">' + String(x.last.result).slice(0, 40) + '</div>' : '<span style="color:var(--text3);">belum pernah</span>';
+    let empty = (n, msg) => '<tr><td colspan="' + n + '" style="text-align:center; padding:30px; color:var(--text3);">' + msg + '</td></tr>';
+    let rowsHtml = '';
+    if (visitFilter === 'riwayat') {
+        head.innerHTML = '<tr><th style="width:44px; text-align:center;">No</th><th>Tanggal</th><th>Mitra</th><th>Area</th><th>Hasil Kunjungan</th><th>Tindak Lanjut</th><th>Oleh</th></tr>';
+        let entries = [];
+        all.filter(match).forEach(x => (x.v.log || []).forEach(l => entries.push({ x: x, l: l })));
+        entries.sort((a, b) => String(b.l.date).localeCompare(String(a.l.date)));
+        rowsHtml = entries.length ? entries.map((e, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${fmtDay(isoToDay(e.l.date))}</td>${nameCell(e.x)}<td>${areaTxt(e.x.area)}</td><td style="font-size:12px; white-space:pre-wrap;">${e.l.result}</td><td style="font-size:12px; white-space:pre-wrap;">${e.l.follow || '-'}</td><td style="font-size:11px; color:var(--text3);">${e.l.by || ''}</td></tr>`).join('') : empty(7, 'Belum ada catatan visit.');
+    } else if (visitFilter === 'belum') {
+        head.innerHTML = '<tr><th style="width:44px; text-align:center;">No</th><th>Mitra</th><th>Area</th><th style="text-align:right;">Total Order</th><th>Status PO</th><th>Aksi</th></tr>';
+        let radar = {}; computeRadar(currentBrand, today).forEach(r => radar[r.code] = r);
+        let list = all.filter(x => x.never).filter(match).sort((a, b) => ((radar[b.code] || {}).total || 0) - ((radar[a.code] || {}).total || 0));
+        rowsHtml = list.length ? list.map((x, i) => { let r = radar[x.code]; let st = r ? RADAR_STATUS[r.status] : null;
+            return `<tr><td style="text-align:center;">${i + 1}</td>${nameCell(x)}<td>${areaTxt(x.area)}</td><td style="text-align:right; font-family:'DM Mono',monospace;">${r ? rp(r.total) : '-'}</td><td>${st ? `<span class="mitra-badge" style="background:${st.bg}; color:${st.color}; border:1px solid ${st.color};">${st.label}</span>` : '-'}</td>${btn(x)}</tr>`; }).join('') : empty(6, 'Semua mitra sudah pernah dikunjungi atau dijadwalkan.');
+    } else {
+        head.innerHTML = '<tr><th style="width:44px; text-align:center;">No</th><th>Mitra</th><th>Area</th><th>Jadwal Visit</th><th>Tujuan</th><th>Visit Terakhir</th><th>Aksi</th></tr>';
+        let list = (visitFilter === 'terlambat' ? all.filter(x => x.overdue) : all.filter(x => x.upcoming)).filter(match).sort((a, b) => a.nextN - b.nextN);
+        rowsHtml = list.length ? list.map((x, i) => {
+            let when = x.overdue ? `<strong style="color:#C0392B;">${fmtDay(x.nextN)}</strong><div style="font-size:10px; color:#C0392B;">terlambat ${todayN - x.nextN} hari</div>`
+                : `<strong>${fmtDay(x.nextN)}</strong><div style="font-size:10px; color:var(--text3);">${x.daysTo === 0 ? 'hari ini' : x.daysTo + ' hari lagi'}</div>`;
+            return `<tr><td style="text-align:center;">${i + 1}</td>${nameCell(x)}<td>${areaTxt(x.area)}</td><td>${when}</td><td style="font-size:12px;">${x.plan || '<span style="color:var(--text3);">-</span>'}</td><td style="font-size:12px;">${lastCell(x)}</td>${btn(x)}</tr>`; }).join('')
+            : empty(7, visitFilter === 'terlambat' ? 'Tidak ada visit yang terlambat.' : 'Belum ada jadwal visit. Jadwalkan lewat tombol Visit.');
+    }
+    body.innerHTML = rowsHtml;
+}
+
+function renderVisitCard() {
+    let el = document.getElementById('d-visit'); if (!el) return;
+    if (!currentBrand) { el.innerHTML = ''; return; }
+    let s = visitSummary(computeVisits(currentBrand, new Date()));
+    let item = (label, val, color) => `<div><div style="font-size:10px; color:var(--text2);">${label}</div><div style="font-family:'DM Mono',monospace; font-size:22px; font-weight:800; color:${color};">${val}</div></div>`;
+    el.innerHTML = `<div style="display:flex; gap:24px; flex-wrap:wrap; align-items:center;">
+        ${item('Visit terlambat', s.overdue, s.overdue ? '#C0392B' : '#2E7D32')}${item('7 hari ke depan', s.week, '#E67E22')}${item('Terjadwal', s.planned, '#1565C0')}${item('Visit bulan ini', s.monthLogs, '#2E7D32')}${item('Belum pernah visit', s.never, '#B7950B')}
+        <button class="btn-primary" onclick="switchView('view-visit', document.getElementById('nav-visit'))">📍 Buka Visit</button></div>`;
+}
+
+function closeVisitModal() { document.getElementById('visit-modal').classList.remove('active'); }
+function visitInfo(code) { return computeVisits(currentBrand, new Date()).find(y => y.code === code) || null; }
+function renderVisitHistory(code) {
+    let v = visitLogs[code];
+    document.getElementById('vs-history').innerHTML = (v && v.log && v.log.length)
+        ? v.log.map(l => `<div style="padding:6px 0; border-bottom:1px solid var(--surface2);"><strong>${l.date}</strong> ${l.by ? '<span style="color:var(--text3);">(' + l.by + ')</span>' : ''}<div>${l.result}</div>${l.follow ? '<div style="color:var(--text2);">Tindak lanjut: ' + l.follow + '</div>' : ''}</div>`).join('')
+        : '<div style="color:var(--text3);">Belum ada riwayat visit.</div>';
+}
+function openVisitModal(code) {
+    let x = visitInfo(code); if (!x) return;
+    document.getElementById('vs-code').value = code;
+    document.getElementById('vs-title').textContent = x.name + ' (' + code + ')';
+    document.getElementById('vs-date').value = isoFromDay(dayNum(new Date()));
+    document.getElementById('vs-result').value = '';
+    document.getElementById('vs-follow').value = '';
+    document.getElementById('vs-next').value = (x.nextDate && x.upcoming) ? x.nextDate : '';
+    document.getElementById('vs-plan').value = x.plan || '';
+    renderVisitHistory(code);
+    document.getElementById('visit-modal').classList.add('active');
+}
+// satu jadwal visit berikutnya per mitra, otomatis tampil di Kalender Tim (dengan brand-nya)
+function upsertVisitEvent(code, name, nextDate, plan) {
+    let id = 'VS_' + activeBrandName() + '_' + code;
+    todos = todos.filter(t => t.id !== id);
+    if (nextDate) todos.push({ id: id, date: nextDate, time: '', title: '[' + (currentUser ? currentUser.username : '') + '] 📍 Visit: ' + name, notes: (plan ? plan + ' ' : '') + '(Visit ' + code + ')', color: currentUser ? currentUser.color : '', done: false, brand: activeBrandName() });
+    localStorage.setItem('nvmee_todos', JSON.stringify(todos));
+}
+function afterVisitChange() {
+    saveActiveBrandData();
+    closeVisitModal();
+    saveToCloud(); renderVisitPage(); renderRadar(); updateDashboard();
+}
+function visitRecord(code) { return visitLogs[code] || (visitLogs[code] = { log: [], nextDate: '', plan: '' }); }
+function saveVisit() {
+    let code = document.getElementById('vs-code').value; if (!code) return;
+    let date = document.getElementById('vs-date').value;
+    let result = document.getElementById('vs-result').value.trim();
+    let follow = document.getElementById('vs-follow').value.trim();
+    let next = document.getElementById('vs-next').value;
+    let plan = document.getElementById('vs-plan').value.trim();
+    if (!date) return toast('Tanggal visit wajib diisi!', true);
+    let name = mitraNameByCode(code), v = visitRecord(code);
+    v.log.unshift({ date: date, result: result || 'Visit dilakukan', follow: follow, by: currentUser ? currentUser.username : '' });
+    v.log.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    v.nextDate = next || ''; v.plan = next ? plan : '';
+    upsertVisitEvent(code, name, v.nextDate, v.plan);
+    afterVisitChange();
+    toast('Catatan visit ' + name + ' disimpan' + (next ? ', jadwal berikutnya ' + next + ' masuk Kalender Tim.' : '.'));
+}
+function saveVisitScheduleOnly() {
+    let code = document.getElementById('vs-code').value; if (!code) return;
+    let next = document.getElementById('vs-next').value;
+    let plan = document.getElementById('vs-plan').value.trim();
+    if (!next) return toast('Isi tanggal visit berikutnya dulu.', true);
+    if (isoToDay(next) < dayNum(new Date())) return toast('Jadwal visit harus hari ini atau setelahnya.', true);
+    let name = mitraNameByCode(code), v = visitRecord(code);
+    v.nextDate = next; v.plan = plan;
+    upsertVisitEvent(code, name, next, plan);
+    afterVisitChange();
+    toast('Jadwal visit ' + name + ' tanggal ' + next + ' masuk Kalender Tim.');
+}
+function clearVisitSchedule() {
+    let code = document.getElementById('vs-code').value; if (!code) return;
+    let v = visitLogs[code];
+    if (v) { v.nextDate = ''; v.plan = ''; }
+    upsertVisitEvent(code, mitraNameByCode(code), '', '');
+    afterVisitChange();
+    toast('Jadwal visit dihapus.');
+}
+function closeFollowUpModal() { document.getElementById('fu-modal').classList.remove('active'); }
+function mitraNameByCode(code) {
+    let m = mitras.find(x => x.code && x.code.trim().toUpperCase() === code && mitraBrand(x) === currentBrand);
+    return m ? m.name : code;
+}
+function renderFollowUpHistory(code) {
+    let fu = followUps[code];
+    let box = document.getElementById('fu-history');
+    box.innerHTML = (fu && fu.log && fu.log.length)
+        ? fu.log.map(l => `<div style="padding:6px 0; border-bottom:1px solid var(--surface2);"><strong>${l.date}</strong> ${l.by ? '<span style="color:var(--text3);">(' + l.by + ')</span>' : ''}<div>${l.note}</div></div>`).join('')
+        : '<div style="color:var(--text3);">Belum ada riwayat follow up.</div>';
+}
+function openFollowUpModal(code) {
+    let todayN = dayNum(new Date());
+    let r = computeRadar(currentBrand, new Date()).find(x => x.code === code);
+    if (!r) return;
+    document.getElementById('fu-code').value = code;
+    document.getElementById('fu-title').textContent = r.name + ' (' + code + ')';
+    document.getElementById('fu-date').value = isoFromDay(todayN);
+    document.getElementById('fu-note').value = '';
+    document.getElementById('fu-next').value = (r.fu && r.fu.nextDate && r.nextDay > todayN) ? r.fu.nextDate : isoFromDay(todayN + 7);
+    renderFollowUpHistory(code);
+    document.getElementById('fu-modal').classList.add('active');
+}
+// satu jadwal follow up berikutnya per mitra, otomatis tampil di Kalender Tim (dengan brand-nya)
+function upsertFollowUpEvent(code, name, nextDate) {
+    let id = 'FU_' + activeBrandName() + '_' + code;
+    todos = todos.filter(t => t.id !== id);
+    if (nextDate) todos.push({ id: id, date: nextDate, time: '', title: '[' + (currentUser ? currentUser.username : '') + '] 📞 Follow up: ' + name, notes: 'Dari Radar PO (' + code + ')', color: currentUser ? currentUser.color : '', done: false, brand: activeBrandName() });
+    localStorage.setItem('nvmee_todos', JSON.stringify(todos));
+}
+function afterFollowUpChange() {
+    saveActiveBrandData();
+    closeFollowUpModal();
+    saveToCloud(); renderRadar(); updateDashboard();
+}
+function saveFollowUp() {
+    let code = document.getElementById('fu-code').value;
+    let date = document.getElementById('fu-date').value;
+    let note = document.getElementById('fu-note').value.trim();
+    let next = document.getElementById('fu-next').value;
+    if (!code) return;
+    if (!date) return toast('Tanggal follow up wajib diisi!', true);
+    let fu = followUps[code] || (followUps[code] = { log: [], nextDate: '' });
+    fu.log.unshift({ date: date, note: note || 'Sudah follow up', by: currentUser ? currentUser.username : '' });
+    fu.nextDate = next || '';
+    upsertFollowUpEvent(code, mitraNameByCode(code), fu.nextDate);
+    afterFollowUpChange();
+    toast('Follow up ' + mitraNameByCode(code) + ' disimpan' + (next ? ', jadwal berikutnya ' + next + ' masuk Kalender Tim.' : '.'));
+}
+function clearFollowUpSchedule() {
+    let code = document.getElementById('fu-code').value;
+    if (!code) return;
+    if (followUps[code]) followUps[code].nextDate = '';
+    upsertFollowUpEvent(code, mitraNameByCode(code), '');
+    afterFollowUpChange();
+    toast('Jadwal follow up berikutnya dihapus.');
+}
 let homeChartInstance = null;
 function renderHome() {
     let grid = document.getElementById('home-brand-grid');
@@ -2014,6 +2891,8 @@ function renderHome() {
         let invMonth = brandInvoices(b).filter(inv => { let d = getEffectiveDate(inv); return d.getFullYear() === yr && d.getMonth() === now.getMonth(); });
         let custSet = new Set(invMonth.map(inv => (inv.custCode || inv.customer || '').toUpperCase()));
         let empty = brandInvoices(b).length === 0;
+        let nFU = radarNeedCount(b);
+        let nVS = visitOverdueCount(b);
         html += `<div class="card" style="cursor:pointer; border-left:5px solid ${BRAND_COLORS[b]}; margin-bottom:0;" onclick="enterBrand('${b}')">
             <div class="card-title" style="color:${BRAND_COLORS[b]}; font-size:15px;">${b}</div>
             <div style="font-size:10px; color:var(--text2);">Omzet Final Bulan Ini</div>
@@ -2021,13 +2900,28 @@ function renderHome() {
             <div style="font-size:10px; color:var(--text2); margin-top:8px;">Omzet Final Tahun Ini</div>
             <div style="font-size:14px; font-weight:700; font-family:'DM Mono',monospace;">${rp(year)}</div>
             <div style="display:flex; gap:12px; margin-top:10px; font-size:11px; color:var(--text2); flex-wrap:wrap;"><span>👥 ${custSet.size} customer order bulan ini</span><span>🧾 ${invMonth.length} invoice</span></div>
+            ${empty ? '' : `<div style="margin-top:6px; font-size:11px; font-weight:700; color:${nFU ? '#C0392B' : '#2E7D32'};">📞 ${nFU} mitra perlu follow up</div>`}
+            ${nVS ? `<div style="margin-top:4px; font-size:11px; font-weight:700; color:#C0392B;">📍 ${nVS} visit terlambat</div>` : ''}
             ${empty ? '<div style="margin-top:8px; font-size:11px; color:var(--text3);">Belum ada data. Klik untuk masuk atau import.</div>' : ''}
         </div>`;
     });
     grid.innerHTML = html;
-    document.getElementById('home-total-month').textContent = rp(totMonth);
-    document.getElementById('home-total-year').textContent = rp(totYear);
+    renderHomeTargets(totMonth, totYear);
     renderHomeChart(series);
+}
+function renderHomeTargets(totMonth, totYear) {
+    let now = new Date(), mKey = getMonthKey(now), yKey = now.getFullYear().toString();
+    let rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+    let T = tgtOf('ALL');
+    let valStyle = "font-size:18px; font-weight:800; color:var(--text); font-family:'DM Mono',monospace;";
+    let build = (val, target, color, label) => {
+        let h = `<div style="font-size:10px; color:var(--text2);">${label}</div><div style="${valStyle}">${rp(val)}</div>`;
+        if (!target) return h + '<div style="font-size:11px; color:var(--text3); margin-top:6px;">Target belum diatur. Ke menu Target All Brand.</div>';
+        let pct = Math.round((val / target) * 100), bar = Math.max(0, Math.min(100, pct));
+        return h + `<div class="progress-bg"><div class="progress-fill" style="width:${bar}%; background:${color(pct)};"></div></div><div class="progress-text"><span>Tercapai: ${pct}%</span><span>Target: ${rp(target)}</span></div>`;
+    };
+    document.getElementById('home-target-month-content').innerHTML = build(totMonth, T.monthly[mKey], p => p >= 100 ? 'var(--green)' : 'var(--accent)', 'Omzet final bulan ini, semua brand (setelah retur)');
+    document.getElementById('home-target-year-content').innerHTML = build(totYear, T.yearly[yKey], () => 'var(--platinum)', 'Omzet final tahun ini, semua brand (setelah retur)');
 }
 function renderHomeChart(series) {
     if (typeof Chart === 'undefined') return;
@@ -2165,7 +3059,7 @@ function updateDashboard() {
   let yKey = now.getFullYear().toString();
   
   let qtyA = 0, qtyB = 0, totalQty = 0;
-  let totalJawa = 0, totalLuarJawa = 0; 
+  let totalJawa = 0, totalLuarJawa = 0, totalNoArea = 0, noAreaCodes = new Set(); let regionOf = regionLookup();
   let skuCountA = {}, skuCountB = {}, mitraTotal = {}; 
   
   let calc = calculateGrandTotal(mKey); 
@@ -2177,12 +3071,12 @@ brandInvoices().forEach(inv => {
 
     if(isCurrentMonth) {
       let t = inv.total || 0; 
-      if (inv.region === 'jawa') totalJawa += t;
-      if (inv.region === 'luar_jawa') totalLuarJawa += t;
+      let rg = regionOf(inv);
+      if (rg === 'jawa') totalJawa += t; else if (rg === 'luar_jawa') totalLuarJawa += t; else { totalNoArea += t; noAreaCodes.add((inv.custCode || inv.customer || '?').toUpperCase()); }
 
-      if(inv.customer) { 
-        let rawName = inv.customer.trim(); let keyName = rawName.toUpperCase();
-        if (!mitraTotal[keyName]) mitraTotal[keyName] = { name: rawName, total: 0 };
+      if(inv.custCode || inv.customer) { 
+        let keyName = (inv.custCode || inv.customer).trim().toUpperCase();
+        if (!mitraTotal[keyName]) { let mm = inv.custCode ? mitras.find(x => (x.code || '').toUpperCase() === keyName && mitraBrand(x) === brandOf(inv)) : null; mitraTotal[keyName] = { name: mm ? mm.name : (inv.customer || keyName).trim(), total: 0 }; }
         mitraTotal[keyName].total += t;
       }
 
@@ -2208,6 +3102,8 @@ brandInvoices().forEach(inv => {
   document.getElementById('d-qty-a').textContent = qtyA.toLocaleString('id-ID'); document.getElementById('d-qty-b').textContent = qtyB.toLocaleString('id-ID');
   document.getElementById('d-raw-jawa').textContent = 'Rp ' + totalJawa.toLocaleString('id-ID'); document.getElementById('d-total-jawa').textContent = 'Rp ' + Math.round(totalJawa / 1.11).toLocaleString('id-ID');
   document.getElementById('d-raw-luar').textContent = 'Rp ' + totalLuarJawa.toLocaleString('id-ID'); document.getElementById('d-total-luar-jawa').textContent = 'Rp ' + Math.round(totalLuarJawa / 1.11).toLocaleString('id-ID');
+  let naEl = document.getElementById('d-noarea-note');
+  if (naEl) { if (totalNoArea > 0) { naEl.style.display = 'block'; naEl.innerHTML = `⚠ Rp ${totalNoArea.toLocaleString('id-ID')} (raw) dari ${noAreaCodes.size} mitra belum diisi Area, jadi belum masuk Jawa / Luar Jawa. Isi di Data Mitra, kolom Area.`; } else { naEl.style.display = 'none'; } }
 
   let targetM = tgt().monthly[mKey];
 if(targetM) {
@@ -2253,6 +3149,8 @@ document.getElementById('dash-target-year-content').innerHTML = `
   document.getElementById('d-top-sku-b').innerHTML = skuArrB.length ? skuArrB.map((s,i) => `<li><div>${i+1}. <strong>${s.sku}</strong></div><div class="badge">${s.qty} Pcs</div></li>`).join('') : '<li>Belum ada data</li>';
 
   renderYearlyHighlights();
+  renderRadarCard();
+  renderVisitCard();
   renderOmzetTrendChart();
 }
 
@@ -2345,7 +3243,7 @@ if(targetM) {
               <div class="widget-val" style="color:var(--red);">- Rp ${returVal.toLocaleString('id-ID')}</div>
           </div>`
        : '<div style="font-size:11px; color:var(--text3); padding: 10px;">Belum ada retur bulan ini. Klik tombol Input Retur di atas.</div>';
-   let omset = 0, qty = 0, jawa = 0, luar = 0;
+   let omset = 0, qty = 0, jawa = 0, luar = 0, noArea = 0, noAreaCodes = new Set(); let regionOf = regionLookup();
    let skuCountA = {}, skuCountB = {}, rdMitra = {}; 
    let weekly = [0, 0, 0, 0];
    let qtyA = 0, qtyB = 0;
@@ -2354,7 +3252,7 @@ if(targetM) {
       let d = getEffectiveDate(inv);
       if(d.getFullYear() == year && d.getMonth() == month) {
          let t = inv.total || 0; omset += t; qty += (inv.totalQty || 0);
-         if(inv.region === 'jawa') jawa += t; if(inv.region === 'luar_jawa') luar += t;
+         let rg = regionOf(inv); if(rg === 'jawa') jawa += t; else if(rg === 'luar_jawa') luar += t; else { noArea += t; noAreaCodes.add((inv.custCode || inv.customer || '?').toUpperCase()); }
          
          if(inv.customer) { let rawName = inv.customer.trim(); let keyName = rawName.toUpperCase(); if(!rdMitra[keyName]) rdMitra[keyName] = {name: rawName, total: 0}; rdMitra[keyName].total += t; }
          let dateNum = d.getDate(); let wIdx = Math.ceil(dateNum / 7) - 1; if (wIdx > 3) wIdx = 3; 
@@ -2365,6 +3263,8 @@ if(targetM) {
    document.getElementById('rm-raw-omset').textContent = `Rp ${omset.toLocaleString('id-ID')}`; document.getElementById('rm-omset').textContent = `Rp ${Math.round(omset / 1.11).toLocaleString('id-ID')}`;
    document.getElementById('rm-raw-jawa').textContent = `Rp ${jawa.toLocaleString('id-ID')}`; document.getElementById('rm-jawa').textContent = `Rp ${Math.round(jawa / 1.11).toLocaleString('id-ID')}`;
    document.getElementById('rm-raw-luar').textContent = `Rp ${luar.toLocaleString('id-ID')}`; document.getElementById('rm-luar').textContent = `Rp ${Math.round(luar / 1.11).toLocaleString('id-ID')}`;
+   let rnaEl = document.getElementById('rm-noarea-note');
+   if (rnaEl) { if (noArea > 0) { rnaEl.style.display = 'block'; rnaEl.innerHTML = `⚠ Rp ${noArea.toLocaleString('id-ID')} (raw) dari ${noAreaCodes.size} mitra belum diisi Area, jadi belum masuk Jawa / Luar Jawa. Isi di Data Mitra, kolom Area.`; } else { rnaEl.style.display = 'none'; } }
    document.getElementById('rm-qty').innerHTML = `${qty.toLocaleString('id-ID')} Pcs<br><span style="font-size:11px;color:var(--text2);font-weight:600;">Kat A: ${qtyA.toLocaleString('id-ID')} | Kat B: ${qtyB.toLocaleString('id-ID')}</span>`;
    
    let mArr = Object.values(rdMitra).sort((a,b) => b.total - a.total).slice(0,5);
@@ -2545,6 +3445,7 @@ function soFindMitraByCode(code, brand) {
 // Baca baris Excel -> kelompokkan per invoice
 function buildInvoicesFromRows(data, fallbackPaidTs, forcePaid, opts) {
     opts = opts || {};
+    importNoCode = [];
     importStats = { skippedOther: 0, skippedNoBrand: 0 };
     let grouped = {};
     data.forEach((row, i) => {
@@ -2564,7 +3465,10 @@ function buildInvoicesFromRows(data, fallbackPaidTs, forcePaid, opts) {
         let price = soNum(soGet(row, ['Price', 'Satuan Harga', 'Harga Satuan']));
         let lineTotal = soNum(soGet(row, ['Total'])) || (qty * price);   // hanya Qty x Price, tanpa ongkir/pajak
         let code = String(soGet(row, ['Customer Code', 'Kode Customer']) || '').trim().toUpperCase();
-        let name = String(soGet(row, ['Nama Penerima', 'Nama Customer', 'Account Name', 'Nama Akun']) || 'Unknown').trim();
+             if (!code) { if (importNoCode.indexOf(invNo) === -1) importNoCode.push(invNo); return; }
+        let receiver = String(soGet(row, ['Nama Penerima']) || '').trim();
+        let phone = String(soGet(row, ['Telp', 'No. Telepon', 'No Telepon', 'Telepon', 'Phone', 'No HP']) || '').trim();
+        let name = String(soGet(row, ['Nama NPWP', 'Nama Customer', 'Nama Penerima', 'Account Name', 'Nama Akun']) || 'Unknown').trim();
         let addr = String(soGet(row, ['Address', 'Alamat Penerima', 'Alamat']) || '');
         let created = soParseDate(soGet(row, ['Created At', 'Order Date']));
         let approve = soParseDate(soGet(row, ['Approve At', 'Approve Date']));
@@ -2573,8 +3477,8 @@ function buildInvoicesFromRows(data, fallbackPaidTs, forcePaid, opts) {
             let paidTs = approve || created || fallbackPaidTs || Date.now();
             grouped[invNo] = {
                 id: Date.now() + Math.floor(Math.random() * 1000) + i,
-                invNum: invNo, brand: brand, customer: name, custCode: code, _addr: addr,
-                region: 'luar_jawa',
+                invNum: invNo, brand: brand, customer: name, receiver: receiver, phone: phone, custCode: code, _addr: addr,
+                region: '',
                 timestamp: created || paidTs || (Date.now() + i),
                 paid: true, paidDate: paidTs,
                 items: [], total: 0, totalQty: 0
@@ -2593,20 +3497,30 @@ function applyImportedInvoices(grouped) {
     let added = 0, updated = 0, newMitra = 0;
     Object.values(grouped).forEach(inv => {
         let m = soFindMitraByCode(inv.custCode, brandOf(inv));
-        if (!m && inv.custCode) {
-            let byName = mitras.find(x => !x.code && mitraBrand(x) === brandOf(inv) && x.name.trim().toLowerCase() === inv.customer.toLowerCase());
+        if (!m) {
+            // mitra lama tanpa kode: cocokkan lewat nama (NPWP / penerima), lalu tempelkan kode
+            let names = [inv.customer, inv.receiver].filter(Boolean).map(x => x.trim().toLowerCase());
+            let byName = mitras.find(x => !x.code && mitraBrand(x) === brandOf(inv) && names.includes(x.name.trim().toLowerCase()));
             if (byName) { byName.code = inv.custCode; m = byName; }
             else {
-                m = { id: Date.now() + Math.floor(Math.random() * 100000), name: inv.customer, code: inv.custCode, area: '', city: '-', prov: '-', status: 'reguler', yearlyOrders: {}, brand: brandOf(inv) };
+                m = { id: Date.now() + Math.floor(Math.random() * 100000), name: inv.customer, code: inv.custCode, area: '', city: '-', prov: '-', status: 'reguler', yearlyOrders: {}, brand: brandOf(inv), nameSource: 'npwp' };
                 mitras.push(m); newMitra++;
             }
         }
-        inv.region = (m && m.area) ? m.area : soGuessRegion(inv._addr);
+        if (!m.nameSource) {
+            // mitra lama: kalau namanya masih nama otomatis (penerima/NPWP) -> samakan ke Nama NPWP sekali saja; kalau beda = sudah diedit manual -> dikunci
+            let known = new Set([(inv.customer || '').toLowerCase(), (inv.receiver || '').toLowerCase()]);
+            savedInvoices.forEach(sv => { if (sv.custCode === inv.custCode && brandOf(sv) === brandOf(inv)) { known.add((sv.customer || '').toLowerCase()); known.add((sv.receiver || '').toLowerCase()); } });
+            if (inv.customer && inv.customer !== 'Unknown' && known.has(m.name.trim().toLowerCase())) { m.name = inv.customer; m.nameSource = 'npwp'; }
+            else { m.nameSource = 'manual'; }
+        }
+        inv.region = (m && m.area) ? m.area : '';
         delete inv._addr;
         let ex = savedInvoices.find(s => s.invNum === inv.invNum);
         if (!ex) { savedInvoices.push(inv); added++; }
         else {
             let changed = false;
+            if (!ex.phone && inv.phone) ex.phone = inv.phone;
             if (!ex.paid && inv.paid) { ex.paid = true; ex.paidDate = inv.paidDate; changed = true; }
             if (!ex.custCode && inv.custCode) { ex.custCode = inv.custCode; if (m && m.area) ex.region = m.area; changed = true; }
             if (changed) updated++;
@@ -2669,9 +3583,10 @@ function processExcelData(data) {
             if (r.newMitra > 0) msg += ` | ${r.newMitra} mitra baru, cek & isi Area di Data Mitra`;
             if (importStats.skippedNoBrand > 0) msg += ` | ${importStats.skippedNoBrand} baris dilewati (brand tidak dikenali, pilih brand di kotak Import)`;
             if (importStats.skippedOther > 0) msg += ` | ${importStats.skippedOther} baris brand lain dilewati`;
+            if (importNoCode.length > 0) msg += ` | ${importNoCode.length} invoice dilewati karena Customer Code kosong (${importNoCode.slice(0, 3).join(', ')}${importNoCode.length > 3 ? ', ...' : ''})`;
             toast(msg);
         } else {
-            toast(`Import selesai. (Tidak ada data baru${importStats.skippedNoBrand ? ' - ' + importStats.skippedNoBrand + ' baris dilewati karena brand tidak dikenali' : ' / data sudah ada'})`);
+            toast(`Import selesai. (Tidak ada data baru${importStats.skippedNoBrand ? ' - ' + importStats.skippedNoBrand + ' baris dilewati karena brand tidak dikenali' : (importNoCode.length ? ' - ' + importNoCode.length + ' invoice dilewati karena Customer Code kosong' : ' / data sudah ada')})`);
         }
     });
 }
@@ -2713,7 +3628,7 @@ function processHistoricalExcelData(data) {
         showReportDetail(targetKey);
         hideLoader();
         if (r.added + r.updated > 0) toast(`Berhasil import ${r.added} invoice baru, ${r.updated} diperbarui (Lunas) ✅`);
-        else toast(`Import selesai. (Tidak ada data baru${importStats.skippedNoBrand ? ' - ' + importStats.skippedNoBrand + ' baris dilewati karena brand tidak dikenali' : ' / data sudah ada'})`);
+        else toast(`Import selesai. (Tidak ada data baru${importStats.skippedNoBrand ? ' - ' + importStats.skippedNoBrand + ' baris dilewati karena brand tidak dikenali' : (importNoCode.length ? ' - ' + importNoCode.length + ' invoice dilewati karena Customer Code kosong' : ' / data sudah ada')})`);
     });
 }
 let isFirstLoad = true; loadFromCloud(true);
