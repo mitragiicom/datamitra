@@ -4178,6 +4178,31 @@ function annualInsights(A) {
     if (partial) out.push(`Catatan: tahun ${yr} masih berjalan, data dihitung sampai ${monthNamesAll[A.lastIdx]} ${yr}.`);
     return out;
 }
+let annualChartMode = 'total', annualTableMode = 'total';
+function setAnnualMode(kind, mode) { if (kind === 'chart') annualChartMode = mode; else annualTableMode = mode; renderAnnual(); }
+function annualToggle(kind) {
+    if (currentBrand) return '';
+    let cur = kind === 'chart' ? annualChartMode : annualTableMode;
+    let b = (mode, label) => `<button class="${cur === mode ? 'btn-primary' : 'btn-outline'}" style="font-size:10px; padding:4px 10px; text-transform:none; letter-spacing:0;" onclick="setAnnualMode('${kind}', '${mode}')">${label}</button>`;
+    return `<span class="no-print" style="margin-left:auto; display:flex; gap:4px;">${b('total', 'All Brand')}${b('brand', 'Per Brand')}</span>`;
+}
+function annualBrandMonths(year) {
+    let out = {};
+    BRANDS.forEach(b => { out[b] = []; for (let i = 0; i < 12; i++) out[b].push(calculateGrandTotal(year + '-' + String(i + 1).padStart(2, '0'), b).grandTotalFinal); });
+    return out;
+}
+function annualBrandTable(A) {
+    let bm = annualBrandMonths(A.year), tot = {}, all = 0;
+    BRANDS.forEach(b => { tot[b] = bm[b].reduce((a, v) => a + v, 0); all += tot[b]; });
+    let cell = v => `<td style="text-align:right; font-family:'DM Mono',monospace;">${v ? rpFmt(v) : '<span style="color:var(--text3);">-</span>'}</td>`;
+    let rows = A.months.map(m => {
+        if (m.i > A.lastIdx) return `<tr style="color:var(--text3);"><td>${monthNamesAll[m.i]}</td><td colspan="${BRANDS.length + 1}" style="text-align:center; font-size:11px;">belum berjalan</td></tr>`;
+        let sum = BRANDS.reduce((a, b) => a + bm[b][m.i], 0);
+        return `<tr><td style="font-weight:700;">${monthNamesAll[m.i]}</td>${BRANDS.map(b => cell(bm[b][m.i])).join('')}<td style="text-align:right; font-family:'DM Mono',monospace; font-weight:800; color:var(--accent); background:var(--accent-bg);">${rpFmt(sum)}</td></tr>`;
+    }).join('');
+    return `<div class="card"><div class="card-title">🗓️ Rincian per Bulan per Brand (setelah retur)${annualToggle('table')}</div><div style="overflow-x:auto;"><table class="mitra-table"><thead><tr><th>Bulan</th>${BRANDS.map(b => `<th style="text-align:right; color:${BRAND_COLORS[b]};">${b}</th>`).join('')}<th style="text-align:right; color:var(--accent);">Omzet All Brand</th></tr></thead><tbody>${rows}
+        <tr style="font-weight:800;"><td>TOTAL</td>${BRANDS.map(b => `<td style="text-align:right; font-family:'DM Mono',monospace;">${rpFmt(tot[b])}<div style="font-size:10px; font-weight:700; color:var(--text3);">${pctOf(tot[b], all)}% dari total</div></td>`).join('')}<td style="text-align:right; font-family:'DM Mono',monospace; color:var(--accent); background:var(--accent-bg);">${rpFmt(all)}<div style="font-size:10px; color:var(--text3);">100%</div></td></tr></tbody></table></div></div>`;
+}
 function renderAnnual() {
     let cont = document.getElementById('annual-content'); if (!cont) return;
     let sc = scopeLabel();
@@ -4200,7 +4225,7 @@ function renderAnnual() {
         kpi('Tidak Order Lagi', noPrev ? '-' : A.churnList.length + ' mitra', noPrev ? 'butuh data ' + (annualYear - 1) + ' untuk dibandingkan' : 'order ' + (annualYear - 1) + ', belum order ' + annualYear, noPrev ? 'var(--text3)' : (A.churnList.length ? 'var(--red)' : 'var(--green)')) +
         '</div>';
     html += `<div class="card"><div class="card-title">💡 Analisis & Insight ${annualYear}</div><ul class="insight-list">${annualInsights(A).map(t => `<li>${t}</li>`).join('')}</ul></div>`;
-    html += `<div class="card"><div class="card-title">📈 Omzet Final Setelah Retur per Bulan: ${annualYear} vs ${annualYear - 1}</div><div style="height:260px;"><canvas id="annualChart"></canvas></div></div>`;
+    html += `<div class="card"><div class="card-title">📈 Omzet Final Setelah Retur per Bulan: ${annualChartMode === 'brand' && !currentBrand ? annualYear + ' per Brand' : annualYear + ' vs ' + (annualYear - 1)}${annualToggle('chart')}</div><div style="height:260px;"><canvas id="annualChart"></canvas></div></div>`;
     // tabel bulanan
     let rows = A.months.map(m => {
         let future = m.i > A.lastIdx, tp = m.target ? pctOf(m.net, m.target) : null;
@@ -4215,7 +4240,7 @@ function renderAnnual() {
             <td style="text-align:right; font-weight:700; color:${tp === null ? 'var(--text3)' : (tp >= 100 ? 'var(--green)' : 'var(--red)')};">${tp === null ? '-' : tp + '%'}</td>
             <td style="text-align:right;">${m.inv}</td><td style="text-align:right;">${m.mitra.size}</td></tr>`;
     }).join('');
-    html += `<div class="card"><div class="card-title">🗓️ Rincian per Bulan</div><div style="overflow-x:auto;"><table class="mitra-table"><thead><tr><th>Bulan</th><th style="text-align:right;">Omzet Final</th><th style="text-align:right;">Retur</th><th style="text-align:right;">Setelah Retur</th><th style="text-align:right;">${annualYear - 1}</th><th style="text-align:right;">Growth</th><th style="text-align:right;">Target</th><th style="text-align:right;">Capai</th><th style="text-align:right;">Invoice</th><th style="text-align:right;">Mitra</th></tr></thead><tbody>${rows}
+    if (!currentBrand && annualTableMode === 'brand') html += annualBrandTable(A); else html += `<div class="card"><div class="card-title">🗓️ Rincian per Bulan${annualToggle('table')}</div><div style="overflow-x:auto;"><table class="mitra-table"><thead><tr><th>Bulan</th><th style="text-align:right;">Omzet Final</th><th style="text-align:right;">Retur</th><th style="text-align:right;">Setelah Retur</th><th style="text-align:right;">${annualYear - 1}</th><th style="text-align:right;">Growth</th><th style="text-align:right;">Target</th><th style="text-align:right;">Capai</th><th style="text-align:right;">Invoice</th><th style="text-align:right;">Mitra</th></tr></thead><tbody>${rows}
         <tr style="font-weight:800;"><td>TOTAL</td><td style="text-align:right; font-family:'DM Mono',monospace;">${rpFmt(A.final)}</td><td style="text-align:right; font-family:'DM Mono',monospace; color:var(--red);">${A.retur ? '- ' + rpFmt(A.retur) : '-'}</td><td style="text-align:right; font-family:'DM Mono',monospace; color:var(--accent);">${rpFmt(A.net)}</td><td style="text-align:right; font-family:'DM Mono',monospace;">${A.prevNet ? rpFmt(A.prevNet) : '-'}</td><td style="text-align:right; color:${growthColor(A.net, cmpBase)};">${growthTxt(A.net, cmpBase)}</td><td style="text-align:right; font-family:'DM Mono',monospace;">${A.target ? rpFmt(A.target) : '-'}</td><td style="text-align:right;">${A.target ? pctOf(A.net, A.target) + '%' : '-'}</td><td style="text-align:right;">${A.invCount}</td><td style="text-align:right;">${A.mitraList.length}</td></tr></tbody></table></div></div>`;
     // kuartal & area
     let bar = (v, max, color) => `<div style="background:var(--surface2); border-radius:3px; height:6px; margin-top:4px;"><div style="height:6px; border-radius:3px; background:${color}; width:${max ? Math.max(2, Math.round(v / max * 100)) : 0}%;"></div></div>`;
@@ -4253,6 +4278,17 @@ function renderAnnualChart(A) {
     let c = document.getElementById('annualChart'); if (!c) return;
     if (annualChartInstance) annualChartInstance.destroy();
     let jt = v => Math.round(v / 100000) / 10;
+    if (!currentBrand && annualChartMode === 'brand') {
+        let bm = annualBrandMonths(A.year);
+        annualChartInstance = new Chart(c, {
+            type: 'bar',
+            data: { labels: monthNamesAll.map(m => m.slice(0, 3)), datasets: BRANDS.map(b => ({ label: b, data: bm[b].map((v, i) => i > A.lastIdx ? null : jt(v)), backgroundColor: BRAND_COLORS[b], stack: 'brand' })) },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' },
+                    tooltip: { callbacks: { label: x => x.dataset.label + ': Rp ' + (x.raw || 0).toLocaleString('id-ID') + ' jt', footer: items => 'Total All Brand: Rp ' + (Math.round(items.reduce((a, x) => a + (x.raw || 0), 0) * 10) / 10).toLocaleString('id-ID') + ' jt' } } },
+                scales: { x: { stacked: true, ticks: { font: { size: 10 } } }, y: { stacked: true, beginAtZero: true, ticks: { callback: v => 'Rp ' + v + 'jt', font: { size: 10 } } } } }
+        });
+        return;
+    }
     annualChartInstance = new Chart(c, {
         type: 'bar',
         data: { labels: monthNamesAll.map(m => m.slice(0, 3)), datasets: [
