@@ -327,6 +327,50 @@
 .mp-summary-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 16px; }
 .mp-summary-label { font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; margin-bottom: 4px; }
 .mp-summary-value { font-size: 18px; font-weight: 800; font-family: 'DM Mono', monospace; }
+.brand-switch-item { display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:6px; cursor:pointer; font-size:13px; font-weight:600; color:rgba(255,255,255,0.85); transition:.15s; }
+.brand-switch-item:hover { background:rgba(255,255,255,0.12); color:#fff; }
+/* warna user tambahan (kalender & mood) */
+.task-pill.teal { background-color:#1ABC9C; border:1px solid #16A085; }
+.task-pill.fuchsia { background-color:#E84393; border:1px solid #C2185B; }
+.task-pill.violet { background-color:#6C5CE7; border:1px solid #5A4BD1; }
+.mood-badge.teal { background-color:#1ABC9C; } .mood-badge.fuchsia { background-color:#E84393; } .mood-badge.violet { background-color:#6C5CE7; }
+/* pilihan warna saat daftar akun */
+.color-pick-label { font-size:12px; font-weight:700; color:var(--text2); text-align:left; margin:4px 0 8px; }
+.color-pick-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:14px; }
+.color-pick { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px; cursor:pointer; font-size:12px; font-weight:600; color:var(--text); background:#fff; transition:.15s; text-align:left; }
+.color-pick:hover { border-color:var(--accent-light); }
+.color-pick.selected { border-color:var(--accent); background:var(--accent-bg); box-shadow:0 0 0 3px rgba(255,133,176,0.2); }
+.color-pick.taken { opacity:.4; cursor:not-allowed; background:#f5f5f5; }
+.color-pick.taken:hover { border-color:var(--border); }
+.color-pick small { margin-left:auto; font-size:9px; color:var(--text3); }
+.color-dot { width:16px; height:16px; border-radius:50%; flex-shrink:0; }
+/* ===== REPORT TAHUNAN & WORKPLAN ===== */
+.annual-kpi-grid { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:12px; margin-bottom:15px; }
+@media (max-width: 1100px) { .annual-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .annual-kpi-grid { grid-template-columns: 1fr; } }
+.annual-kpi { background:#fff; border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; box-shadow:var(--shadow); display:flex; flex-direction:column; min-height:112px; }
+.annual-kpi.main { background:var(--accent-bg); border-color:var(--accent-light); }
+.annual-kpi .lbl { font-size:10px; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:.03em; }
+.annual-kpi .val { font-size:22px; font-weight:800; font-family:'DM Mono', monospace; margin:6px 0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-0.5px; }
+.annual-kpi .sub { font-size:11px; color:var(--text3); line-height:1.5; margin-top:auto; }
+.insight-list { list-style:none; display:flex; flex-direction:column; gap:8px; }
+.insight-list li { font-size:12.5px; padding:8px 12px; background:var(--surface2); border-left:3px solid var(--accent-light); border-radius:6px; line-height:1.55; }
+.wp-archive-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:12px; }
+.wp-folder { background:#fff; border:1px solid var(--border); border-left:4px solid var(--gold); border-radius:var(--radius); padding:14px; cursor:pointer; box-shadow:var(--shadow); transition:.2s; }
+.wp-folder:hover { border-color:var(--accent-light); transform:translateY(-2px); }
+.wp-folder.current { border-left-color:var(--accent); background:var(--accent-bg); }
+.wp-mrow { display:grid; grid-template-columns: 90px 1fr 1fr; gap:6px; align-items:center; margin-bottom:6px; }
+@media print {
+  html, body { overflow:visible !important; position:static !important; height:auto !important; }
+  .sidebar, .topbar, .no-print, .toast, #global-loader, .modal-overlay { display:none !important; }
+  .app-wrapper { display:block !important; height:auto !important; width:auto !important; }
+  .main-area, .main-content { overflow:visible !important; height:auto !important; padding:0 !important; }
+  .view-section { display:none !important; }
+  .view-section.active { display:block !important; animation:none !important; max-width:none; }
+  .card, .annual-kpi { break-inside:avoid; box-shadow:none !important; }
+}
+</style>
+</style>
 </style>
 </head>
 <body>
@@ -347,8 +391,11 @@
 <li class="nav-item active" id="nav-home" onclick="exitBrand()">🏠 Dashboard Utama</li>
 <li id="brand-banner" style="display:none; padding:10px 12px; margin-bottom:6px; border-radius:10px; background:rgba(255,255,255,0.08); color:#fff;">
   <div style="font-size:10px; opacity:.6; text-transform:uppercase; letter-spacing:1px;">Brand aktif</div>
-  <div id="brand-banner-name" style="font-size:15px; font-weight:700; margin:2px 0 6px;"></div>
-  <div onclick="exitBrand()" style="font-size:11px; cursor:pointer; color:#FCD34D; font-weight:700;">← Semua Brand</div>
+  <div onclick="toggleBrandSwitch(event)" title="Ganti brand" style="display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; margin-top:2px;">
+    <span id="brand-banner-name" style="font-size:15px; font-weight:700;"></span>
+    <span id="brand-switch-arrow" style="font-size:10px; opacity:.8; transition:transform .2s;">&#9660;</span>
+  </div>
+  <div id="brand-switch-list" style="display:none; margin-top:8px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.15);"></div>
 </li>
 <li class="nav-item" id="nav-brand-dashboard" data-brand-only style="display:none" onclick="switchView('view-dashboard', this)">📊 Dashboard Brand</li>
       <li class="nav-item" data-brand-only style="display:none" onclick="switchView('view-katalog', this)">📋 Katalog Harga</li>
@@ -358,7 +405,9 @@
       <li class="nav-item" data-brand-only style="display:none" onclick="switchView('view-mitra', this)">👥 Data Mitra</li>
       <li class="nav-item" id="nav-radar" data-brand-only style="display:none" onclick="switchView('view-radar', this)">📡 Radar PO</li>
       <li class="nav-item" id="nav-visit" data-brand-only style="display:none" onclick="switchView('view-visit', this)">📍 Visit</li>
-      <li class="nav-item" data-brand-only style="display:none" onclick="switchView('view-report', this)">📁 Report Bulanan</li>
+      <li class="nav-item" id="nav-report" onclick="switchView('view-report', this)">📁 Report Bulanan</li>
+      <li class="nav-item" id="nav-annual" onclick="switchView('view-annual', this)">📊 Report Tahunan</li>
+      <li class="nav-item" id="nav-workplan" onclick="switchView('view-workplan', this)">🗂️ Workplan / KPI</li>
       <li class="nav-item" id="nav-target" onclick="switchView('view-target', this)">🎯 Target All Brand</li>
 <li data-brand-only style="display:none; padding: 12px 12px 4px; font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px;">Program</li>
 <li class="nav-item" data-brand-only style="display:none" onclick="switchView('view-insentif', this)">🎁 Insentif Staff</li>
@@ -732,7 +781,8 @@
           <button class="btn-primary" style="background-color:#1565C0; border:none;" onclick="bulkSetPayment('tempo')">Tempo</button>
           <button class="btn-primary" style="background-color:#6A1B9A; border:none;" onclick="bulkSetPayment('konsinyasi')">Konsinyasi</button>
           <button class="btn-outline" onclick="bulkSetPayment('')">Kosongkan</button>
-          <button class="btn-outline" style="margin-left:8px;" onclick="clearMitraSelection()">Batal</button>
+          <button class="btn-primary" style="background-color:#C2185B; border:none; margin-left:8px;" onclick="openMergeModal()">🔗 Gabungkan Jadi Satu Mitra</button>
+          <button class="btn-outline" onclick="clearMitraSelection()">Batal</button>
         </div>
         <div id="mitra-filter-chips" style="margin-bottom: 10px;"></div>
         <div style="margin-bottom: 15px;">
@@ -779,13 +829,45 @@
         </div>
       </div>
 
+      <div id="view-annual" class="view-section">
+        <div class="page-header" style="align-items:center;">
+          <div><h1 id="annual-h1">Report Tahunan</h1><p>Analisis satu tahun penuh berdasarkan omzet final (tanpa PPN) dan retur.</p></div>
+          <div class="no-print" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select id="annual-year" onchange="annualYear = parseInt(this.value); renderAnnual();" style="width:auto; padding:8px 12px;"></select>
+            <button class="btn-outline" onclick="exportAnnualExcel()">📥 Export Excel</button>
+            <button class="btn-primary" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+          </div>
+        </div>
+        <div id="annual-content"></div>
+      </div>
+
+      <div id="view-workplan" class="view-section">
+        <div class="page-header" style="align-items:center;">
+          <div><h1 id="wp-h1">Workplan / KPI</h1><p>Target KPI per kuartal, dipecah per bulan. Kuartal yang sudah lewat otomatis masuk Arsip.</p></div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select id="wp-year" onchange="wpYear = parseInt(this.value); renderWorkplan();" style="width:auto; padding:8px 12px;"></select>
+            <select id="wp-quarter" onchange="wpQ = parseInt(this.value); renderWorkplan();" style="width:auto; padding:8px 12px;">
+              <option value="1">Q1 (Jan-Mar)</option><option value="2">Q2 (Apr-Jun)</option><option value="3">Q3 (Jul-Sep)</option><option value="4">Q4 (Okt-Des)</option>
+            </select>
+            <button class="btn-outline" onclick="wpCopyPrev()">📋 Salin dari Kuartal Lalu</button>
+            <button class="btn-primary" onclick="openWpModal()">+ Tambah Target</button>
+          </div>
+        </div>
+        <div id="wp-banner"></div>
+        <div id="wp-summary" class="summary-grid" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin-bottom: 15px;"></div>
+        <div class="mitra-table-wrapper">
+          <table class="mitra-table"><thead id="wp-head"></thead><tbody id="wp-body"></tbody></table>
+        </div>
+        <div class="category-divider" style="margin-top:25px;">📁 Arsip Kuartal</div>
+        <div id="wp-archive" class="wp-archive-grid"></div>
+      </div>
       <div id="view-mitrapotensi" class="view-section">
         <div class="page-header" style="align-items:flex-start;">
           <div><h1>Mitra Potensi</h1><p>Daftar mitra yang diprediksi repeat order bulan ini</p></div>
           <div style="display:flex; gap:8px;">
-  <button class="btn-primary" onclick="openMitraPotensiModal()">+ Tambah 1 Mitra</button>
-  <button class="btn-outline" onclick="openMitraPotensiBulkModal()">📋 Tambah Banyak Sekaligus</button>
-</div>
+            <button class="btn-primary" onclick="openMitraPotensiModal()">+ Tambah 1 Mitra</button>
+            <button class="btn-outline" onclick="openMitraPotensiBulkModal()">📋 Tambah Banyak Sekaligus</button>
+          </div>
         </div>
         <div style="display:flex; gap:10px; align-items:center; margin-bottom:20px; flex-wrap:wrap;">
           <select id="mp-year-select" onchange="changeMitraPotensiPeriod()" style="padding:8px 12px; border-radius:8px; border:1px solid var(--border);"></select>
@@ -797,7 +879,7 @@
           </select>
         </div>
         <div id="mp-summary-container"></div>
-<div id="mp-list-container"></div>
+        <div id="mp-list-container"></div>      
       </div>
 
     </div>
@@ -882,6 +964,7 @@
     </div>
     <input type="hidden" id="mi-id">
     <div id="mi-badges" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;"></div>
+    <div id="mi-codes" style="margin-bottom:14px;"></div>
     <div id="mi-view">
       <div style="font-size:11px; font-weight:700; color:var(--text2); margin-bottom:6px;">SISTEM KERJASAMA (PAYMENT)</div>
       <div id="mi-payment" style="margin-bottom:14px;"></div>
@@ -936,6 +1019,28 @@
     <div id="vs-history" style="max-height:200px; overflow-y:auto; font-size:12px;"></div>
   </div>
 </div>
+<div class="modal-overlay" id="mitra-merge-modal">
+  <div class="modal-content" style="width: 680px; max-height: 90vh; overflow-y: auto;">
+    <div class="modal-header">
+      <h3 style="margin:0; font-size:14px; font-weight:700;">🔗 Gabungkan Mitra (beda Customer Code)</h3>
+      <button class="modal-close" onclick="closeMergeModal()">&times;</button>
+    </div>
+    <p style="font-size:12px; color:var(--text2); margin-bottom:12px; line-height:1.6;">Semua kode customer yang digabung dianggap <b>satu mitra</b>: total order, riwayat PO, Radar PO, follow up, dan visit jadi satu. Data PO asli tidak diubah, dan PO baru dengan kode mana pun otomatis masuk ke mitra ini.</p>
+    <div class="field"><label>Cari mitra lain untuk ditambahkan</label>
+      <input type="text" id="mg-search" placeholder="Ketik nama atau kode customer..." oninput="renderMergeCandidates()">
+      <select id="mg-candidates" size="5" style="width:100%; margin-top:6px; font-size:12px;" ondblclick="addMergeCandidate()"></select>
+      <button class="btn-outline" style="margin-top:6px;" onclick="addMergeCandidate()">+ Tambahkan ke gabungan</button>
+    </div>
+    <div style="font-size:11px; font-weight:700; color:var(--text2); margin:10px 0 6px 0;">MITRA YANG DIGABUNG (pilih satu sebagai mitra utama)</div>
+    <div id="mg-list"></div>
+    <div class="field" style="margin-top:10px;"><label>Nama mitra setelah digabung</label><input type="text" id="mg-name" oninput="mergeNameTouched = true"></div>
+    <div id="mg-preview" style="font-size:12px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:12px; line-height:1.6;"></div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-primary" onclick="confirmMerge()">🔗 Gabungkan</button>
+      <button class="btn-outline" onclick="closeMergeModal()">Batal</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="monthly-extra-modal">
   <div class="modal-content" style="width: 500px;">
     <div class="modal-header">
@@ -970,7 +1075,32 @@
 <div class="modal-overlay" id="katalog-modal"><div class="modal-content" style="width: 500px;"><div class="modal-header"><h3 style="margin:0; font-size:14px; font-weight:700;">Tambah / Edit Produk</h3><button class="modal-close" onclick="closeCatalogModal()">&times;</button></div><div class="grid2"><div class="field full"><label>Nama Produk</label><input type="text" id="kat-name"></div><div class="field"><label>SKU</label><input type="text" id="kat-sku"></div><div class="field"><label>Kategori</label><select id="kat-category"><option value="A">Kat A</option><option value="B">Kat B</option></select></div><div class="field"><label>Harga Retail</label><input type="number" id="kat-retail" oninput="updateAllModalMargins()"></div><div class="field"><label style="color: var(--silver);">Harga Silver</label><input type="number" id="kat-silver" oninput="calcModalMargin('silver')"><div id="margin-silver" style="font-size:11px; font-weight:700; margin-top:4px;"></div></div><div class="field"><label style="color: var(--gold);">Harga Gold</label><input type="number" id="kat-gold" oninput="calcModalMargin('gold')"><div id="margin-gold" style="font-size:11px; font-weight:700; margin-top:4px;"></div></div><div class="field"><label style="color: var(--accent);">Harga Rose Gold</label><input type="number" id="kat-rosegold" oninput="calcModalMargin('rosegold')"><div id="margin-rosegold" style="font-size:11px; font-weight:700; margin-top:4px;"></div></div><div class="field"><label style="color: var(--platinum);">Harga Platinum</label><input type="number" id="kat-platinum" oninput="calcModalMargin('platinum')"><div id="margin-platinum" style="font-size:11px; font-weight:700; margin-top:4px;"></div></div><div class="field full"><label>Kata Kunci WA</label><input type="text" id="kat-keys"></div></div><div style="margin-top:15px; display:flex;"><button class="btn-primary" style="width: 100%; padding: 10px;" onclick="saveCatalog()">Simpan Produk</button></div></div></div>
 <div class="modal-overlay" id="todo-modal"><div class="modal-content"><div class="modal-header"><h3 style="margin:0; font-size:14px; font-weight:700;">Form Jadwal</h3><button class="modal-close" onclick="closeTodoModal()">&times;</button></div><input type="hidden" id="todo-id"><div class="field" id="todo-brand-wrap" style="display:none;"><label>Brand</label><select id="todo-brand"><option value="NVMEE">NVMEE</option><option value="Pandaoma">Pandaoma</option><option value="Reebit">Reebit</option><option value="Honey BOO">Honey BOO</option></select></div><div class="grid2"><div class="field"><label>Tanggal</label><input type="date" id="todo-date"></div><div class="field"><label>Jam</label><input type="time" id="todo-time"></div></div><div class="field"><label>Judul Tugas</label><input type="text" id="todo-title"></div><div class="field"><label>Catatan</label><textarea id="todo-notes" rows="2"></textarea></div><div style="display:flex; gap:8px; margin-top:15px;"><button id="btn-delete-todo" class="btn-outline" style="color:var(--red); border-color:var(--red-border); display:none;" onclick="deleteTodo()">Hapus</button><button id="btn-done-todo" class="btn-outline" style="color:var(--green); border-color:var(--green-border); display:none;" onclick="toggleDoneTodo()">Selesai</button><button class="btn-primary" style="flex: 2;" onclick="saveTodo()">Simpan Jadwal</button></div></div></div>
 
-<div class="toast" id="toast">✅ Pesan Toast</div>
+<div class="modal-overlay" id="wp-modal">
+  <div class="modal-content" style="width: 560px;">
+    <div class="modal-header"><h3 id="wp-modal-title" style="margin:0; font-size:14px; font-weight:700;">Tambah Target KPI</h3><button class="modal-close" onclick="closeWpModal()">&times;</button></div>
+    <p id="wp-modal-period" style="font-size:11px; color:var(--text3); margin-bottom:12px;"></p>
+    <input type="hidden" id="wp-id">
+    <div class="field"><label>Nama target</label><input type="text" id="wp-name" placeholder="Contoh: Omzet mitra Jawa, Mitra baru, Visit toko"></div>
+    <div class="grid2">
+      <div class="field"><label>Jenis target</label><select id="wp-type" onchange="wpTypeChanged()"><option value="qty">Quantity</option><option value="nominal">Nominal (Rp)</option></select></div>
+      <div class="field" id="wp-unit-wrap"><label>Satuan</label><input type="text" id="wp-unit" placeholder="pcs, mitra, toko, visit" oninput="wpPreview()"></div>
+    </div>
+    <div class="field"><label>Target 1 kuartal (opsional, untuk dibagi rata ke 3 bulan)</label>
+      <div style="display:flex; gap:6px;"><input type="number" id="wp-qtotal" placeholder="Contoh: 300"><button class="btn-outline" type="button" onclick="wpSplitEven()" style="white-space:nowrap;">Bagi rata 3 bulan</button></div>
+    </div>
+    <div style="font-size:11px; font-weight:700; color:var(--text2); margin:6px 0;">TARGET & REALISASI PER BULAN</div>
+    <div id="wp-months"></div>
+    <div id="wp-total-preview" style="font-size:12px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin:6px 0 12px;"></div>
+    <div class="field"><label>Capai / tidak</label>
+      <select id="wp-status"><option value="auto">Otomatis (dari realisasi vs target)</option><option value="capai">Capai</option><option value="tidak">Tidak Capai</option></select>
+    </div>
+    <div class="field"><label>Keterangan</label><textarea id="wp-note" rows="3" placeholder="Contoh: fokus mitra prioritas, kendala stok bulan November"></textarea></div>
+    <div style="display:flex; gap:8px;">
+      <button id="wp-btn-del" class="btn-outline" style="color:var(--red); border-color:var(--red-border); display:none;" onclick="deleteWpItem()">Hapus</button>
+      <button class="btn-primary" style="flex:1; padding:10px;" onclick="saveWpItem()">Simpan Target</button>
+    </div>
+  </div>
+</div>
 
 <div id="mitra-modal" class="modal-overlay">
     <div class="modal-content">
@@ -1197,7 +1327,7 @@ function returKey(monthKey, brand) { return (brand || 'NVMEE') + '|' + monthKey;
 // Area (Jawa / Luar Jawa) ditentukan HANYA dari kolom Area di Data Mitra (per Customer Code & brand), bukan dari alamat kirim
 function regionLookup() {
     let map = {};
-    mitras.forEach(m => { if (m.code && m.area) map[mitraBrand(m) + '|' + m.code.trim().toUpperCase()] = m.area; });
+    mitras.forEach(m => { if (m.area) mitraCodes(m).forEach(c => { map[mitraBrand(m) + '|' + c] = m.area; }); });
     return inv => map[brandOf(inv) + '|' + (inv.custCode || '').trim().toUpperCase()] || '';
 }
 function getRetur(monthKey, brand) { let e = monthlyExtras[returKey(monthKey, brand)]; return (e && e.retur) ? e.retur : 0; }
@@ -1390,7 +1520,6 @@ function initAuth() {
         document.getElementById('topbar-user').innerHTML = `👤 ${currentUser.username}`;
         
         switchBrandData(null); applyBrandUI(); switchView('view-home', document.getElementById('nav-home')); renderCalendar(); renderTargetList(); renderMitraList();
-checkMoodToday();
     } else {
         currentUser = null;
         document.getElementById('auth-screen').style.display = 'flex';
@@ -1399,14 +1528,32 @@ checkMoodToday();
     }
 }
 
+const USER_COLORS = [
+    { key: 'blue',    label: 'Biru',      hex: '#00A8FF' },
+    { key: 'red',     label: 'Merah',     hex: '#FF4757' },
+    { key: 'yellow',  label: 'Kuning',    hex: '#F1C40F' },
+    { key: 'green',   label: 'Hijau',     hex: '#2ED573' },
+    { key: 'orange',  label: 'Oranye',    hex: '#FFA502' },
+    { key: 'teal',    label: 'Tosca',     hex: '#1ABC9C' },
+    { key: 'pink',    label: 'Pink',      hex: '#FF6B81' },
+    { key: 'fuchsia', label: 'Pink Tua',  hex: '#E84393' },
+    { key: 'purple',  label: 'Ungu',      hex: '#9B59B6' },
+    { key: 'violet',  label: 'Ungu Tua',  hex: '#6C5CE7' }
+];
+function pickAuthColor(key) {
+    document.getElementById('auth-color').value = key;
+    document.querySelectorAll('.color-pick').forEach(el => el.classList.toggle('selected', el.dataset.color === key));
+}
 function renderAuth() {
     let html = `<h2>${authMode === 'login' ? 'Masuk Sistem' : 'Daftar Akun'}</h2><p>Sistem NVMEE Mitra Terpadu</p><input type="text" id="auth-user" class="auth-input" placeholder="Username"><input type="password" id="auth-pass" class="auth-input" placeholder="Password">`;
     if(authMode === 'signup') {
-        let allColors = ['blue', 'red', 'yellow', 'green', 'orange', 'purple', 'pink'];
-        let avail = allColors.filter(c => !users.map(u=>u.color).includes(c));
-        let colorOpts = avail.map(c => `<option value="${c}">Warna: ${c.toUpperCase()}</option>`).join('');
-        if(avail.length === 0) colorOpts = '<option value="">(Tim penuh!)</option>';
-        html += `<select id="auth-color" class="auth-input"><option value="">-- Pilih Warna Akun Anda --</option>${colorOpts}</select>`;
+        let used = users.map(u => u.color);
+        html += `<div class="color-pick-label">Pilih warna akun</div><div class="color-pick-grid">` +
+            USER_COLORS.map(c => {
+                let taken = used.includes(c.key);
+                return `<div class="color-pick ${taken ? 'taken' : ''}" data-color="${c.key}" ${taken ? '' : `onclick="pickAuthColor('${c.key}')"`} title="${taken ? 'Sudah dipakai user lain' : c.label}"><span class="color-dot" style="background:${c.hex};"></span><span>${c.label}</span>${taken ? '<small>dipakai</small>' : ''}</div>`;
+            }).join('') +
+            `</div><input type="hidden" id="auth-color" value="">`;
     }
     html += `<button class="auth-btn" onclick="handleAuth()">${authMode === 'login' ? 'Masuk Sekarang' : 'Daftar Sekarang'}</button><div class="auth-switch" onclick="toggleAuthMode()">${authMode === 'login' ? 'Anggota baru? <span>Daftar di sini</span>' : 'Sudah punya akun? <span>Masuk di sini</span>'}</div>`;
     document.getElementById('auth-card-content').innerHTML = html;
@@ -1423,6 +1570,7 @@ function handleAuth() {
     } else {
         let c = document.getElementById('auth-color').value;
         if(!c) return toast('Pilih warna akun!', true);
+        if(users.some(x => x.color === c)) return toast('Warna ini sudah dipakai user lain, pilih warna lain!', true);
         if(users.find(x => x.username.toLowerCase() === u.toLowerCase())) return toast('Username sudah dipakai!', true);
         let newUser = {username: u, password: p, color: c}; users.push(newUser);
         localStorage.setItem('nvmee_users', JSON.stringify(users)); localStorage.setItem('nvmee_session', JSON.stringify({user: newUser, date: new Date().toDateString()}));
@@ -1745,10 +1893,10 @@ migrateMitraBrands();
 let _mitraYearMap = {};
 let _mitraPoMap = {};
 function buildMitraYearMap() {
-    let map = {}, po = {};
+    let map = {}, po = {}, cm = canonMapBuild();
     brandInvoices().forEach(inv => {
         if (!inv.custCode) return;
-        let k = inv.custCode.toUpperCase(), y = String(getEffectiveDate(inv).getFullYear());
+        let k = canonOfWith(cm, inv), y = String(getEffectiveDate(inv).getFullYear());
         if (!map[k]) map[k] = {};
         map[k][y] = (map[k][y] || 0) + (inv.total || 0);
         po[k] = (po[k] || 0) + 1;
@@ -1840,7 +1988,7 @@ function renderMitraList() {
         m.name.toLowerCase().includes(q) ||
         (m.city || '').toLowerCase().includes(q) ||
         (m.prov || '').toLowerCase().includes(q) ||
-        (m.code || '').toLowerCase().includes(q)
+        mitraCodes(m).some(c => c.toLowerCase().includes(q))
     );
     _mitraFilteredIds = filtered.map(m => m.id);
     updateMitraBulkBar();    
@@ -1892,7 +2040,7 @@ function renderMitraList() {
                 <td style="text-align: center;" onclick="event.stopPropagation()"><input type="checkbox" ${selectedMitra.has(m.id) ? 'checked' : ''} onchange="toggleMitraCheck(${m.id}, this.checked)"></td>
                 <td style="text-align: center;">${index + 1}</td>
                 <td style="font-weight: 700; color: var(--text);">${m.name}</td>
-                <td style="font-family:'DM Mono',monospace; font-size:12px;">${m.code || '<span style="color:var(--red); font-size:11px;">⚠ isi kode</span>'}</td>
+                <td style="font-family:'DM Mono',monospace; font-size:12px;">${m.code || '<span style="color:var(--red); font-size:11px;">⚠ isi kode</span>'}${(m.codes && m.codes.length) ? '<div style="font-size:10px; color:var(--text3);">+ ' + m.codes.join(', ') + '</div>' : ''}</td>
                 <td><span class="mitra-badge ${badgeClass}">${m.status}</span></td>
                 <td>${m.city}</td>
                 <td>${m.prov}</td>
@@ -1929,7 +2077,7 @@ function handleExcelMitraImport(event) {
 
                 let xCode = String(row['Customer Code'] || row['Kode'] || '').trim().toUpperCase();
                 if (!xCode) { noCodeCount++; return; }
-                let exists = (xCode && mitras.find(m => mitraBrand(m) === (currentBrand || 'NVMEE') && (m.code || '').toUpperCase() === xCode)) || mitras.find(m => mitraBrand(m) === (currentBrand || 'NVMEE') && m.name.toLowerCase() === name.toLowerCase());
+                let exists = (xCode && mitras.find(m => mitraBrand(m) === (currentBrand || 'NVMEE') && mitraCodes(m).includes(xCode))) || mitras.find(m => mitraBrand(m) === (currentBrand || 'NVMEE') && m.name.toLowerCase() === name.toLowerCase());
                 let xAreaRaw = String(row['Area'] || '').toLowerCase();
                 let xArea = xAreaRaw.includes('luar') ? 'luar_jawa' : (xAreaRaw.includes('jawa') ? 'jawa' : '');
                 if (exists) {
@@ -2107,6 +2255,7 @@ function openMitraInfo(id) {
     renderMitraInfoView(m);
     document.getElementById('mi-view').style.display = 'block';
     document.getElementById('mi-edit').style.display = 'none';
+    renderMitraCodes(m);
     document.getElementById('mitra-info-modal').classList.add('active');
 }
 function renderMitraInfoView(m) {
@@ -2114,8 +2263,8 @@ function renderMitraInfoView(m) {
         ? `<div style="margin-bottom:6px;">${paymentBadge(m)}</div><div style="font-size:12px; color:var(--text2);">${paymentDesc(m)}</div>`
         : '<span style="color:var(--text3); font-size:12px;">Belum diatur. Klik "Edit Ketentuan" untuk mengisi.</span>';
     document.getElementById('mi-terms').textContent = (m.terms && m.terms.trim()) ? m.terms : 'Belum ada ketentuan tambahan.';
-    let code = (m.code || '').toUpperCase(), tot = 0, po = 0, last = 0;
-    savedInvoices.forEach(i => { if (brandOf(i) === mitraBrand(m) && (i.custCode || '').toUpperCase() === code) { tot += (i.total || 0); po++; last = Math.max(last, dayNum(getEffectiveDate(i))); } });
+    let codeSet = new Set(mitraCodes(m)), tot = 0, po = 0, last = 0;
+    savedInvoices.forEach(i => { if (brandOf(i) === mitraBrand(m) && codeSet.has((i.custCode || '').toUpperCase())) { tot += (i.total || 0); po++; last = Math.max(last, dayNum(getEffectiveDate(i))); } });
     document.getElementById('mi-order').innerHTML = po
         ? 'Total order <b>Rp ' + Math.round(tot).toLocaleString('id-ID') + '</b> &middot; <b>' + po + ' PO</b> &middot; PO terakhir <b>' + fmtDay(last) + '</b> (' + (dayNum(new Date()) - last) + ' hari lalu)'
         : '<span style="color:var(--text3);">Belum ada order.</span>';
@@ -2169,7 +2318,154 @@ function bulkSetPayment(val) {
     saveToCloud(); renderMitraList();
     toast(ids.length + ' mitra diatur ke ' + label + '.');
 }
-
+// ===== GABUNGKAN MITRA (beda Customer Code = satu mitra) =====
+function mitraCodes(m) {
+    return [(m.code || '').trim().toUpperCase()].concat((m.codes || []).map(c => String(c).trim().toUpperCase())).filter(Boolean);
+}
+// peta kode tambahan -> kode utama (per brand)
+function canonMapBuild() {
+    let map = {};
+    mitras.forEach(m => {
+        let p = (m.code || '').trim().toUpperCase(); if (!p) return;
+        (m.codes || []).forEach(c => { c = String(c).trim().toUpperCase(); if (c) map[mitraBrand(m) + '|' + c] = p; });
+    });
+    return map;
+}
+function canonOfWith(map, inv) { let c = (inv.custCode || '').trim().toUpperCase(); return map[brandOf(inv) + '|' + c] || c; }
+function mitraStats(m) {
+    let set = new Set(mitraCodes(m)), po = 0, tot = 0;
+    savedInvoices.forEach(i => { if (brandOf(i) === mitraBrand(m) && set.has((i.custCode || '').trim().toUpperCase())) { po++; tot += (i.total || 0); } });
+    return { po: po, tot: tot };
+}
+let mergeIds = [], mergePrimaryId = null, mergeNameTouched = false;
+function openMergeModal(startIds) {
+    let ids = (startIds || Array.from(selectedMitra)).filter(id => { let m = mitras.find(x => x.id == id); return m && mitraVisible(m); });
+    if (!ids.length) { toast('Pilih minimal satu mitra dulu.', true); return; }
+    mergeIds = ids.slice();
+    let best = null, bestTot = -1;
+    mergeIds.forEach(id => { let t = mitraStats(mitras.find(x => x.id == id)).tot; if (t > bestTot) { bestTot = t; best = id; } });
+    mergePrimaryId = best; mergeNameTouched = false;
+    document.getElementById('mg-search').value = '';
+    renderMerge();
+    document.getElementById('mitra-merge-modal').classList.add('active');
+}
+function closeMergeModal() { document.getElementById('mitra-merge-modal').classList.remove('active'); }
+function renderMergeCandidates() {
+    let q = (document.getElementById('mg-search').value || '').toLowerCase();
+    let list = mitras.filter(m => mitraVisible(m) && m.code && !mergeIds.some(id => id == m.id) && (!q || m.name.toLowerCase().includes(q) || mitraCodes(m).some(c => c.toLowerCase().includes(q))))
+        .sort((a, b) => a.name.localeCompare(b.name)).slice(0, 60);
+    document.getElementById('mg-candidates').innerHTML = list.map(m => `<option value="${m.id}">${m.name} (${mitraCodes(m).join(', ')})</option>`).join('');
+}
+function addMergeCandidate() {
+    let id = document.getElementById('mg-candidates').value; if (!id) return;
+    mergeIds.push(parseInt(id)); renderMerge();
+}
+function removeMergeItem(id) {
+    mergeIds = mergeIds.filter(x => x != id);
+    if (mergePrimaryId == id) mergePrimaryId = mergeIds[0] || null;
+    renderMerge();
+}
+function setMergePrimary(id) { mergePrimaryId = id; renderMerge(); }
+function renderMerge() {
+    let rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+    let items = mergeIds.map(id => mitras.find(x => x.id == id)).filter(Boolean);
+    document.getElementById('mg-list').innerHTML = items.map(m => {
+        let st = mitraStats(m);
+        return `<div style="display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; margin-bottom:6px; ${mergePrimaryId == m.id ? 'background:#FFF8E1; border-color:#F59E0B;' : ''}">
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; flex:1;"><input type="radio" name="mg-primary" ${mergePrimaryId == m.id ? 'checked' : ''} onchange="setMergePrimary(${m.id})">
+            <span><strong>${m.name}</strong><br><span style="font-family:'DM Mono',monospace; font-size:11px; color:var(--text3);">${mitraCodes(m).join(', ')}</span></span></label>
+            <span style="font-size:11px; color:var(--text2); text-align:right;">${st.po} PO<br>${rp(st.tot)}</span>
+            <button class="btn-outline" style="padding:3px 8px;" onclick="removeMergeItem(${m.id})" title="Keluarkan dari gabungan">&times;</button></div>`;
+    }).join('') || '<div style="color:var(--text3); font-size:12px;">Belum ada mitra. Cari dan tambahkan di atas.</div>';
+    let primary = items.find(m => m.id == mergePrimaryId);
+    if (!mergeNameTouched && primary) document.getElementById('mg-name').value = primary.name;
+    let po = 0, tot = 0, codes = [];
+    items.forEach(m => { let st = mitraStats(m); po += st.po; tot += st.tot; mitraCodes(m).forEach(c => codes.push(c)); });
+    document.getElementById('mg-preview').innerHTML = items.length >= 2
+        ? 'Hasil: <b>1 mitra</b> dengan <b>' + codes.length + ' kode</b> (' + codes.join(', ') + ') &middot; total <b>' + po + ' PO</b> senilai <b>' + rp(tot) + '</b>. Kode utama: <b>' + (primary ? (primary.code || '') : '-') + '</b>.'
+        : '<span style="color:var(--text3);">Tambahkan minimal 2 mitra untuk digabung.</span>';
+    renderMergeCandidates();
+}
+function confirmMerge() {
+    let items = mergeIds.map(id => mitras.find(x => x.id == id)).filter(Boolean);
+    if (items.length < 2) { toast('Pilih minimal 2 mitra untuk digabung.', true); return; }
+    if (items.some(m => mitraBrand(m) !== mitraBrand(items[0]))) { toast('Hanya mitra dalam satu brand yang bisa digabung.', true); return; }
+    let primary = items.find(m => m.id == mergePrimaryId) || items[0];
+    let finalName = document.getElementById('mg-name').value.trim() || primary.name;
+    if (!confirm('Gabungkan ' + items.length + ' mitra menjadi satu: ' + finalName + '?')) return;
+    mergeMitras(primary.id, items.filter(m => m.id !== primary.id).map(m => m.id), finalName);
+}
+function mergeKeyedRecord(store, fromCodes, toCode, withPlan) {
+    fromCodes.forEach(fc => {
+        if (fc === toCode || !store[fc]) return;
+        let src = store[fc], dst = store[toCode] || (store[toCode] = withPlan ? { log: [], nextDate: '', plan: '' } : { log: [], nextDate: '' });
+        dst.log = (dst.log || []).concat(src.log || []).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        if (!dst.nextDate && src.nextDate) { dst.nextDate = src.nextDate; if (withPlan) dst.plan = src.plan || ''; }
+        delete store[fc];
+    });
+}
+function mergeMitras(primaryId, otherIds, finalName) {
+    let P = mitras.find(x => x.id == primaryId);
+    let others = otherIds.map(id => mitras.find(x => x.id == id)).filter(Boolean);
+    if (!P || !others.length) return;
+    let pc = (P.code || '').trim().toUpperCase(), b = mitraBrand(P);
+    let codes = new Set(mitraCodes(P));
+    others.forEach(O => {
+        let ocodes = mitraCodes(O);
+        ocodes.forEach(c => codes.add(c));
+        // lengkapi data kosong dari mitra yang digabung
+        if (!P.area && O.area) P.area = O.area;
+        if (!P.payment && O.payment) { P.payment = O.payment; P.tempoDays = O.tempoDays || 0; }
+        if (!P.wa && O.wa) P.wa = O.wa;
+        if (O.terms && O.terms.trim()) {
+            if (!P.terms || !P.terms.trim()) P.terms = O.terms;
+            else if (P.terms.indexOf(O.terms.trim()) === -1) P.terms = P.terms.trim() + '\n[' + (O.code || '') + '] ' + O.terms.trim();
+        }
+        if ((!P.city || P.city === '-') && O.city && O.city !== '-') P.city = O.city;
+        if ((!P.prov || P.prov === '-') && O.prov && O.prov !== '-') P.prov = O.prov;
+        // follow up & visit semua kode digabung ke kode utama, event kalender lama dibersihkan
+        if (b === activeBrandName()) {
+            mergeKeyedRecord(followUps, ocodes, pc, false);
+            mergeKeyedRecord(visitLogs, ocodes, pc, true);
+            ocodes.forEach(c => { todos = todos.filter(t => t.id !== 'FU_' + b + '_' + c && t.id !== 'VS_' + b + '_' + c); });
+        }
+    });
+    P.codes = Array.from(codes).filter(c => c !== pc);
+    P.name = finalName || P.name; P.nameSource = 'manual';
+    mitras = mitras.filter(x => !others.includes(x));
+    if (b === activeBrandName()) {
+        if (followUps[pc] && followUps[pc].nextDate) upsertFollowUpEvent(pc, P.name, followUps[pc].nextDate);
+        if (visitLogs[pc] && visitLogs[pc].nextDate) upsertVisitEvent(pc, P.name, visitLogs[pc].nextDate, visitLogs[pc].plan || '');
+    }
+    localStorage.setItem('nvmee_mitras', JSON.stringify(mitras));
+    localStorage.setItem('nvmee_todos', JSON.stringify(todos));
+    selectedMitra.clear();
+    saveActiveBrandData(); closeMergeModal();
+    saveToCloud(); renderMitraList(); updateDashboard(); renderRadar(); renderVisitPage();
+    toast('Digabung: ' + P.name + ' sekarang punya ' + (P.codes.length + 1) + ' kode customer.');
+}
+function splitMitraCode(primaryId, code) {
+    let P = mitras.find(x => x.id == primaryId); if (!P) return;
+    code = String(code).toUpperCase();
+    if (!(P.codes || []).includes(code)) return;
+    if (!confirm('Pisahkan kode ' + code + ' dari ' + P.name + ' menjadi mitra sendiri?\n\nPO dengan kode itu kembali jadi mitra tersendiri. Catatan follow up dan visit yang sudah tergabung tetap berada di mitra utama.')) return;
+    P.codes = P.codes.filter(c => c !== code);
+    let inv = savedInvoices.find(i => brandOf(i) === mitraBrand(P) && (i.custCode || '').trim().toUpperCase() === code);
+    mitras.push({ id: Date.now() + Math.floor(Math.random() * 100000), name: (inv && inv.customer) ? inv.customer : P.name, code: code, area: P.area || '', city: P.city || '-', prov: P.prov || '-', status: P.status || 'reguler', yearlyOrders: {}, brand: mitraBrand(P), nameSource: 'npwp', payment: P.payment || '', tempoDays: P.tempoDays || 0 });
+    localStorage.setItem('nvmee_mitras', JSON.stringify(mitras));
+    saveToCloud(); renderMitraList(); updateDashboard(); renderRadar(); renderVisitPage();
+    openMitraInfo(P.id);
+    toast('Kode ' + code + ' dipisahkan menjadi mitra sendiri.');
+}
+function renderMitraCodes(m) {
+    let el = document.getElementById('mi-codes'); if (!el) return;
+    let extra = m.codes || [];
+    el.innerHTML = '<div style="font-size:11px; font-weight:700; color:var(--text2); margin-bottom:6px;">KODE CUSTOMER' + (extra.length ? ' (' + (extra.length + 1) + ' kode digabung)' : '') + '</div>' +
+        '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">' +
+        '<span class="mitra-badge" style="background:#FFF8E1; border:1px solid #F59E0B; color:#B7791F;">' + (m.code || '-') + ' (utama)</span>' +
+        extra.map(c => `<span class="mitra-badge" style="background:#fff; border:1px solid var(--border);">${c} <a href="#" style="color:var(--red); margin-left:4px;" onclick="splitMitraCode(${m.id}, '${c}'); return false;" title="Pisahkan kode ini">pisahkan</a></span>`).join('') +
+        `<button class="btn-outline" style="padding:3px 10px; font-size:11px;" onclick="closeMitraInfo(); openMergeModal([${m.id}])">🔗 Gabungkan dengan mitra lain</button></div>`;
+}
 function setMitraArea(id, val) {
     let m = mitras.find(x => x.id == id);
     if (!m) return;
@@ -2185,7 +2481,7 @@ function saveMitra() {
     if(!name) return toast('Nama Mitra wajib diisi!', true);
     let code = document.getElementById('mitra-code').value.trim().toUpperCase();
     if (!code) return toast('Customer Code wajib diisi!', true);
-    if (code && mitras.some(x => x.id != id && mitraBrand(x) === (currentBrand || 'NVMEE') && (x.code || '').toUpperCase() === code)) return toast('Customer Code ini sudah dipakai mitra lain!', true);
+    if (code && mitras.some(x => x.id != id && mitraBrand(x) === (currentBrand || 'NVMEE') && mitraCodes(x).includes(code))) return toast('Customer Code ini sudah dipakai mitra lain!', true);
     let newData = { id: id ? parseInt(id) : Date.now(), name: name, code: code, area: document.getElementById('mitra-area').value, city: document.getElementById('mitra-city').value.trim(), prov: document.getElementById('mitra-prov').value.trim(), status: document.getElementById('mitra-status').value, yearlyOrders: tempYearlyOrders, brand: currentBrand || 'NVMEE', wa: ((id ? mitras.find(x => x.id == id) : null) || {}).wa || '', nameSource: (() => { let old = id ? mitras.find(x => x.id == id) : null; if (!old) return 'manual'; return old.name !== name ? 'manual' : old.nameSource; })() };
     if(id) { let idx = mitras.findIndex(x => x.id == id); if(idx !== -1) mitras[idx] = Object.assign({}, mitras[idx], newData); } else mitras.push(newData);
     localStorage.setItem('nvmee_mitras', JSON.stringify(mitras));
@@ -2198,7 +2494,10 @@ function deleteMitra() { let id = document.getElementById('mitra-id').value; if(
 function getEffectiveDate(inv) { return new Date(inv.paidDate || inv.timestamp); }
 function getMonthKey(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
 
+const ADMIN_USERS = ['Robsie'];
+function isAdmin() { return !!currentUser && ADMIN_USERS.includes(currentUser.username); }
 function switchView(id, el) {
+  if (id === 'view-target' && !isAdmin()) return toast('Menu Target hanya bisa diakses admin.', true);
   document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   if (id === 'view-report') document.getElementById('view-report-detail').classList.remove('active');
@@ -2227,6 +2526,7 @@ function toast(msg, isErr) {
 // TARGET LOGIC
 // ==========================================
 function saveTarget(type) {
+    if (!isAdmin()) return toast('Hanya admin yang bisa mengatur target.', true);
     if (type === 'yearly') {
         let y = document.getElementById('target-year-input').value;
         let v = parseFloat(document.getElementById('target-year-val').value);
@@ -2245,6 +2545,7 @@ function saveTarget(type) {
 }
 
 function deleteTarget(type, key) {
+    if (!isAdmin()) return toast('Hanya admin yang bisa menghapus target.', true);
     if(!confirm(`Hapus target ${type} ini?`)) return;
     if(type === 'yearly') delete tgt().yearly[key]; else delete tgt().monthly[key];
     localStorage.setItem('nvmee_targets', JSON.stringify(targets));
@@ -2341,7 +2642,28 @@ function exitBrand() {
     applyBrandUI();
     switchView('view-home', document.getElementById('nav-home'));
 }
+function toggleBrandSwitch(e) {
+    if (e) e.stopPropagation();
+    let list = document.getElementById('brand-switch-list');
+    let open = list.style.display !== 'block';
+    if (open) {
+        list.innerHTML = BRANDS.filter(b => b !== currentBrand).map(b =>
+            `<div class="brand-switch-item" onclick="pickBrand('${b}')"><span style="color:${BRAND_COLORS[b]};">&#9679;</span>${b}</div>`
+        ).join('');
+    }
+    list.style.display = open ? 'block' : 'none';
+    document.getElementById('brand-switch-arrow').style.transform = open ? 'rotate(180deg)' : '';
+}
+function closeBrandSwitch() {
+    let list = document.getElementById('brand-switch-list');
+    if (list) list.style.display = 'none';
+    let arrow = document.getElementById('brand-switch-arrow');
+    if (arrow) arrow.style.transform = '';
+}
+function pickBrand(b) { closeBrandSwitch(); enterBrand(b); }
+document.addEventListener('click', e => { if (!e.target.closest('#brand-banner')) closeBrandSwitch(); });
 function applyBrandUI() {
+    closeBrandSwitch();
 document.querySelectorAll('[data-brand-only]').forEach(el => { el.style.display = currentBrand ? '' : 'none'; });
     selectedMitra.clear(); mitraOnlyNoArea = false; let oc = document.getElementById('mitra-only-noarea'); if (oc) oc.checked = false;
     let banner = document.getElementById('brand-banner');
@@ -2359,8 +2681,7 @@ document.querySelectorAll('[data-brand-only]').forEach(el => { el.style.display 
     let h1 = document.querySelector('#view-dashboard .page-header h1');
     if (h1) h1.textContent = currentBrand ? 'Dashboard ' + currentBrand : 'Dashboard Mitra';
     let navT = document.getElementById('nav-target');
-    if (navT) navT.textContent = currentBrand ? '🎯 Target' : '🎯 Target All Brand';
-    let tH = document.querySelector('#view-target .page-header h1');
+    if (navT) { navT.textContent = currentBrand ? '🎯 Target' : '🎯 Target All Brand'; navT.style.display = isAdmin() ? '' : 'none'; }    let tH = document.querySelector('#view-target .page-header h1');
     if (tH) tH.textContent = currentBrand ? 'Pengaturan Target ' + currentBrand : 'Pengaturan Target All Brand';
     renderBrandLegend();
 }
@@ -2406,10 +2727,11 @@ function followUpsOf(b) { return (b === activeBrandName()) ? followUps : ((brand
 function computeRadar(brand, today) {
     let todayN = dayNum(today || new Date());
     let fus = followUpsOf(brand);
+    let cm = canonMapBuild();
     let by = {};
     savedInvoices.forEach(inv => {
         if (brandOf(inv) !== brand || !inv.custCode) return;
-        let k = inv.custCode.trim().toUpperCase();
+        let k = canonOfWith(cm, inv);
         let o = by[k] || (by[k] = { code: k, days: new Set(), po: 0, total: 0 });
         o.days.add(dayNum(getEffectiveDate(inv))); o.po++; o.total += (inv.total || 0);
     });
@@ -2541,9 +2863,10 @@ function radarItem(code) { return computeRadar(currentBrand, new Date()).find(x 
 
 // riwayat order per bulan (dari bulan order pertama sampai bulan ini, bulan tanpa order tetap tampil)
 function monthlyOrders(code) {
+    let codeSet = new Set(mitraOfCode(code) ? mitraCodes(mitraOfCode(code)) : [code]);
     let by = {};
     savedInvoices.forEach(inv => {
-        if (brandOf(inv) !== currentBrand || (inv.custCode || '').trim().toUpperCase() !== code) return;
+        if (brandOf(inv) !== currentBrand || !codeSet.has((inv.custCode || '').trim().toUpperCase())) return;
         let k = getMonthKey(getEffectiveDate(inv));
         let o = by[k] || (by[k] = { key: k, po: 0, total: 0 });
         o.po++; o.total += (inv.total || 0);
@@ -2564,7 +2887,7 @@ function phoneSuggestions(code) {
     let out = [], seen = new Set();
     let add = (n, src) => { n = normWa(n); if (validWa(n) && !seen.has(n)) { seen.add(n); out.push({ num: n, src: src }); } };
     mitras.forEach(m => { if (m.code && m.code.trim().toUpperCase() === code && mitraBrand(m) !== currentBrand && m.wa) add(m.wa, 'tersimpan di brand lain'); });
-    savedInvoices.filter(i => (i.custCode || '').trim().toUpperCase() === code && i.phone)
+    savedInvoices.filter(i => (mitraOfCode(code) ? mitraCodes(mitraOfCode(code)) : [code]).includes((i.custCode || '').trim().toUpperCase()) && i.phone)
         .sort((a, b) => getEffectiveDate(b) - getEffectiveDate(a)).forEach(i => add(i.phone, 'dari data penjualan'));
     return out.slice(0, 4);
 }
@@ -2889,7 +3212,8 @@ function renderHome() {
         let year = months.reduce((a, c) => a + c, 0);
         totMonth += month; totYear += year;
         let invMonth = brandInvoices(b).filter(inv => { let d = getEffectiveDate(inv); return d.getFullYear() === yr && d.getMonth() === now.getMonth(); });
-        let custSet = new Set(invMonth.map(inv => (inv.custCode || inv.customer || '').toUpperCase()));
+        let cmH = canonMapBuild();
+        let custSet = new Set(invMonth.map(inv => (inv.custCode ? canonOfWith(cmH, inv) : (inv.customer || '')).toUpperCase()));
         let empty = brandInvoices(b).length === 0;
         let nFU = radarNeedCount(b);
         let nVS = visitOverdueCount(b);
@@ -2947,12 +3271,12 @@ function renderYearlyHighlights() {
     if (!elAcc) return;
     let yr = new Date().getFullYear();
     let rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
-    let mitraYear = {}, skuYear = {}, invCount = 0;
+    let mitraYear = {}, skuYear = {}, invCount = 0, cmY = canonMapBuild();
     brandInvoices().forEach(inv => {
         let d = getEffectiveDate(inv);
         if (d.getFullYear() !== yr) return;
         invCount++;
-        let k = (inv.custCode || inv.customer || '').trim().toUpperCase();
+        let k = (inv.custCode ? canonOfWith(cmY, inv) : (inv.customer || '')).trim().toUpperCase();
         if (k) {
             if (!mitraYear[k]) {
                 let mm = inv.custCode ? mitras.find(m => (m.code || '').toUpperCase() === k && mitraBrand(m) === brandOf(inv)) : null;
@@ -3059,7 +3383,7 @@ function updateDashboard() {
   let yKey = now.getFullYear().toString();
   
   let qtyA = 0, qtyB = 0, totalQty = 0;
-  let totalJawa = 0, totalLuarJawa = 0, totalNoArea = 0, noAreaCodes = new Set(); let regionOf = regionLookup();
+  let totalJawa = 0, totalLuarJawa = 0, totalNoArea = 0, noAreaCodes = new Set(); let regionOf = regionLookup(), cmTop = canonMapBuild();
   let skuCountA = {}, skuCountB = {}, mitraTotal = {}; 
   
   let calc = calculateGrandTotal(mKey); 
@@ -3072,10 +3396,10 @@ brandInvoices().forEach(inv => {
     if(isCurrentMonth) {
       let t = inv.total || 0; 
       let rg = regionOf(inv);
-      if (rg === 'jawa') totalJawa += t; else if (rg === 'luar_jawa') totalLuarJawa += t; else { totalNoArea += t; noAreaCodes.add((inv.custCode || inv.customer || '?').toUpperCase()); }
+      if (rg === 'jawa') totalJawa += t; else if (rg === 'luar_jawa') totalLuarJawa += t; else { totalNoArea += t; noAreaCodes.add((inv.custCode ? canonOfWith(cmTop, inv) : (inv.customer || '?')).toUpperCase()); }
 
       if(inv.custCode || inv.customer) { 
-        let keyName = (inv.custCode || inv.customer).trim().toUpperCase();
+        let keyName = (inv.custCode ? canonOfWith(cmTop, inv) : inv.customer).trim().toUpperCase();
         if (!mitraTotal[keyName]) { let mm = inv.custCode ? mitras.find(x => (x.code || '').toUpperCase() === keyName && mitraBrand(x) === brandOf(inv)) : null; mitraTotal[keyName] = { name: mm ? mm.name : (inv.customer || keyName).trim(), total: 0 }; }
         mitraTotal[keyName].total += t;
       }
@@ -3243,7 +3567,7 @@ if(targetM) {
               <div class="widget-val" style="color:var(--red);">- Rp ${returVal.toLocaleString('id-ID')}</div>
           </div>`
        : '<div style="font-size:11px; color:var(--text3); padding: 10px;">Belum ada retur bulan ini. Klik tombol Input Retur di atas.</div>';
-   let omset = 0, qty = 0, jawa = 0, luar = 0, noArea = 0, noAreaCodes = new Set(); let regionOf = regionLookup();
+   let omset = 0, qty = 0, jawa = 0, luar = 0, noArea = 0, noAreaCodes = new Set(); let regionOf = regionLookup(), cmTop = canonMapBuild();
    let skuCountA = {}, skuCountB = {}, rdMitra = {}; 
    let weekly = [0, 0, 0, 0];
    let qtyA = 0, qtyB = 0;
@@ -3252,7 +3576,7 @@ if(targetM) {
       let d = getEffectiveDate(inv);
       if(d.getFullYear() == year && d.getMonth() == month) {
          let t = inv.total || 0; omset += t; qty += (inv.totalQty || 0);
-         let rg = regionOf(inv); if(rg === 'jawa') jawa += t; else if(rg === 'luar_jawa') luar += t; else { noArea += t; noAreaCodes.add((inv.custCode || inv.customer || '?').toUpperCase()); }
+         let rg = regionOf(inv); if(rg === 'jawa') jawa += t; else if(rg === 'luar_jawa') luar += t; else { noArea += t; noAreaCodes.add((inv.custCode ? canonOfWith(cmTop, inv) : (inv.customer || '?')).toUpperCase()); }
          
          if(inv.customer) { let rawName = inv.customer.trim(); let keyName = rawName.toUpperCase(); if(!rdMitra[keyName]) rdMitra[keyName] = {name: rawName, total: 0}; rdMitra[keyName].total += t; }
          let dateNum = d.getDate(); let wIdx = Math.ceil(dateNum / 7) - 1; if (wIdx > 3) wIdx = 3; 
@@ -3396,7 +3720,7 @@ function renderCalendar() {
         let dS = getFormattedDate(currentYear, currentMonth, i), isT = (dS === td) ? 'today' : '';
         let dt = todos.filter(t => t.date === dS && inScope(t)).sort((a, b) => (a.time || '23:59').localeCompare(b.time || '23:59'));
         let pH = dt.map(t => `<div class="task-pill ${t.color} ${t.done ? 'done' : ''}" ${brandPillStyle(t)} onclick="event.stopPropagation(); openEditTodo('${t.id}')">${t.time ? `[${t.time}] ` : ''}${t.title}</div>`).join('');
-        let moods = moodLog[dS] || [];
+        let moods = [];
         let moodH = moods.map(m => `<span class="mood-badge ${m.color}" title="${m.username}">${m.mood}</span>`).join('');
         gr.innerHTML += `<div class="day-full ${isT}" onclick="openTodoModal('${dS}')"><div class="day-top-row">${moodH ? `<span class="mood-badge-row">${moodH}</span>` : '<span></span>'}<div class="day-num">${i}</div></div>${pH}</div>`;
     }
@@ -3439,7 +3763,7 @@ function soParseDate(v) {
 function soGuessRegion(addr) { addr = (addr || '').toLowerCase(); return SO_JAWA_KW.some(k => addr.includes(k)) ? 'jawa' : 'luar_jawa'; }
 function soFindMitraByCode(code, brand) {
     if (!code) return null;
-    return mitras.find(m => (m.code || '').trim().toUpperCase() === code.trim().toUpperCase() && mitraBrand(m) === (brand || 'NVMEE')) || null;
+    return mitras.find(m => mitraBrand(m) === (brand || 'NVMEE') && mitraCodes(m).includes(code.trim().toUpperCase())) || null;
 }
 
 // Baca baris Excel -> kelompokkan per invoice
@@ -3631,6 +3955,594 @@ function processHistoricalExcelData(data) {
         else toast(`Import selesai. (Tidak ada data baru${importStats.skippedNoBrand ? ' - ' + importStats.skippedNoBrand + ' baris dilewati karena brand tidak dikenali' : (importNoCode.length ? ' - ' + importNoCode.length + ' invoice dilewati karena Customer Code kosong' : ' / data sudah ada')})`);
     });
 }
+// =====================================================
+// REPORT TAHUNAN, REPORT ALL BRAND & WORKPLAN / KPI
+// =====================================================
+function catalogOfBrand(b) { return ((b === activeBrandName()) ? CATALOG : ((brandStores.catalog || {})[b])) || []; }
+function skuInfo(b, sku) { let p = catalogOfBrand(b).find(x => x.sku === sku); return { cat: p ? String(p.category || 'A').toUpperCase().trim() : 'A', name: p ? p.name : '' }; }
+function rpFmt(n) { return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID'); }
+function scopeLabel() { return currentBrand || 'All Brand'; }
+function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function growthTxt(a, b) { if (!b) return a > 0 ? 'baru' : '-'; let p = Math.round((a - b) / Math.abs(b) * 100); return (p > 0 ? '+' : '') + p + '%'; }
+function growthColor(a, b) { if (!b) return 'var(--text3)'; return a >= b ? 'var(--green)' : 'var(--red)'; }
+function pctOf(a, b) { return b ? Math.round(a / b * 100) : 0; }
+
+// ---------- menu & label mengikuti mode (brand / all brand) ----------
+const _baseApplyBrandUI = applyBrandUI;
+applyBrandUI = function () {
+    _baseApplyBrandUI();
+    let label = currentBrand || 'Semua Brand';
+    ['view-dashboard', 'view-report-detail'].forEach(id => {
+        let root = document.getElementById(id); if (!root) return;
+        let w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+        while ((n = w.nextNode())) {
+            if (/NVMEE|Pandaoma|Reebit|Honey BOO|Semua Brand/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/NVMEE|Pandaoma|Reebit|Honey BOO|Semua Brand/g, label);
+        }
+    });
+    let set = (id, txt) => { let el = document.getElementById(id); if (el) el.textContent = txt; };
+    set('nav-report', currentBrand ? '📁 Report Bulanan' : '📁 Report Bulanan All Brand');
+    set('nav-annual', currentBrand ? '📊 Report Tahunan' : '📊 Report Tahunan All Brand');
+    set('nav-workplan', currentBrand ? '🗂️ Workplan / KPI' : '🗂️ Workplan / KPI All Brand');
+};
+
+const _baseUpdateDashboard = updateDashboard;
+updateDashboard = function () {
+    _baseUpdateDashboard();
+    let on = id => { let el = document.getElementById(id); return el && el.classList.contains('active'); };
+    if (on('view-annual')) renderAnnual();
+    if (on('view-workplan')) renderWorkplan();
+};
+
+// ---------- REPORT BULANAN (berlaku untuk brand & all brand) ----------
+renderReportList = function () {
+    let reportGrid = document.getElementById('report-grid');
+    let h1 = document.querySelector('#view-report .page-header h1');
+    if (h1) h1.textContent = currentBrand ? 'Laporan Bulanan ' + currentBrand : 'Laporan Bulanan All Brand';
+    let grouped = {}, now = new Date(), yr = now.getFullYear();
+    let mk = (y, m) => {
+        let key = y + '-' + String(m + 1).padStart(2, '0');
+        return grouped[key] || (grouped[key] = { label: monthNamesAll[m] + ' ' + y, year: y, month: m, qty: 0, qtyA: 0, qtyB: 0, inv: 0 });
+    };
+    for (let i = 0; i <= now.getMonth(); i++) mk(yr, i);
+    brandInvoices().forEach(inv => {
+        let d = getEffectiveDate(inv), g = mk(d.getFullYear(), d.getMonth()), b = brandOf(inv);
+        g.qty += (inv.totalQty || 0); g.inv++;
+        (inv.items || []).forEach(it => { if (!it.sku) return; if (skuInfo(b, it.sku).cat === 'B') g.qtyB += (it.qty || 0); else g.qtyA += (it.qty || 0); });
+    });
+    Object.keys(monthlyExtras).forEach(k => {
+        let p = k.split('|'); if (p.length !== 2) return;
+        if (currentBrand && p[0] !== currentBrand) return;
+        let [yy, mm] = p[1].split('-'); mk(parseInt(yy), parseInt(mm) - 1);
+    });
+    let keys = Object.keys(grouped).sort().reverse();
+    if (!keys.length) { reportGrid.innerHTML = '<div style="color:var(--text3); font-size:12px; grid-column:1/-1; text-align:center;">Belum ada arsip laporan.</div>'; return; }
+    let sc = currentBrand || 'Semua Brand';
+    reportGrid.innerHTML = keys.map(key => {
+        let g = grouped[key], isCurrent = (now.getFullYear() === g.year && now.getMonth() === g.month);
+        let badge = isCurrent ? '<span style="background:var(--accent); color:#fff; padding:2px 6px; border-radius:4px; font-size:9px;">BULAN INI</span>' : '';
+        let calc = calculateGrandTotal(key);
+        return `<div class="card" style="cursor:pointer; transition:0.2s; position:relative;" onclick="showReportDetail('${key}')" onmouseover="this.style.borderColor='var(--accent-light)'" onmouseout="this.style.borderColor='var(--border)'">
+           <div style="font-size:16px; font-weight:800; color:var(--text); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">${g.label} ${badge}</div>
+           <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text3); margin-bottom:2px;"><span>Raw ${sc}</span><span>Rp ${calc.totalRawNVMEE.toLocaleString('id-ID')}</span></div>
+           <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--text2); margin-bottom:4px; font-weight:bold;"><span>GRAND TOTAL FINAL</span><strong style="font-family:'DM Mono',monospace; color:var(--accent);">Rp ${calc.grandTotalFinal.toLocaleString('id-ID')}</strong></div>
+           <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text2); border-top: 1px dashed var(--surface2); padding-top: 6px; margin-top: 4px;"><span>Total QTY &middot; ${g.inv} invoice</span><strong style="color:var(--text);">${g.qty.toLocaleString('id-ID')} Pcs</strong></div>
+           <div style="font-size:10px; color:var(--text3); text-align:right; margin-top:2px; font-weight:600;">Kat A: ${g.qtyA.toLocaleString('id-ID')} | Kat B: ${g.qtyB.toLocaleString('id-ID')}</div></div>`;
+    }).join('');
+};
+
+const _baseShowReportDetail = showReportDetail;
+showReportDetail = function (key) {
+    _baseShowReportDetail(key);
+    let all = !currentBrand;
+    ['btn-import-specific', 'btn-atur-omzet'].forEach(id => { let el = document.getElementById(id); if (el) el.style.display = all ? 'none' : ''; });
+    let box = document.getElementById('rd-brand-breakdown');
+    if (!box) {
+        box = document.createElement('div'); box.id = 'rd-brand-breakdown';
+        let anchor = document.getElementById('rm-grand-total').closest('.card');
+        anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    }
+    if (!all) { box.innerHTML = ''; return; }
+    // rincian per brand
+    let rows = BRANDS.map(b => {
+        let c = calculateGrandTotal(key, b);
+        let n = brandInvoices(b).filter(inv => getMonthKey(getEffectiveDate(inv)) === key).length;
+        return { b: b, c: c, n: n };
+    });
+    let tot = rows.reduce((a, r) => a + r.c.grandTotalFinal, 0);
+    box.innerHTML = `<div class="card"><div class="card-title">🏷️ Rincian per Brand</div>
+        <div style="overflow-x:auto;"><table class="mitra-table"><thead><tr><th>Brand</th><th style="text-align:right;">Omzet Final</th><th style="text-align:right;">Retur</th><th style="text-align:right;">Final Setelah Retur</th><th style="text-align:right;">Kontribusi</th><th style="text-align:right;">Invoice</th></tr></thead><tbody>` +
+        rows.map(r => `<tr onclick="enterBrand('${r.b}')" title="Klik untuk masuk ke brand ${r.b}"><td style="font-weight:700; color:${BRAND_COLORS[r.b]};">&#9679; ${r.b}</td><td style="text-align:right; font-family:'DM Mono',monospace;">${rpFmt(r.c.finalNVMEE)}</td><td style="text-align:right; font-family:'DM Mono',monospace; color:var(--red);">${r.c.retur ? '- ' + rpFmt(r.c.retur) : '-'}</td><td style="text-align:right; font-family:'DM Mono',monospace; font-weight:700;">${rpFmt(r.c.grandTotalFinal)}</td><td style="text-align:right;">${pctOf(r.c.grandTotalFinal, tot)}%</td><td style="text-align:right;">${r.n}</td></tr>`).join('') +
+        `</tbody></table></div></div>`;
+    // SKU & qty kategori memakai katalog masing-masing brand
+    let [year, month] = key.split('-').map(Number), skuA = {}, skuB = {}, qtyA = 0, qtyB = 0, qty = 0;
+    brandInvoices().forEach(inv => {
+        let d = getEffectiveDate(inv); if (d.getFullYear() !== year || d.getMonth() !== month - 1) return;
+        qty += (inv.totalQty || 0);
+        (inv.items || []).forEach(it => {
+            if (!it.sku) return; let b = brandOf(inv), k = it.sku + ' · ' + b, q = it.qty || 0;
+            if (skuInfo(b, it.sku).cat === 'B') { skuB[k] = (skuB[k] || 0) + q; qtyB += q; } else { skuA[k] = (skuA[k] || 0) + q; qtyA += q; }
+        });
+    });
+    let list = o => { let a = Object.keys(o).map(k => ({ k: k, q: o[k] })).sort((x, y) => y.q - x.q).slice(0, 10); return a.length ? a.map((s, i) => `<li><div>${i + 1}. <strong>${escHtml(s.k)}</strong></div><div class="badge">${s.q} Pcs</div></li>`).join('') : '<li>Belum ada data</li>'; };
+    document.getElementById('rd-top-sku-a').innerHTML = list(skuA);
+    document.getElementById('rd-top-sku-b').innerHTML = list(skuB);
+    document.getElementById('rm-qty').innerHTML = `${qty.toLocaleString('id-ID')} Pcs<br><span style="font-size:11px;color:var(--text2);font-weight:600;">Kat A: ${qtyA.toLocaleString('id-ID')} | Kat B: ${qtyB.toLocaleString('id-ID')}</span>`;
+};
+
+// ---------- REPORT TAHUNAN ----------
+let annualYear = new Date().getFullYear();
+let annualChartInstance = null;
+function annualYearsAvailable() {
+    let s = new Set([new Date().getFullYear()]);
+    brandInvoices(currentBrand).forEach(inv => s.add(getEffectiveDate(inv).getFullYear()));
+    return Array.from(s).sort((a, b) => b - a);
+}
+function computeAnnual(scope, year) {
+    let invs = brandInvoices(scope), regionOf = regionLookup(), cm = canonMapBuild();
+    let now = new Date(), lastIdx = (year === now.getFullYear()) ? now.getMonth() : (year > now.getFullYear() ? -1 : 11);
+    let T = tgtOf(scope || 'ALL');
+    let months = [];
+    for (let i = 0; i < 12; i++) {
+        let key = year + '-' + String(i + 1).padStart(2, '0');
+        let c = calculateGrandTotal(key, scope), p = calculateGrandTotal((year - 1) + '-' + String(i + 1).padStart(2, '0'), scope);
+        months.push({ key: key, i: i, raw: c.totalRawNVMEE, final: c.finalNVMEE, retur: c.retur, net: c.grandTotalFinal, prevNet: p.grandTotalFinal, inv: 0, qty: 0, mitra: new Set(), target: T.monthly[key] || 0 });
+    }
+    let mit = {}, sku = {}, firstOrder = {}, area = { jawa: 0, luar_jawa: 0, kosong: 0 }, prevMitra = new Set(), qtyA = 0, qtyB = 0, invCount = 0, brandStat = {};
+    BRANDS.forEach(b => brandStat[b] = { b: b, net: 0, prevNet: 0, prevSame: 0, inv: 0, mitra: new Set() });
+    invs.forEach(inv => {
+        let d = getEffectiveDate(inv), y = d.getFullYear(), b = brandOf(inv);
+        let code = inv.custCode ? canonOfWith(cm, inv) : String(inv.customer || '').trim().toUpperCase();
+        let key = b + '|' + code, ts = d.getTime();
+        if (!firstOrder[key] || ts < firstOrder[key]) firstOrder[key] = ts;
+        if (y === year - 1) prevMitra.add(key);
+        if (y !== year) return;
+        let m = months[d.getMonth()], t = inv.total || 0;
+        invCount++; m.inv++; m.qty += (inv.totalQty || 0); m.mitra.add(key);
+        if (brandStat[b]) { brandStat[b].inv++; brandStat[b].mitra.add(key); }
+        let o = mit[key];
+        if (!o) {
+            let mm = inv.custCode ? mitras.find(x => mitraBrand(x) === b && (x.code || '').trim().toUpperCase() === code) : null;
+            o = mit[key] = { key: key, brand: b, code: code, name: mm ? mm.name : (inv.customer || code), raw: 0, inv: 0, months: new Set(), area: mm ? (mm.area || '') : '' };
+        }
+        o.raw += t; o.inv++; o.months.add(d.getMonth());
+        let rg = regionOf(inv) || 'kosong'; area[rg] = (area[rg] || 0) + t;
+        (inv.items || []).forEach(it => {
+            if (!it.sku) return;
+            let si = skuInfo(b, it.sku), k = b + '|' + it.sku, q = it.qty || 0;
+            let s = sku[k] || (sku[k] = { sku: it.sku, brand: b, name: si.name, cat: si.cat, qty: 0, val: 0 });
+            s.qty += q; s.val += q * (it.price || 0);
+            if (si.cat === 'B') qtyB += q; else qtyA += q;
+        });
+    });
+    BRANDS.forEach(b => {
+        for (let i = 0; i < 12; i++) {
+            let k = year + '-' + String(i + 1).padStart(2, '0'), pk = (year - 1) + '-' + String(i + 1).padStart(2, '0');
+            if (scope && scope !== b) continue;
+            let pn = calculateGrandTotal(pk, b).grandTotalFinal;
+            brandStat[b].net += calculateGrandTotal(k, b).grandTotalFinal;
+            brandStat[b].prevNet += pn;
+            if (i <= lastIdx) brandStat[b].prevSame += pn;
+        }
+    });
+    let sum = f => months.reduce((a, m) => a + f(m), 0);
+    let mitraList = Object.values(mit).map(o => Object.assign(o, { final: o.raw / 1.11 })).sort((a, b) => b.raw - a.raw);
+    let rawTotal = mitraList.reduce((a, o) => a + o.raw, 0);
+    let top10Share = rawTotal ? mitraList.slice(0, 10).reduce((a, o) => a + o.raw, 0) / rawTotal : 0;
+    let n20 = Math.max(1, Math.ceil(mitraList.length * 0.2));
+    let top20Share = rawTotal ? mitraList.slice(0, n20).reduce((a, o) => a + o.raw, 0) / rawTotal : 0;
+    let quarters = [1, 2, 3, 4].map(q => { let ms = months.slice((q - 1) * 3, q * 3); return { q: q, net: ms.reduce((a, m) => a + m.net, 0), prevNet: ms.reduce((a, m) => a + m.prevNet, 0) }; });
+    return {
+        scope: scope, year: year, lastIdx: lastIdx, months: months, quarters: quarters,
+        final: sum(m => m.final), retur: sum(m => m.retur), net: sum(m => m.net), raw: sum(m => m.raw),
+        prevNet: sum(m => m.prevNet), prevSame: months.filter(m => m.i <= lastIdx).reduce((a, m) => a + m.prevNet, 0),
+        target: T.yearly[String(year)] || 0, invCount: invCount, qty: sum(m => m.qty), qtyA: qtyA, qtyB: qtyB,
+        mitraList: mitraList, top10Share: top10Share, top20Share: top20Share, n20: n20,
+        newMitra: mitraList.filter(o => new Date(firstOrder[o.key]).getFullYear() === year).length,
+        repeat: mitraList.filter(o => o.months.size >= 2).length,
+        churnList: Array.from(prevMitra).filter(k => !mit[k]),
+        area: area, skuList: Object.values(sku).sort((a, b) => b.qty - a.qty),
+        brandList: Object.values(brandStat).filter(s => !scope || s.b === scope).sort((a, b) => b.net - a.net)
+    };
+}
+function annualInsights(A) {
+    let out = [], yr = A.year, partial = A.lastIdx < 11 && A.lastIdx >= 0;
+    let cmpBase = partial ? A.prevSame : A.prevNet;
+    let cmpTxt = partial ? 'periode yang sama tahun ' + (yr - 1) : 'tahun ' + (yr - 1);
+    out.push(`Omzet final setelah retur <b>${rpFmt(A.net)}</b>` + (cmpBase ? `, <b style="color:${growthColor(A.net, cmpBase)}">${growthTxt(A.net, cmpBase)}</b> dibanding ${cmpTxt} (${rpFmt(cmpBase)}).` : '. Belum ada data tahun lalu untuk dibandingkan.'));
+    if (A.target) {
+        let p = pctOf(A.net, A.target);
+        out.push(`Pencapaian target tahunan <b>${p}%</b> (${rpFmt(A.net)} dari ${rpFmt(A.target)})` + (A.net < A.target ? `, kurang <b>${rpFmt(A.target - A.net)}</b>.` : '. Target tercapai 🎉'));
+    } else out.push('Target tahunan belum diatur, jadi pencapaian target belum bisa dihitung.');
+    let active = A.months.filter(m => m.i <= A.lastIdx && m.inv > 0);
+    if (active.length) {
+        let best = active.reduce((a, m) => m.net > a.net ? m : a), worst = active.reduce((a, m) => m.net < a.net ? m : a);
+        out.push(`Bulan terbaik <b>${monthNamesAll[best.i]}</b> (${rpFmt(best.net)}), bulan terlemah <b>${monthNamesAll[worst.i]}</b> (${rpFmt(worst.net)}). Rata-rata per bulan ${rpFmt(A.net / active.length)}.`);
+        let bq = A.quarters.filter(q => q.net > 0).reduce((a, q) => (!a || q.net > a.net) ? q : a, null);
+        if (bq) out.push(`Kuartal terkuat <b>Q${bq.q}</b> dengan ${rpFmt(bq.net)} (${pctOf(bq.net, A.net)}% dari omzet setahun).`);
+    }
+    if (A.mitraList.length) {
+        out.push(`<b>${A.mitraList.length} mitra</b> order tahun ini: ${A.newMitra} mitra baru, ${A.repeat} mitra order di 2 bulan atau lebih, dan <b>${A.churnList.length} mitra</b> yang order tahun lalu belum order lagi tahun ini.`);
+        out.push(`Top 10 mitra menyumbang <b>${Math.round(A.top10Share * 100)}%</b> omzet, dan ${A.n20} mitra teratas (20%) menyumbang <b>${Math.round(A.top20Share * 100)}%</b>. ` + (A.top10Share > 0.6 ? 'Omzet cukup bergantung pada sedikit mitra, jaga mitra besar dan kembangkan mitra menengah.' : 'Omzet tersebar cukup merata.'));
+    }
+    let ar = A.area, arTot = ar.jawa + ar.luar_jawa + ar.kosong;
+    if (arTot) out.push(`Pulau Jawa <b>${pctOf(ar.jawa, arTot)}%</b>, Luar Jawa <b>${pctOf(ar.luar_jawa, arTot)}%</b>` + (ar.kosong ? `, dan ${pctOf(ar.kosong, arTot)}% dari mitra yang Area-nya belum diisi.` : '.'));
+    if (A.skuList.length) {
+        let s = A.skuList[0], qt = A.qtyA + A.qtyB;
+        out.push(`SKU terlaris <b>${escHtml(s.name || s.sku)}</b>${A.scope ? '' : ' (' + s.brand + ')'} dengan ${s.qty.toLocaleString('id-ID')} pcs. Komposisi qty: Kategori A ${pctOf(A.qtyA, qt)}%, Kategori B ${pctOf(A.qtyB, qt)}%.`);
+    }
+    if (!A.scope && A.brandList.length) {
+        let big = A.brandList[0];
+        let grow = A.brandList.filter(b => (partial ? b.prevSame : b.prevNet) > 0).map(b => ({ b: b.b, g: (b.net - (partial ? b.prevSame : b.prevNet)) / (partial ? b.prevSame : b.prevNet) })).sort((a, b) => b.g - a.g)[0];
+        out.push(`Brand terbesar <b>${big.b}</b> (${pctOf(big.net, A.net)}% dari total)` + (grow ? `, pertumbuhan tertinggi <b>${grow.b}</b> (${grow.g > 0 ? '+' : ''}${Math.round(grow.g * 100)}%).` : '.'));
+    }
+    if (partial) out.push(`Catatan: tahun ${yr} masih berjalan, data dihitung sampai ${monthNamesAll[A.lastIdx]} ${yr}.`);
+    return out;
+}
+function renderAnnual() {
+    let cont = document.getElementById('annual-content'); if (!cont) return;
+    let sc = scopeLabel();
+    document.getElementById('annual-h1').textContent = 'Report Tahunan ' + sc;
+    let ys = annualYearsAvailable(); if (!ys.includes(annualYear)) annualYear = ys[0];
+    document.getElementById('annual-year').innerHTML = ys.map(y => `<option value="${y}" ${y === annualYear ? 'selected' : ''}>${y}</option>`).join('');
+    let A = computeAnnual(currentBrand, annualYear), all = !currentBrand;
+    let partial = A.lastIdx < 11 && A.lastIdx >= 0, cmpBase = partial ? A.prevSame : A.prevNet;
+        let compact = n => { let a = Math.abs(n || 0); if (a >= 1e9) return 'Rp ' + (a / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' M'; if (a >= 1e6) return 'Rp ' + (a / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' Jt'; return rpFmt(a); };
+    let kpi = (lbl, val, sub, color, cls) => `<div class="annual-kpi ${cls || ''}"><div class="lbl">${lbl}</div><div class="val" style="color:${color || 'var(--text)'};">${val}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+    let tp = A.target ? pctOf(A.net, A.target) : 0, noPrev = !A.prevNet;
+    let html = '<div class="annual-kpi-grid">' +
+        kpi('Omzet Final Setelah Retur', compact(A.net), rpFmt(A.net) + '<br>' + (cmpBase ? `<b style="color:${growthColor(A.net, cmpBase)};">${growthTxt(A.net, cmpBase)}</b> vs ${partial ? 'periode sama ' : ''}${annualYear - 1}` : 'data ' + (annualYear - 1) + ' belum ada'), 'var(--accent)', 'main') +
+        kpi('Target Tahunan', A.target ? tp + '%' : '-', A.target ? `<div class="progress-bg" style="height:6px; margin:2px 0 6px;"><div class="progress-fill" style="width:${Math.min(100, tp)}%; background:${tp >= 100 ? 'var(--green)' : 'var(--platinum)'};"></div></div>dari ${compact(A.target)}` : 'belum diatur di menu Target', tp >= 100 ? 'var(--green)' : 'var(--platinum)') +
+        kpi('Omzet Final Sebelum Retur', compact(A.final), rpFmt(A.final) + '<br>Raw (termasuk PPN) ' + compact(A.raw)) +
+        kpi('Total Retur', A.retur ? '- ' + compact(A.retur) : 'Rp 0', A.retur ? rpFmt(A.retur) + '<br>' + pctOf(A.retur, A.final) + '% dari omzet final' : 'belum ada retur', 'var(--red)') +
+        kpi('Invoice', A.invCount.toLocaleString('id-ID'), 'rata-rata ' + compact(A.invCount ? A.final / A.invCount : 0) + ' / invoice') +
+        kpi('Mitra Order', A.mitraList.length.toLocaleString('id-ID'), noPrev ? A.repeat + ' mitra order di 2 bulan atau lebih' : A.newMitra + ' mitra baru · ' + A.repeat + ' order di 2+ bulan') +
+        kpi('Qty Terjual', A.qty.toLocaleString('id-ID') + ' pcs', 'Kat A ' + A.qtyA.toLocaleString('id-ID') + ' · Kat B ' + A.qtyB.toLocaleString('id-ID')) +
+        kpi('Tidak Order Lagi', noPrev ? '-' : A.churnList.length + ' mitra', noPrev ? 'butuh data ' + (annualYear - 1) + ' untuk dibandingkan' : 'order ' + (annualYear - 1) + ', belum order ' + annualYear, noPrev ? 'var(--text3)' : (A.churnList.length ? 'var(--red)' : 'var(--green)')) +
+        '</div>';
+    html += `<div class="card"><div class="card-title">💡 Analisis & Insight ${annualYear}</div><ul class="insight-list">${annualInsights(A).map(t => `<li>${t}</li>`).join('')}</ul></div>`;
+    html += `<div class="card"><div class="card-title">📈 Omzet Final Setelah Retur per Bulan: ${annualYear} vs ${annualYear - 1}</div><div style="height:260px;"><canvas id="annualChart"></canvas></div></div>`;
+    // tabel bulanan
+    let rows = A.months.map(m => {
+        let future = m.i > A.lastIdx, tp = m.target ? pctOf(m.net, m.target) : null;
+        if (future) return `<tr style="color:var(--text3);"><td>${monthNamesAll[m.i]}</td><td colspan="9" style="text-align:center; font-size:11px;">belum berjalan</td></tr>`;
+        return `<tr><td style="font-weight:700;">${monthNamesAll[m.i]}</td>
+            <td style="text-align:right; font-family:'DM Mono',monospace;">${rpFmt(m.final)}</td>
+            <td style="text-align:right; font-family:'DM Mono',monospace; color:var(--red);">${m.retur ? '- ' + rpFmt(m.retur) : '-'}</td>
+            <td style="text-align:right; font-family:'DM Mono',monospace; font-weight:700;">${rpFmt(m.net)}</td>
+            <td style="text-align:right; font-family:'DM Mono',monospace; color:var(--text3);">${m.prevNet ? rpFmt(m.prevNet) : '-'}</td>
+            <td style="text-align:right; font-weight:700; color:${growthColor(m.net, m.prevNet)};">${growthTxt(m.net, m.prevNet)}</td>
+            <td style="text-align:right; font-family:'DM Mono',monospace;">${m.target ? rpFmt(m.target) : '-'}</td>
+            <td style="text-align:right; font-weight:700; color:${tp === null ? 'var(--text3)' : (tp >= 100 ? 'var(--green)' : 'var(--red)')};">${tp === null ? '-' : tp + '%'}</td>
+            <td style="text-align:right;">${m.inv}</td><td style="text-align:right;">${m.mitra.size}</td></tr>`;
+    }).join('');
+    html += `<div class="card"><div class="card-title">🗓️ Rincian per Bulan</div><div style="overflow-x:auto;"><table class="mitra-table"><thead><tr><th>Bulan</th><th style="text-align:right;">Omzet Final</th><th style="text-align:right;">Retur</th><th style="text-align:right;">Setelah Retur</th><th style="text-align:right;">${annualYear - 1}</th><th style="text-align:right;">Growth</th><th style="text-align:right;">Target</th><th style="text-align:right;">Capai</th><th style="text-align:right;">Invoice</th><th style="text-align:right;">Mitra</th></tr></thead><tbody>${rows}
+        <tr style="font-weight:800;"><td>TOTAL</td><td style="text-align:right; font-family:'DM Mono',monospace;">${rpFmt(A.final)}</td><td style="text-align:right; font-family:'DM Mono',monospace; color:var(--red);">${A.retur ? '- ' + rpFmt(A.retur) : '-'}</td><td style="text-align:right; font-family:'DM Mono',monospace; color:var(--accent);">${rpFmt(A.net)}</td><td style="text-align:right; font-family:'DM Mono',monospace;">${A.prevNet ? rpFmt(A.prevNet) : '-'}</td><td style="text-align:right; color:${growthColor(A.net, cmpBase)};">${growthTxt(A.net, cmpBase)}</td><td style="text-align:right; font-family:'DM Mono',monospace;">${A.target ? rpFmt(A.target) : '-'}</td><td style="text-align:right;">${A.target ? pctOf(A.net, A.target) + '%' : '-'}</td><td style="text-align:right;">${A.invCount}</td><td style="text-align:right;">${A.mitraList.length}</td></tr></tbody></table></div></div>`;
+    // kuartal & area
+    let bar = (v, max, color) => `<div style="background:var(--surface2); border-radius:3px; height:6px; margin-top:4px;"><div style="height:6px; border-radius:3px; background:${color}; width:${max ? Math.max(2, Math.round(v / max * 100)) : 0}%;"></div></div>`;
+    let qMax = Math.max(1, ...A.quarters.map(q => q.net));
+    let qHtml = A.quarters.map(q => `<div style="margin-bottom:10px;"><div style="display:flex; justify-content:space-between; font-size:12px;"><strong>Q${q.q}</strong><span style="font-family:'DM Mono',monospace;">${rpFmt(q.net)} <span style="color:${growthColor(q.net, q.prevNet)}; font-size:10px; font-weight:700;">${q.prevNet ? growthTxt(q.net, q.prevNet) : ''}</span></span></div>${bar(q.net, qMax, 'var(--accent)')}</div>`).join('');
+    let ar = A.area, arTot = ar.jawa + ar.luar_jawa + ar.kosong;
+    let aRow = (lbl, v, color) => `<div style="margin-bottom:10px;"><div style="display:flex; justify-content:space-between; font-size:12px;"><strong>${lbl}</strong><span style="font-family:'DM Mono',monospace;">${rpFmt(v / 1.11)} · ${pctOf(v, arTot)}%</span></div>${bar(v, arTot, color)}</div>`;
+    html += `<div class="grid2" style="gap:15px;"><div class="card" style="margin-bottom:0;"><div class="card-title">📦 Omzet per Kuartal</div>${qHtml}</div>
+        <div class="card" style="margin-bottom:0;"><div class="card-title">🗺️ Omzet per Area (final)</div>${arTot ? aRow('Pulau Jawa', ar.jawa, 'var(--orange)') + aRow('Luar Pulau Jawa', ar.luar_jawa, '#2E86C1') + (ar.kosong ? aRow('Area belum diisi', ar.kosong, 'var(--red)') : '') : '<div style="color:var(--text3); font-size:12px;">Belum ada data.</div>'}</div></div>`;
+    // per brand (all brand)
+    if (all) {
+        html += `<div class="card" style="margin-top:15px;"><div class="card-title">🏷️ Analisis per Brand</div><div style="overflow-x:auto;"><table class="mitra-table"><thead><tr><th>Brand</th><th style="text-align:right;">Omzet ${annualYear}</th><th style="text-align:right;">Kontribusi</th><th style="text-align:right;">${partial ? 'Periode Sama ' : ''}${annualYear - 1}</th><th style="text-align:right;">Growth</th><th style="text-align:right;">Invoice</th><th style="text-align:right;">Mitra Order</th><th style="text-align:right;">Target</th></tr></thead><tbody>` +
+            A.brandList.map(s => { let base = partial ? s.prevSame : s.prevNet, tg = tgtOf(s.b).yearly[String(annualYear)] || 0;
+                return `<tr onclick="enterBrand('${s.b}')" title="Klik untuk masuk ke brand ${s.b}"><td style="font-weight:700; color:${BRAND_COLORS[s.b]};">&#9679; ${s.b}</td><td style="text-align:right; font-family:'DM Mono',monospace; font-weight:700;">${rpFmt(s.net)}</td><td style="text-align:right;">${pctOf(s.net, A.net)}%</td><td style="text-align:right; font-family:'DM Mono',monospace; color:var(--text3);">${base ? rpFmt(base) : '-'}</td><td style="text-align:right; font-weight:700; color:${growthColor(s.net, base)};">${growthTxt(s.net, base)}</td><td style="text-align:right;">${s.inv}</td><td style="text-align:right;">${s.mitra.size}</td><td style="text-align:right;">${tg ? pctOf(s.net, tg) + '% dari ' + rpFmt(tg) : '-'}</td></tr>`; }).join('') +
+            `</tbody></table></div></div>`;
+    }
+    // top mitra
+    let mtot = A.mitraList.reduce((a, o) => a + o.raw, 0);
+    html += `<div class="card" style="margin-top:15px;"><div class="card-title">🏆 Top 15 Mitra ${annualYear} (omzet final, sebelum retur)</div><div style="overflow-x:auto;"><table class="mitra-table"><thead><tr><th style="width:40px; text-align:center;">No</th><th>Mitra</th>${all ? '<th>Brand</th>' : ''}<th>Area</th><th style="text-align:right;">Omzet Final</th><th style="text-align:right;">Kontribusi</th><th style="text-align:right;">Invoice</th><th style="text-align:right;">Bulan Order</th></tr></thead><tbody>` +
+        (A.mitraList.length ? A.mitraList.slice(0, 15).map((o, i) => `<tr><td style="text-align:center;">${i + 1}</td><td><div style="font-weight:700;">${escHtml(o.name)}</div><div style="font-family:'DM Mono',monospace; font-size:10px; color:var(--text3);">${escHtml(o.code)}</div></td>${all ? `<td style="color:${BRAND_COLORS[o.brand]}; font-weight:700;">${o.brand}</td>` : ''}<td>${o.area === 'jawa' ? 'Pulau Jawa' : o.area === 'luar_jawa' ? 'Luar Jawa' : '<span style="color:var(--text3);">-</span>'}</td><td style="text-align:right; font-family:'DM Mono',monospace; font-weight:700;">${rpFmt(o.final)}</td><td style="text-align:right;">${mtot ? (o.raw / mtot * 100).toFixed(1) : 0}%</td><td style="text-align:right;">${o.inv}</td><td style="text-align:right;">${o.months.size} / ${A.lastIdx + 1}</td></tr>`).join('') : `<tr><td colspan="${all ? 8 : 7}" style="text-align:center; color:var(--text3); padding:20px;">Belum ada data.</td></tr>`) +
+        `</tbody></table></div></div>`;
+    // top sku
+    html += `<div class="card"><div class="card-title">🔥 Top 15 SKU ${annualYear}</div><div style="overflow-x:auto;"><table class="mitra-table"><thead><tr><th style="width:40px; text-align:center;">No</th><th>SKU</th><th>Nama Produk</th>${all ? '<th>Brand</th>' : ''}<th>Kat</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Nilai Final</th></tr></thead><tbody>` +
+        (A.skuList.length ? A.skuList.slice(0, 15).map((s, i) => `<tr><td style="text-align:center;">${i + 1}</td><td style="font-family:'DM Mono',monospace; font-size:11px;">${escHtml(s.sku)}</td><td style="font-weight:700;">${escHtml(s.name || '-')}</td>${all ? `<td style="color:${BRAND_COLORS[s.brand]}; font-weight:700;">${s.brand}</td>` : ''}<td>${s.cat}</td><td style="text-align:right; font-weight:700;">${s.qty.toLocaleString('id-ID')}</td><td style="text-align:right; font-family:'DM Mono',monospace;">${rpFmt(s.val / 1.11)}</td></tr>`).join('') : `<tr><td colspan="${all ? 7 : 6}" style="text-align:center; color:var(--text3); padding:20px;">Belum ada data.</td></tr>`) +
+        `</tbody></table></div></div>`;
+    // mitra tidak order lagi
+    let churn = A.churnList.map(k => { let p = k.split('|'), b = p[0], c = p.slice(1).join('|'); let m = mitras.find(x => mitraBrand(x) === b && (x.code || '').trim().toUpperCase() === c); return { b: b, c: c, name: m ? m.name : c }; });
+    html += `<div class="card"><div class="card-title">⚠️ Mitra Order ${annualYear - 1} tapi Belum Order ${annualYear} (${churn.length})</div>` +
+        (churn.length ? `<div style="display:flex; flex-wrap:wrap; gap:6px;">${churn.slice(0, 80).map(x => `<span class="mitra-badge" style="background:#fff; border:1px solid var(--red-border); color:var(--text); font-size:10px;">${escHtml(x.name)}${all ? ' · ' + x.b : ''}</span>`).join('')}${churn.length > 80 ? `<span style="font-size:11px; color:var(--text3);">+${churn.length - 80} lainnya (lihat di Export Excel)</span>` : ''}</div>` : '<div style="color:var(--text3); font-size:12px;">Semua mitra tahun lalu sudah order lagi tahun ini.</div>') + '</div>';
+    cont.innerHTML = html;
+    renderAnnualChart(A);
+}
+function renderAnnualChart(A) {
+    if (typeof Chart === 'undefined') return;
+    let c = document.getElementById('annualChart'); if (!c) return;
+    if (annualChartInstance) annualChartInstance.destroy();
+    let jt = v => Math.round(v / 100000) / 10;
+    annualChartInstance = new Chart(c, {
+        type: 'bar',
+        data: { labels: monthNamesAll.map(m => m.slice(0, 3)), datasets: [
+            { label: String(A.year), data: A.months.map(m => m.i > A.lastIdx ? null : jt(m.net)), backgroundColor: '#C0306A', borderRadius: 4 },
+            { label: String(A.year - 1), data: A.months.map(m => jt(m.prevNet)), backgroundColor: '#C9D6E3', borderRadius: 4 }
+        ] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } },
+            scales: { y: { beginAtZero: true, ticks: { callback: v => 'Rp ' + v + 'jt', font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } } }
+    });
+}
+function exportAnnualExcel() {
+    if (typeof XLSX === 'undefined') return toast('Library Excel belum termuat. Cek koneksi internet.', true);
+    let A = computeAnnual(currentBrand, annualYear), sc = scopeLabel(), wb = XLSX.utils.book_new(), all = !currentBrand;
+    let ring = [['Report Tahunan', sc + ' ' + annualYear], [],
+        ['Omzet final setelah retur', Math.round(A.net)], ['Omzet final sebelum retur', Math.round(A.final)], ['Retur', Math.round(A.retur)], ['Omzet raw (termasuk PPN)', Math.round(A.raw)],
+        ['Omzet tahun ' + (annualYear - 1) + ' (setelah retur)', Math.round(A.prevNet)], ['Target tahunan', A.target || '-'], ['Pencapaian target (%)', A.target ? pctOf(A.net, A.target) : '-'],
+        ['Jumlah invoice', A.invCount], ['Mitra order', A.mitraList.length], ['Mitra baru', A.newMitra], ['Mitra order di 2 bulan atau lebih', A.repeat], ['Mitra order tahun lalu, belum order tahun ini', A.churnList.length],
+        ['Qty total', A.qty], ['Qty Kategori A', A.qtyA], ['Qty Kategori B', A.qtyB], [], ['INSIGHT']].concat(annualInsights(A).map(t => [t.replace(/<[^>]+>/g, '')]));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ring), 'Ringkasan');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(A.months.map(m => ({ Bulan: monthNamesAll[m.i], 'Omzet Final': Math.round(m.final), Retur: Math.round(m.retur), 'Setelah Retur': Math.round(m.net), ['Tahun ' + (annualYear - 1)]: Math.round(m.prevNet), Target: m.target || '', 'Capai (%)': m.target ? pctOf(m.net, m.target) : '', Invoice: m.inv, 'Mitra Order': m.mitra.size, Qty: m.qty }))), 'Bulanan');
+    if (all) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(A.brandList.map(s => ({ Brand: s.b, ['Omzet ' + annualYear]: Math.round(s.net), ['Omzet ' + (annualYear - 1)]: Math.round(s.prevNet), Invoice: s.inv, 'Mitra Order': s.mitra.size }))), 'Per Brand');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(A.mitraList.map((o, i) => ({ No: i + 1, Mitra: o.name, Kode: o.code, Brand: o.brand, Area: o.area || '', 'Omzet Final': Math.round(o.final), Invoice: o.inv, 'Bulan Order': o.months.size }))), 'Mitra');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(A.skuList.map((s, i) => ({ No: i + 1, SKU: s.sku, Nama: s.name, Brand: s.brand, Kategori: s.cat, Qty: s.qty, 'Nilai Final': Math.round(s.val / 1.11) }))), 'SKU');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(A.churnList.map(k => { let p = k.split('|'), c = p.slice(1).join('|'), m = mitras.find(x => mitraBrand(x) === p[0] && (x.code || '').trim().toUpperCase() === c); return { Mitra: m ? m.name : c, Kode: c, Brand: p[0] }; })), 'Belum Order Lagi');
+    XLSX.writeFile(wb, 'Report Tahunan ' + sc + ' ' + annualYear + '.xlsx');
+    toast('Report Tahunan ' + sc + ' ' + annualYear + ' diunduh.');
+}
+
+// ---------- WORKPLAN / KPI PER KUARTAL ----------
+let wpYear = new Date().getFullYear(), wpQ = Math.ceil((new Date().getMonth() + 1) / 3);
+const WP_STATUS = { capai: { label: 'Capai', color: '#2E7D32', bg: '#E8F5E9' }, tidak: { label: 'Tidak Capai', color: '#C0392B', bg: '#FDECEA' }, jalan: { label: 'Berjalan', color: '#1565C0', bg: '#E3F2FD' } };
+function wpScope() { return currentBrand || 'ALL'; }
+function wpStore() { brandStores.workplan = brandStores.workplan || {}; let s = wpScope(); return brandStores.workplan[s] || (brandStores.workplan[s] = {}); }
+function wpKey(y, q) { return y + '-Q' + q; }
+function wpMonths(y, q) { return QUARTAL_MONTHS[q].map(m => y + '-' + String(m).padStart(2, '0')); }
+function wpQuarterEnded(y, q) { let n = new Date(), cy = n.getFullYear(), cq = Math.ceil((n.getMonth() + 1) / 3); return y < cy || (y === cy && q < cq); }
+function wpItems(y, q) { let s = wpStore(), k = wpKey(y, q); return (s[k] && s[k].items) || []; }
+function wpSum(item, f) { return Object.values(item.months || {}).reduce((a, m) => a + (parseFloat(m[f]) || 0), 0); }
+function wpStatus(item, ended) {
+    if (item.status === 'capai' || item.status === 'tidak') return item.status;
+    let t = wpSum(item, 't'), a = wpSum(item, 'a');
+    if (t > 0 && a >= t) return 'capai';
+    return ended ? 'tidak' : 'jalan';
+}
+function wpFmt(item, n) { n = parseFloat(n) || 0; return item.type === 'nominal' ? rpFmt(n) : (Math.round(n * 100) / 100).toLocaleString('id-ID') + (item.unit ? ' ' + escHtml(item.unit) : ''); }
+function wpStatusBadge(st) { let s = WP_STATUS[st]; return `<span class="mitra-badge" style="background:${s.bg}; color:${s.color}; border:1px solid ${s.color};">${s.label}</span>`; }
+function wpOpen(y, q) { wpYear = y; wpQ = q; renderWorkplan(); document.querySelector('.main-content').scrollTop = 0; }
+function renderWorkplan() {
+    let body = document.getElementById('wp-body'); if (!body) return;
+    document.getElementById('wp-h1').textContent = 'Workplan / KPI ' + scopeLabel();
+    let cy = new Date().getFullYear(), store = wpStore();
+    let years = new Set([cy - 1, cy, cy + 1, wpYear]); Object.keys(store).forEach(k => years.add(parseInt(k)));
+    document.getElementById('wp-year').innerHTML = Array.from(years).sort((a, b) => b - a).map(y => `<option value="${y}" ${y === wpYear ? 'selected' : ''}>${y}</option>`).join('');
+    document.getElementById('wp-quarter').value = String(wpQ);
+    let ended = wpQuarterEnded(wpYear, wpQ), items = wpItems(wpYear, wpQ), months = wpMonths(wpYear, wpQ), curMonth = getMonthKey(new Date());
+    document.getElementById('wp-banner').innerHTML = ended
+        ? `<div style="margin-bottom:12px; padding:10px 14px; border-radius:8px; background:var(--gold-bg); border:1px solid var(--gold-border); font-size:12px;">📁 <b>Q${wpQ} ${wpYear}</b> sudah selesai dan tersimpan di Arsip. Data tetap bisa diedit kalau ada koreksi.</div>`
+        : `<div style="margin-bottom:12px; padding:10px 14px; border-radius:8px; background:var(--accent-bg); border:1px solid var(--accent-light); font-size:12px;">🟢 <b>Q${wpQ} ${wpYear}</b> ${wpYear === cy && wpQ === Math.ceil((new Date().getMonth() + 1) / 3) ? 'sedang berjalan' : 'belum dimulai'}. Setelah kuartal selesai, otomatis masuk Arsip.</div>`;
+    let cnt = { capai: 0, tidak: 0, jalan: 0 }; items.forEach(it => cnt[wpStatus(it, ended)]++);
+    let card = (label, val, color, bg) => `<div class="summary-card" style="background:${bg}; border-color:${color};"><div class="summary-label" style="color:${color};">${label}</div><div class="summary-value" style="font-size:16px;">${val}</div></div>`;
+    document.getElementById('wp-summary').innerHTML = card('Total KPI', items.length, '#888888', '#FFFFFF') + card('Capai', cnt.capai, '#2E7D32', '#E8F5E9') + card('Berjalan', cnt.jalan, '#1565C0', '#E3F2FD') + card('Tidak Capai', cnt.tidak, '#C0392B', '#FDECEA') + card('Pencapaian', items.length ? pctOf(cnt.capai, items.length) + '%' : '-', 'var(--accent)', 'var(--accent-bg)');
+    document.getElementById('wp-head').innerHTML = `<tr><th style="width:40px; text-align:center;">No</th><th>Nama Target</th>${months.map(mk => `<th style="text-align:right;">${monthNamesAll[parseInt(mk.slice(5)) - 1]}<div style="font-size:9px; font-weight:600; color:var(--text3);">realisasi / target</div></th>`).join('')}<th style="text-align:right;">Total Kuartal</th><th>Capai / Tidak</th><th>Keterangan</th></tr>`;
+    body.innerHTML = items.length ? items.map((it, i) => {
+        let cells = months.map(mk => {
+            let m = (it.months || {})[mk] || {}, t = parseFloat(m.t) || 0, a = parseFloat(m.a) || 0;
+            if (!t && !a) return '<td style="text-align:right; color:var(--text3);">-</td>';
+            let done = mk < curMonth, col = (t && a >= t) ? 'var(--green)' : (done ? 'var(--red)' : 'var(--text)');
+            return `<td style="text-align:right;"><div style="font-family:'DM Mono',monospace; font-weight:700; color:${col};">${wpFmt(it, a)}</div><div style="font-size:10px; color:var(--text3);">/ ${wpFmt(it, t)}${t ? ' · ' + pctOf(a, t) + '%' : ''}</div></td>`;
+        }).join('');
+        let T = wpSum(it, 't'), A = wpSum(it, 'a'), p = T ? Math.min(100, pctOf(A, T)) : 0, st = wpStatus(it, ended);
+        return `<tr onclick="openWpModal('${it.id}')"><td style="text-align:center;">${i + 1}</td>
+            <td><div style="font-weight:700;">${escHtml(it.name)}</div><div style="font-size:10px; color:var(--text3);">${it.type === 'nominal' ? 'Nominal (Rp)' : 'Quantity'}${it.by ? ' · ' + escHtml(it.by) : ''}</div></td>${cells}
+            <td style="text-align:right; min-width:130px;"><div style="font-family:'DM Mono',monospace; font-weight:800;">${wpFmt(it, A)}</div><div style="font-size:10px; color:var(--text3);">/ ${wpFmt(it, T)} · ${T ? pctOf(A, T) : 0}%</div><div class="progress-bg" style="height:5px;"><div class="progress-fill" style="width:${p}%; background:${WP_STATUS[st].color};"></div></div></td>
+            <td>${wpStatusBadge(st)}${it.status && it.status !== 'auto' ? '<div style="font-size:9px; color:var(--text3); margin-top:3px;">diatur manual</div>' : ''}</td>
+            <td style="font-size:11px; max-width:220px; white-space:pre-wrap;">${it.note ? escHtml(it.note) : '<span style="color:var(--text3);">-</span>'}</td></tr>`;
+    }).join('') : `<tr><td colspan="8" style="text-align:center; color:var(--text3); padding:30px;">Belum ada target untuk Q${wpQ} ${wpYear}. Klik <b>+ Tambah Target</b> atau <b>Salin dari Kuartal Lalu</b>.</td></tr>`;
+    // arsip
+    let keys = Object.keys(store).filter(k => (store[k].items || []).length && wpQuarterEnded(parseInt(k), parseInt(k.split('Q')[1]))).sort().reverse();
+    document.getElementById('wp-archive').innerHTML = keys.length ? keys.map(k => {
+        let y = parseInt(k), q = parseInt(k.split('Q')[1]), its = store[k].items, ok = its.filter(it => wpStatus(it, true) === 'capai').length;
+        let active = (y === wpYear && q === wpQ);
+        return `<div class="wp-folder ${active ? 'current' : ''}" onclick="wpOpen(${y}, ${q})"><div style="font-size:22px;">📁</div><div style="font-weight:800; font-size:14px; margin-top:4px;">Q${q} ${y}</div><div style="font-size:11px; color:var(--text2);">${monthNamesAll[QUARTAL_MONTHS[q][0] - 1].slice(0, 3)} - ${monthNamesAll[QUARTAL_MONTHS[q][2] - 1].slice(0, 3)} ${y}</div><div style="font-size:11px; margin-top:8px;"><b>${its.length}</b> KPI · <b style="color:var(--green);">${ok}</b> capai · <b style="color:var(--red);">${its.length - ok}</b> tidak</div><div class="progress-bg" style="height:5px;"><div class="progress-fill" style="width:${pctOf(ok, its.length)}%;"></div></div><div style="font-size:10px; color:var(--text3); margin-top:3px;">Pencapaian ${pctOf(ok, its.length)}%</div></div>`;
+    }).join('') : '<div style="color:var(--text3); font-size:12px; grid-column:1/-1;">Belum ada kuartal yang selesai. Kuartal yang sudah lewat akan otomatis tersimpan di sini.</div>';
+}
+function wpCopyPrev() {
+    let py = wpQ === 1 ? wpYear - 1 : wpYear, pq = wpQ === 1 ? 4 : wpQ - 1;
+    let prev = wpItems(py, pq);
+    if (!prev.length) return toast(`Q${pq} ${py} belum punya target untuk disalin.`, true);
+    if (!confirm(`Salin ${prev.length} target dari Q${pq} ${py} ke Q${wpQ} ${wpYear}?\n\nNama, jenis, satuan, dan target per bulan ikut disalin. Realisasi dimulai dari 0.`)) return;
+    let s = wpStore(), k = wpKey(wpYear, wpQ), pm = wpMonths(py, pq), nm = wpMonths(wpYear, wpQ);
+    if (!s[k]) s[k] = { items: [] };
+    prev.forEach((it, i) => {
+        let months = {}; nm.forEach((mk, j) => { months[mk] = { t: ((it.months || {})[pm[j]] || {}).t || 0, a: 0 }; });
+        s[k].items.push({ id: 'WP_' + Date.now() + '_' + i, name: it.name, type: it.type, unit: it.unit || '', months: months, status: 'auto', note: '', by: currentUser ? currentUser.username : '' });
+    });
+    saveToCloud(); renderWorkplan(); toast(prev.length + ' target disalin ke Q' + wpQ + ' ' + wpYear + '.');
+}
+function wpTypeChanged() { document.getElementById('wp-unit-wrap').style.display = document.getElementById('wp-type').value === 'qty' ? '' : 'none'; wpPreview(); }
+function wpPreview() {
+    let isNom = document.getElementById('wp-type').value === 'nominal', unit = document.getElementById('wp-unit').value.trim();
+    let t = 0, a = 0;
+    document.querySelectorAll('.wp-m-t').forEach(el => t += parseFloat(el.value) || 0);
+    document.querySelectorAll('.wp-m-a').forEach(el => a += parseFloat(el.value) || 0);
+    let f = n => isNom ? rpFmt(n) : n.toLocaleString('id-ID') + (unit ? ' ' + unit : '');
+    document.getElementById('wp-total-preview').innerHTML = `Total kuartal: realisasi <b>${f(a)}</b> dari target <b>${f(t)}</b>${t ? ' (' + pctOf(a, t) + '%)' : ''}`;
+}
+function wpSplitEven() {
+    let total = parseFloat(document.getElementById('wp-qtotal').value) || 0;
+    if (!total) return toast('Isi target 1 kuartal dulu.', true);
+    let isNom = document.getElementById('wp-type').value === 'nominal';
+    let per = isNom ? Math.round(total / 3) : Math.floor(total / 3), rest = total - per * 3;
+    document.querySelectorAll('.wp-m-t').forEach((el, i) => el.value = per + (i === 2 ? rest : 0));
+    wpPreview();
+}
+function openWpModal(id) {
+    let it = id ? wpItems(wpYear, wpQ).find(x => x.id === id) : null, months = wpMonths(wpYear, wpQ);
+    document.getElementById('wp-id').value = it ? it.id : '';
+    document.getElementById('wp-modal-title').textContent = it ? 'Edit Target KPI' : 'Tambah Target KPI';
+    document.getElementById('wp-modal-period').textContent = 'Periode: Q' + wpQ + ' ' + wpYear + ' · ' + scopeLabel();
+    document.getElementById('wp-name').value = it ? it.name : '';
+    document.getElementById('wp-type').value = it ? it.type : 'qty';
+    document.getElementById('wp-unit').value = it ? (it.unit || '') : '';
+    document.getElementById('wp-qtotal').value = it ? (wpSum(it, 't') || '') : '';
+    document.getElementById('wp-status').value = it ? (it.status || 'auto') : 'auto';
+    document.getElementById('wp-note').value = it ? (it.note || '') : '';
+    document.getElementById('wp-months').innerHTML = `<div class="wp-mrow" style="font-size:10px; font-weight:700; color:var(--text3);"><span>Bulan</span><span>Target</span><span>Realisasi</span></div>` + months.map(mk => {
+        let m = it ? ((it.months || {})[mk] || {}) : {};
+        return `<div class="wp-mrow"><strong style="font-size:12px;">${monthNamesAll[parseInt(mk.slice(5)) - 1]}</strong><input type="number" class="wp-m-t" data-month="${mk}" value="${m.t || ''}" placeholder="0" oninput="wpPreview()"><input type="number" class="wp-m-a" data-month="${mk}" value="${m.a || ''}" placeholder="0" oninput="wpPreview()"></div>`;
+    }).join('');
+    document.getElementById('wp-btn-del').style.display = it ? 'block' : 'none';
+    wpTypeChanged();
+    document.getElementById('wp-modal').classList.add('active');
+}
+function closeWpModal() { document.getElementById('wp-modal').classList.remove('active'); }
+function saveWpItem() {
+    let name = document.getElementById('wp-name').value.trim();
+    if (!name) return toast('Nama target wajib diisi!', true);
+    let months = {};
+    document.querySelectorAll('.wp-m-t').forEach(el => { months[el.dataset.month] = { t: parseFloat(el.value) || 0, a: 0 }; });
+    document.querySelectorAll('.wp-m-a').forEach(el => { months[el.dataset.month].a = parseFloat(el.value) || 0; });
+    if (!Object.values(months).some(m => m.t > 0) && document.getElementById('wp-status').value === 'auto') return toast('Isi target minimal satu bulan, atau atur Capai / Tidak secara manual.', true);
+    let s = wpStore(), k = wpKey(wpYear, wpQ); if (!s[k]) s[k] = { items: [] };
+    let id = document.getElementById('wp-id').value, type = document.getElementById('wp-type').value;
+    let data = { name: name, type: type, unit: type === 'qty' ? document.getElementById('wp-unit').value.trim() : '', months: months, status: document.getElementById('wp-status').value, note: document.getElementById('wp-note').value.trim() };
+    if (id) { let it = s[k].items.find(x => x.id === id); if (it) Object.assign(it, data, { editedBy: currentUser ? currentUser.username : '' }); }
+    else s[k].items.push(Object.assign({ id: 'WP_' + Date.now(), by: currentUser ? currentUser.username : '' }, data));
+    saveToCloud(); closeWpModal(); renderWorkplan(); toast('Target KPI disimpan.');
+}
+function deleteWpItem() {
+    let id = document.getElementById('wp-id').value, s = wpStore(), k = wpKey(wpYear, wpQ);
+    if (!id || !s[k] || !confirm('Hapus target KPI ini?')) return;
+    s[k].items = s[k].items.filter(x => x.id !== id);
+    saveToCloud(); closeWpModal(); renderWorkplan(); toast('Target KPI dihapus.');
+}
+// =====================================================
+// MITRA POTENSI: REKOMENDASI OTOMATIS DARI RADAR PO
+// =====================================================
+let mpRecoOpen = true;
+function rpInputFmt(el) { let d = String(el.value).replace(/\D/g, ''); el.value = d ? 'Rp ' + parseInt(d, 10).toLocaleString('id-ID') : ''; }
+function rpInputVal(el) { return el ? (parseInt(String(el.value).replace(/\D/g, ''), 10) || 0) : 0; }
+function mpVal(it) { return parseFloat(it.est) || TIER_OMZET[it.tier] || 0; }
+function mpNearestTier(v) { let best = 'silver', d = Infinity; Object.keys(TIER_OMZET).forEach(t => { let x = Math.abs(TIER_OMZET[t] - v); if (x < d) { d = x; best = t; } }); return best; }
+// mitra (kode utama) yang sudah PO di bulan terpilih + omzet final-nya
+function mpOrdersInMonth(key) {
+    let cm = canonMapBuild(), out = {};
+    brandInvoices().forEach(inv => {
+        if (!inv.custCode || getMonthKey(getEffectiveDate(inv)) !== key) return;
+        let c = canonOfWith(cm, inv); out[c] = (out[c] || 0) + (inv.total || 0) / 1.11;
+    });
+    return out;
+}
+// prediksi mitra yang akan PO di bulan terpilih, dari pola order di Radar PO
+function mpRecommend(y, m) {
+    if (!currentBrand) return [];
+    let key = y + '-' + String(m).padStart(2, '0'), curKey = getMonthKey(new Date());
+    if (key < curKey) return [];
+    let isCur = key === curKey, start = dayNum(new Date(y, m - 1, 1)), end = dayNum(new Date(y, m, 0)), todayN = dayNum(new Date());
+    let have = new Set((mitraPotensiData[key] || []).map(x => x.code ? 'C:' + x.code : 'N:' + String(x.name || '').trim().toLowerCase()));
+    let rank = { tinggi: 0, sedang: 1, rendah: 2 };
+    return computeRadar(currentBrand, new Date()).map(r => {
+        let next = r.last + r.interval;
+        let inMonth = isCur ? (next <= end && r.last < start) : (next >= start && next <= end);
+        if (!inMonth || r.ratio > 4) return null;
+        if (have.has('C:' + r.code) || have.has('N:' + String(r.name).trim().toLowerCase())) return null;
+        let conf = r.intervalSource === 'brand' ? 'rendah' : (r.orderDays >= 3 && r.ratio <= 2 ? 'tinggi' : (r.ratio <= 3 ? 'sedang' : 'rendah'));
+        let est = Math.round(r.total / Math.max(1, r.orderDays) / 1.11);
+        return { code: r.code, name: r.name, areaRaw: r.area, area: r.area === 'luar_jawa' ? 'luar_jawa' : 'jawa', last: r.last, interval: r.interval, orderDays: r.orderDays, next: next, late: next < todayN ? todayN - next : 0, conf: conf, est: est, tier: mpNearestTier(est) };
+    }).filter(Boolean).sort((a, b) => (rank[a.conf] - rank[b.conf]) || (b.est - a.est));
+}
+const MP_CONF = { tinggi: { label: 'Tinggi', color: '#2E7D32', bg: '#E8F5E9' }, sedang: { label: 'Sedang', color: '#B7950B', bg: '#FEF9E7' }, rendah: { label: 'Rendah', color: '#888', bg: '#F5F5F5' } };
+function renderMpReco() {
+    let box = document.getElementById('mp-reco');
+    if (!box) { box = document.createElement('div'); box.id = 'mp-reco'; let lc = document.getElementById('mp-list-container'); lc.parentNode.insertBefore(box, lc); }
+    let key = getMPKey(), label = monthNamesAll[mpMonth - 1] + ' ' + mpYear;
+    if (key < getMonthKey(new Date())) { box.innerHTML = ''; return; }
+    let list = mpRecommend(mpYear, mpMonth);
+    let head = `<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; cursor:pointer;" onclick="mpRecoOpen = !mpRecoOpen; renderMpReco();">
+        <div><div style="font-weight:800; font-size:14px;">🔮 Rekomendasi dari Radar PO · ${label}</div><div style="font-size:11px; color:var(--text2); margin-top:2px;">${list.length} mitra diprediksi PO bulan ini berdasarkan pola order. Edit area, tier, dan estimasi dulu kalau perlu, lalu tambahkan ke daftar.</div></div>
+        <span style="font-size:11px; font-weight:700; color:var(--accent);">${mpRecoOpen ? 'Sembunyikan ▲' : 'Tampilkan ▼'}</span></div>`;
+    if (!mpRecoOpen) { box.innerHTML = `<div class="card" style="border-color:var(--accent-light);">${head}</div>`; return; }
+    if (!list.length) { box.innerHTML = `<div class="card" style="border-color:var(--accent-light);">${head}<div style="margin-top:12px; font-size:12px; color:var(--text3);">Tidak ada rekomendasi baru. Semua mitra yang diprediksi PO sudah ada di daftar, atau belum ada data order.</div></div>`; return; }
+    let rows = list.map(x => {
+        let c = MP_CONF[x.conf];
+        return `<tr class="mp-reco-row" data-code="${escHtml(x.code)}" data-name="${escHtml(x.name)}">
+            <td style="text-align:center;"><input type="checkbox" class="mp-reco-check" ${x.conf !== 'rendah' ? 'checked' : ''} onchange="mpRecoCount()"></td>
+            <td><div style="font-weight:700;">${escHtml(x.name)}</div><div style="font-family:'DM Mono',monospace; font-size:10px; color:var(--text3);">${escHtml(x.code)}${x.areaRaw ? '' : ' · <span style="color:var(--red);">area belum diisi</span>'}</div></td>
+            <td style="font-size:12px;">${fmtDay(x.last)}<div style="font-size:10px; color:var(--text3);">tiap ±${x.interval} hari · ${x.orderDays}x order</div></td>
+            <td style="font-size:12px; font-weight:700;">${fmtDay(x.next)}${x.late ? `<div style="font-size:10px; color:#C0392B;">lewat ${x.late} hari</div>` : ''}</td>
+            <td><span class="mitra-badge" style="background:${c.bg}; color:${c.color}; border:1px solid ${c.color};">${c.label}</span></td>
+            <td><select class="mp-reco-area" style="padding:5px; font-size:11px;"><option value="jawa" ${x.area === 'jawa' ? 'selected' : ''}>Jawa</option><option value="luar_jawa" ${x.area === 'luar_jawa' ? 'selected' : ''}>Luar Jawa</option><option value="online">Online</option></select></td>
+            <td><select class="mp-reco-tier" style="padding:5px; font-size:11px;">${Object.keys(TIER_LABELS).map(t => `<option value="${t}" ${t === x.tier ? 'selected' : ''}>${TIER_LABELS[t]}</option>`).join('')}</select></td>
+            <td><input type="text" inputmode="numeric" class="mp-reco-est" value="${rpFmt(x.est)}" oninput="rpInputFmt(this)" style="padding:5px 8px; font-size:12px; width:150px; text-align:right; font-family:'DM Mono',monospace;"></td></tr>`;
+    }).join('');
+    box.innerHTML = `<div class="card" style="border-color:var(--accent-light);">${head}
+        <div class="mitra-table-wrapper" style="margin-top:12px;"><table class="mitra-table"><thead><tr>
+            <th style="width:34px; text-align:center;"><input type="checkbox" onclick="document.querySelectorAll('.mp-reco-check').forEach(c => c.checked = this.checked); mpRecoCount();"></th>
+            <th>Mitra</th><th>PO Terakhir</th><th>Prediksi PO</th><th>Keyakinan</th><th>Area</th><th>Tier</th><th>Estimasi (Rp)</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px;">
+            <div style="font-size:10px; color:var(--text3); line-height:1.5;">Keyakinan <b>Tinggi</b>: sudah order 3 kali atau lebih dengan pola stabil. <b>Sedang</b>: pola masih sedikit atau agak telat. <b>Rendah</b>: baru 1 kali order atau sudah lama tidak PO.<br>Estimasi = rata-rata nilai PO mitra (final, tanpa PPN). Tier dipilih otomatis yang paling dekat.</div>
+            <button class="btn-primary" id="mp-reco-add" onclick="mpAddReco()">+ Tambahkan yang dipilih</button></div></div>`;
+    mpRecoCount();
+}
+function mpRecoCount() { let n = document.querySelectorAll('.mp-reco-check:checked').length, b = document.getElementById('mp-reco-add'); if (b) { b.textContent = '+ Tambahkan yang dipilih (' + n + ')'; b.disabled = !n; } }
+function mpAddReco() {
+    let key = getMPKey(); if (!mitraPotensiData[key]) mitraPotensiData[key] = [];
+    let added = 0;
+    document.querySelectorAll('.mp-reco-row').forEach((tr, i) => {
+        if (!tr.querySelector('.mp-reco-check').checked) return;
+        mitraPotensiData[key].push({ id: Date.now().toString() + '_r' + i, code: tr.dataset.code, name: tr.dataset.name, area: tr.querySelector('.mp-reco-area').value, tier: tr.querySelector('.mp-reco-tier').value, est: rpInputVal(tr.querySelector('.mp-reco-est')), source: 'radar', done: false });
+        added++;
+    });
+    if (!added) return;
+    localStorage.setItem('nvmee_mitrapotensi', JSON.stringify(mitraPotensiData));
+    saveToCloud(); renderMitraPotensiList();
+    toast(added + ' mitra dari Radar PO ditambahkan ke Mitra Potensi.');
+}
+// daftar Mitra Potensi: estimasi per mitra + otomatis tercentang kalau mitra sudah PO di bulan itu
+renderMitraPotensiList = function () {
+    if (!mpYear || isNaN(mpYear)) mpYear = new Date().getFullYear();
+    if (!mpMonth || isNaN(mpMonth)) mpMonth = new Date().getMonth() + 1;
+    let ySel = document.getElementById('mp-year-select'), mSel = document.getElementById('mp-month-select');
+    if (ySel) { let cy = new Date().getFullYear(), opts = ''; for (let y = cy - 3; y <= cy + 1; y++) opts += `<option value="${y}">${y}</option>`; ySel.innerHTML = opts; ySel.value = String(mpYear); ySel.style.width = 'auto'; }
+    if (mSel) { mSel.value = String(mpMonth); mSel.style.width = 'auto'; }
+    let key = getMPKey(), list = mitraPotensiData[key] || [];
+    let cont = document.getElementById('mp-list-container'), sumCont = document.getElementById('mp-summary-container');
+    let orders = mpOrdersInMonth(key), auto = it => !!(it.code && orders[it.code]), isDone = it => it.done || auto(it);
+    let est = 0, sudah = 0, belum = 0, real = 0;
+    list.forEach(it => { let v = mpVal(it); est += v; if (isDone(it)) sudah += v; else belum += v; if (it.code && orders[it.code]) real += orders[it.code]; });
+    let card = (lbl, v, color) => `<div class="mp-summary-card"><div class="mp-summary-label">${lbl}</div><div class="mp-summary-value" style="color:${color};">${rpFmt(v)}</div></div>`;
+    sumCont.innerHTML = `<div class="mp-summary-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">${card('Total Estimasi Omzet', est, 'var(--accent)')}${card('Sudah PO (estimasi)', sudah, 'var(--green)')}${card('Belum PO (estimasi)', belum, 'var(--red)')}${card('Realisasi Omzet Final', real, '#1565C0')}</div>`;
+    renderMpReco();
+    if (!list.length) { cont.innerHTML = '<div style="text-align:center; color:var(--text3); padding:30px;">Belum ada mitra potensi untuk bulan ini.</div>'; return; }
+    cont.innerHTML = '<div class="mp-columns">' + ['jawa', 'luar_jawa', 'online'].map(area => {
+        let items = list.filter(x => x.area === area);
+        return `<div class="mp-area-block"><div class="mp-area-title">${AREA_LABELS[area]} (${items.length})</div>` + (items.length ? items.map(it => {
+            let a = auto(it), d = isDone(it);
+            return `<div class="mp-item ${d ? 'done' : ''}">
+                <div class="mp-check" onclick="${a ? "toast('Mitra ini sudah PO bulan ini (terdeteksi otomatis dari invoice).')" : `toggleMitraPotensiDone('${it.id}')`}" title="${a ? 'Sudah PO (otomatis dari invoice)' : 'Klik untuk tandai sudah PO'}">${d ? '✓' : ''}</div>
+                <div class="mp-name" onclick="openMitraPotensiModal('${it.id}')" title="${escHtml(it.name)}">${escHtml(it.name)}<div style="font-size:9.5px; font-weight:600; color:var(--text3);">${rpFmt(mpVal(it))}${a ? ' · <span style="color:var(--green);">PO ' + rpFmt(orders[it.code]) + '</span>' : ''}${it.source === 'radar' ? ' · 🔮' : ''}</div></div>
+                <span class="mitra-badge" style="background:${TIER_COLORS[it.tier]}; color:#fff; cursor:pointer;" onclick="openMitraPotensiModal('${it.id}')">${TIER_LABELS[it.tier]}</span></div>`;
+        }).join('') : '<div style="text-align:center; color:var(--text3); font-size:11px; padding:12px 0;">Belum ada.</div>') + '</div>';
+    }).join('') + '</div>';
+};
+// form edit: tambah kolom estimasi omzet
+function mpEnsureEstField() {
+    if (document.getElementById('mp-est')) return;
+    let f = document.getElementById('mp-tier').closest('.field'), d = document.createElement('div');
+    d.className = 'field';
+    d.innerHTML = '<label>Estimasi omzet (Rp, final)</label><input type="text" inputmode="numeric" id="mp-est" oninput="rpInputFmt(this)" placeholder="Kosongkan = pakai estimasi tier">';
+    f.parentNode.insertBefore(d, f.nextSibling);
+}
+const _baseOpenMitraPotensiModal = openMitraPotensiModal;
+openMitraPotensiModal = function (id) {
+    _baseOpenMitraPotensiModal(id);
+    mpEnsureEstField();
+    let it = id ? (mitraPotensiData[getMPKey()] || []).find(x => x.id === id) : null;
+    document.getElementById('mp-est').value = it && it.est ? rpFmt(it.est) : '';
+};
+saveMitraPotensi = function () {
+    let id = document.getElementById('mp-id').value, name = document.getElementById('mp-name').value.trim();
+    if (!name) return toast('Nama Mitra wajib diisi!', true);
+    let key = getMPKey(); if (!mitraPotensiData[key]) mitraPotensiData[key] = [];
+    let list = mitraPotensiData[key], el = document.getElementById('mp-est');
+    let data = { area: document.getElementById('mp-area').value, name: name, tier: document.getElementById('mp-tier').value, est: rpInputVal(el) };
+    if (id) { let it = list.find(x => x.id === id); if (it) Object.assign(it, data); }
+    else list.push(Object.assign({ id: Date.now().toString(), done: false }, data));
+    localStorage.setItem('nvmee_mitrapotensi', JSON.stringify(mitraPotensiData));
+    saveToCloud(); toast('Data Mitra Potensi disimpan!'); closeMitraPotensiModal(); renderMitraPotensiList();
+};
+
 let isFirstLoad = true; loadFromCloud(true);
 </script>
 </body>
